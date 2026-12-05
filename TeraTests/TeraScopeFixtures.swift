@@ -47,7 +47,7 @@ enum TeraScopeFixtures {
     card(id, timing: nil)
   }
 
-  static func card(_ id: String, timing: TeraCalendarTiming?) -> TeraTodayCard {
+  static func card(_ id: String, timing: TeraCalendarTiming?, media: [TeraMediaReference] = []) -> TeraTodayCard {
     TeraTodayCard(
       id: id, type: timing == nil ? .update : .event, sourceEventID: id, sourceAddress: nil,
       authorPublicKey: String(repeating: "a", count: 64), contractID: "test.update",
@@ -55,7 +55,7 @@ enum TeraScopeFixtures {
       calendarTiming: timing, location: nil,
       priceAmount: nil, priceCurrency: nil, priceUnit: nil, quantity: nil, foodSummary: nil,
       foodPublishedAtUnixSeconds: nil, foodStatus: nil, contextRank: 1, inclusionReason: "local",
-      media: [], lifecycle: .active, rankDigest: nil, authorProfile: nil, thread: [], threadNextCursor: nil,
+      media: media, lifecycle: .active, rankDigest: nil, authorProfile: nil, thread: [], threadNextCursor: nil,
       localOperationID: nil, localOperationState: nil
     )
   }

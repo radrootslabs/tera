@@ -1010,10 +1010,10 @@
           "sha256": "882f2efd09304492313ac562e2360da36f648dfdeb5c02ad09e8d74c0231294a"
         },
         "Tera/State/TeraTodayReconciler.swift": {
-          "bytes": 2934,
-          "git_blob": "b58fc7b45dd6b486b645defd97b108040c21d8b4",
+          "bytes": 3990,
+          "git_blob": "835e2b4b90f4a6c0fd1bbe8ca8b399d2bc234933",
           "mode": "100644",
-          "sha256": "0b71bacb94708b3b9496bd5f84d1fd2cb38fe3b746396d16df88e42bddbe5de1"
+          "sha256": "f1b69d213117da8ed6e303da106cb7ad8dee948b269e7422970c93dae54c173c"
         },
         "Tera/State/TeraTodayReconciliationTask.swift": {
           "bytes": 1059,
@@ -1028,10 +1028,10 @@
           "sha256": "7508d21e09ffb6ed5e4b9a2d5ba189da102add9310ebfebf8904bb59925f0d2b"
         },
         "Tera/State/TeraTodayStore.swift": {
-          "bytes": 16137,
-          "git_blob": "4dd14add4645b6e014285045cdedf21f2b4c3ab9",
+          "bytes": 16269,
+          "git_blob": "ed0c5eae6a11e25fd378c36bbf939cd42d0e7707",
           "mode": "100644",
-          "sha256": "1117c1da552e3dadca20f2578c612b4adf78c07063a168b74d97f2044727607c"
+          "sha256": "55ef1c67e7f804bcd3eecc72494b3bc01f547bcf6de95d5186ceb92ccf91e218"
         },
         "Tera/State/TeraVisibilityStore.swift": {
           "bytes": 2453,
@@ -1275,7 +1275,7 @@
         }
       },
       "policy": "staged_inputs",
-      "tree": "dff7cb7328b3cdc1ed49dd90364dd000d5025a97"
+      "tree": "61afbbd1bbc9862430c2af3093c6c587225c3ed4"
     },
     "cargo_lock_sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261",
     "consumer_source_lock_sha256": "c3c5376acd33b021cf9b6e0e341cd2bf74ced7e8f72b2b1810d11e16800b4c4f",

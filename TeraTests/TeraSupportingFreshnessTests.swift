@@ -264,9 +264,17 @@ extension TeraSupportingFreshnessTests {
     search.configure(context: context)
     search.updateQuery("scope")
     search.start()
+    await TeraScopeFixtures.eventually { search.observationState == .active && search.state == .loaded }
+    let subscription = await backend.pause(.subscribe)
     me.configure(context: context)
     await me.start()
-    await TeraScopeFixtures.eventually { search.state == .loaded && me.state == .loaded }
+    await subscription.entered.wait()
+    // The subscription runs its own mandatory local read after the startup read.
+    let initial = await backend.pause(.me)
+    await subscription.resume.open()
+    await initial.entered.wait()
+    await initial.resume.open()
+    await TeraScopeFixtures.eventually { me.observationState == .active && me.state == .loaded }
     let results = search.results
     let snapshot = me.snapshot
     let before = await backend.counts

@@ -14,6 +14,31 @@ enum TeraTodayReconciler {
     return values.filter { identifiers.insert($0.id).inserted }
   }
 
+  static func selectedID(in contexts: [TeraLocalNetwork], preferring ids: [String?]) -> String? {
+    ids.compactMap(\.self).first { requested in contexts.contains { $0.id == requested } } ?? contexts.first?.id
+  }
+
+  /// A superseded first-page read may retry within its original frozen calendar.
+  @MainActor
+  static func firstPage(
+    client: TeraRuntimeClient, request: TeraTodayPageRequest,
+    current: () -> TeraSessionGeneration?, accept: (Result<TeraTodayPage, Error>) -> Void
+  ) async {
+    while let requested = current(), requested.isActive {
+      let result: Result<TeraTodayPage, Error>
+      do {
+        result = try await .success(client.todayPage(request: request))
+      } catch {
+        result = .failure(error)
+      }
+      guard let active = current() else { return }
+      if requested == active {
+        accept(result)
+        return
+      }
+    }
+  }
+
   @MainActor
   static func threadPage(
     client: TeraRuntimeClient, cardID: String, context: TeraLocalNetwork, cursor: String,
@@ -69,6 +94,14 @@ enum TeraTodayReconciliationError: Error {
 }
 
 extension TeraTodayStore {
+  var canLoadNextPage: Bool {
+    hasMorePages && !isLoadingNextPage
+  }
+
+  var selectedContext: TeraLocalNetwork? {
+    contexts.first { $0.id == selectedContextID }
+  }
+
   func currentCard(id: String) -> TeraTodayCard? {
     cards.first { $0.id == id }
   }

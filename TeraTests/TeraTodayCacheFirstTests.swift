@@ -9,6 +9,7 @@ final class TeraTodayCacheFirstTests: XCTestCase {
         let backend = try TeraScopeBackend()
         await backend.setPage(page(cards))
         let (client, store) = try await makeStore(backend)
+        let subscription = starting ? await backend.pause(.subscribe) : nil
         let refresh = await backend.pause(.refresh)
         let task = Task {
           if starting {
@@ -33,6 +34,7 @@ final class TeraTodayCacheFirstTests: XCTestCase {
         store.stop()
         // Release only after the caller has completed without a relay result.
         await refresh.resume.open()
+        await subscription?.resume.open()
         _ = try await client.stop()
       }
     }
@@ -57,6 +59,82 @@ final class TeraTodayCacheFirstTests: XCTestCase {
     await task.value
     XCTAssertEqual(store.cards.map(\.id), ["updated"])
     XCTAssertEqual(store.presentation.freshness, .refreshed(contentGeneration: 1))
+    _ = try await client.stop()
+  }
+
+  func testMandatoryResnapshotReconcilesCachedFeedWhileStartupRefreshIsStalled() async throws {
+    let backend = try TeraScopeBackend()
+    let retained = TeraScopeFixtures.card("retained")
+    let reference = TeraScopeFixtures.reference()
+    let removed = TeraScopeFixtures.card("removed", timing: nil, media: [reference])
+    await backend.setPage(page([retained, removed], next: "old-next", generation: 1))
+    await backend.setPage(page([TeraScopeFixtures.card("old-page")], generation: 1), cursor: "old-next")
+    await backend.setReconciliation([retained, removed], generation: 1)
+    let (client, store) = try await makeStore(backend)
+    var evicted: [TeraMediaReference] = []
+    store.mediaWillChange = { previous, current, _ in
+      evicted.append(contentsOf: previous.filter { !current.contains($0) })
+    }
+    let refresh = await backend.pause(.refresh)
+    let startup = Task { await store.start() }
+    await refresh.entered.wait()
+    await TeraScopeFixtures.eventually { store.observationState == .active }
+    let scope = store.scopeGeneration
+    let calendar = try XCTUnwrap(store.viewerCalendar)
+    XCTAssertEqual(store.cards, [retained, removed])
+    let oldPage = await backend.pause(.page)
+    let paging = Task { await store.loadNextPage() }
+    await oldPage.entered.wait()
+
+    await backend.setReconciliation([retained], generation: 2)
+    await backend.emit(.initial, delivery: .resnapshotRequired)
+    await TeraScopeFixtures.eventually { store.cards == [retained] }
+    XCTAssertNil(store.currentCard(id: removed.id))
+    XCTAssertEqual(evicted, [reference])
+    XCTAssertEqual(store.scopeGeneration, scope)
+    XCTAssertEqual(store.viewerCalendar, calendar)
+    XCTAssertTrue(store.hasPendingContent)
+    XCTAssertFalse(store.canLoadNextPage)
+    XCTAssertEqual(store.presentation.refresh, .refreshing)
+    await oldPage.resume.open()
+    await paging.value
+    XCTAssertEqual(store.cards, [retained])
+
+    let new = TeraScopeFixtures.card("new")
+    await backend.setPage(page([new, retained], generation: 2))
+    await refresh.resume.open()
+    await startup.value
+    XCTAssertEqual(store.cards, [new, retained])
+    XCTAssertFalse(store.hasPendingContent)
+    store.stop()
+    _ = try await client.stop()
+  }
+
+  func testSubscriptionResnapshotFencesASuspendedColdFirstPage() async throws {
+    let backend = try TeraScopeBackend()
+    await backend.setPage(page([TeraScopeFixtures.card("obsolete")], generation: 1))
+    let (client, store) = try await makeStore(backend)
+    let subscription = await backend.pause(.subscribe)
+    let firstPage = await backend.pause(.page)
+    let refresh = await backend.pause(.refresh)
+    let startup = Task { await store.start() }
+    await firstPage.entered.wait()
+    await subscription.entered.wait()
+    XCTAssertNil(store.viewerCalendar)
+
+    let current = TeraScopeFixtures.card("current")
+    await backend.setPage(page([current], generation: 2))
+    await subscription.resume.open()
+    await TeraScopeFixtures.eventually { store.observationState == .active }
+    await firstPage.resume.open()
+    await refresh.entered.wait()
+    XCTAssertEqual(store.cards, [current])
+    let counts = await backend.counts
+    XCTAssertEqual(counts[.page], 2)
+
+    await refresh.resume.open()
+    await startup.value
+    store.stop()
     _ = try await client.stop()
   }
 
@@ -153,7 +231,10 @@ final class TeraTodayCacheFirstTests: XCTestCase {
     return (client, store)
   }
 
-  private func page(_ cards: [TeraTodayCard], next: String? = nil) -> TeraTodayPage {
-    TeraTodayPage(asOfUnixSeconds: 1, items: cards, nextCursor: next, calendar: TeraScopeFixtures.viewerCalendar(asOf: 1))
+  private func page(_ cards: [TeraTodayCard], next: String? = nil, generation: UInt64? = nil) -> TeraTodayPage {
+    TeraTodayPage(
+      asOfUnixSeconds: 1, items: cards, nextCursor: next, projectionGeneration: generation,
+      calendar: TeraScopeFixtures.viewerCalendar(asOf: 1)
+    )
   }
 }

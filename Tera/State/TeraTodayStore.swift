@@ -24,6 +24,7 @@ final class TeraTodayStore: ObservableObject {
     private let viewerTimeZone: @MainActor () -> TimeZone
     private var nextCursor: String?
     private var requestGeneration = TeraSessionGeneration.initial
+    private var reloadGeneration = TeraSessionGeneration.initial
     private let observation = TeraStoreObservation()
     private let reconciliation = TeraTodayReconciliationTask()
     private var configuration: TeraPresentationConfiguration?
@@ -45,13 +46,7 @@ final class TeraTodayStore: ObservableObject {
         self.clock = clock
         self.viewerTimeZone = viewerTimeZone
         self.observationDelay = observationDelay
-        if let selectedContextID,
-           self.contexts.contains(where: { $0.id == selectedContextID })
-        {
-            self.selectedContextID = selectedContextID
-        } else {
-            self.selectedContextID = self.contexts.first?.id
-        }
+        self.selectedContextID = TeraTodayReconciler.selectedID(in: self.contexts, preferring: [selectedContextID])
     }
 
     deinit {
@@ -88,10 +83,10 @@ final class TeraTodayStore: ObservableObject {
         observationState = .stopped
         discoveryGeneration = discoveryGeneration.invalidated()
         discovery.stop()
-        requestGeneration = requestGeneration.invalidated()
+        reloadGeneration = reloadGeneration.invalidated()
+        invalidateReadRequests()
         reloadTask?.cancel()
         reloadTask = nil
-        isLoadingNextPage = false
         presentation.stop()
     }
 
@@ -100,13 +95,13 @@ final class TeraTodayStore: ObservableObject {
         reconciliation.cancel()
         hasPendingContent = false
         projectionGeneration = nil
-        requestGeneration = requestGeneration.invalidated()
+        reloadGeneration = reloadGeneration.invalidated()
+        invalidateReadRequests()
         reloadTask?.cancel()
         reloadTask = nil
         cards = []
         viewerCalendar = nil
         nextCursor = nil
-        isLoadingNextPage = false
         presentation = TeraTodayPresentation()
         scopeWillChange(context)
         scopeGeneration = scopeGeneration.invalidated()
@@ -129,9 +124,7 @@ final class TeraTodayStore: ObservableObject {
 
     func replaceContexts(_ updatedContexts: [TeraLocalNetwork], selectedID: String?) {
         let updatedContexts = TeraTodayReconciler.unique(updatedContexts)
-        let selected = [selectedID, selectedContextID].compactMap(\.self).first { requested in
-            updatedContexts.contains(where: { $0.id == requested })
-        } ?? updatedContexts.first?.id
+        let selected = TeraTodayReconciler.selectedID(in: updatedContexts, preferring: [selectedID, selectedContextID])
         guard contexts != updatedContexts || selectedContextID != selected else { return }
         invalidatePresentation(for: updatedContexts.first(where: { $0.id == selected }))
         contexts = updatedContexts
@@ -158,34 +151,42 @@ final class TeraTodayStore: ObservableObject {
         if refreshProjection {
           resetDiscovery()
         }
-        requestGeneration = requestGeneration.invalidated()
-        var generation = requestGeneration
+        reloadGeneration = reloadGeneration.invalidated()
+        let generation = reloadGeneration
         defer {
-            if generation == requestGeneration {
+            if generation == reloadGeneration {
               presentation.stop()
             }
         }
-        viewerCalendar = nil
+        invalidateReadRequests()
+        // Keep the existing calendar available to mandatory reconciliation
+        // until a fresh first page is admitted.
         nextCursor = nil
-        isLoadingNextPage = false
         hasPendingContent = false
         presentation.beginReload()
         guard generation.isActive else { return }
         await readFirstPage(context: context, generation: generation, receipt: nil)
-        guard refreshProjection, generation == requestGeneration, !Task.isCancelled else { return }
+        guard refreshProjection, ownsReload(generation) else { return }
         let receipt = await refresh(context: context, update: update, generation: generation)
-        guard generation == requestGeneration, generation.isActive, !Task.isCancelled else { return }
+        guard ownsReload(generation) else { return }
         // Invalidate pagination from the cached page before reading the updated
         // projection, even when the new page has the same as-of timestamp.
-        requestGeneration = requestGeneration.invalidated()
-        generation = requestGeneration
-        viewerCalendar = nil
+        invalidateReadRequests()
         nextCursor = nil
-        isLoadingNextPage = false
-        guard generation.isActive else { return }
         await readFirstPage(context: context, generation: generation, receipt: receipt)
     }
 
+    private func ownsReload(_ requested: TeraSessionGeneration) -> Bool {
+        requested == reloadGeneration && requested.isActive && !Task.isCancelled
+    }
+
+    private func invalidateReadRequests() {
+        requestGeneration = requestGeneration.invalidated()
+        isLoadingNextPage = false
+    }
+}
+
+extension TeraTodayStore {
     private func refresh(
       context: TeraLocalNetwork, update: TeraTodayProjectionUpdate, generation: TeraSessionGeneration
     ) async -> TeraTodayRefreshReceipt? {
@@ -194,12 +195,12 @@ final class TeraTodayStore: ObservableObject {
             let receipt = try await runtimeClient.refreshToday(
               context: context, nowUnixSeconds: clock.unixSeconds(), update: update
             )
-            guard generation == requestGeneration, generation.isActive, !Task.isCancelled else { return nil }
+            guard ownsReload(generation) else { return nil }
             presentation.refreshCompleted(receipt)
             discovery.accept(receipt.discovery)
             return receipt.projection
         } catch {
-            guard generation == requestGeneration, generation.isActive, !Task.isCancelled else { return nil }
+            guard ownsReload(generation) else { return nil }
             presentation.refreshFailed(error)
             return nil
         }
@@ -210,35 +211,44 @@ final class TeraTodayStore: ObservableObject {
     ) async {
         presentation.beginRead()
         defer {
-            if generation == requestGeneration {
-              presentation.finishReading()
-            }
+          if generation == reloadGeneration {
+            presentation.finishReading()
+          }
         }
         do {
-            let asOf = try clock.unixSeconds()
-            let page = try await runtimeClient.todayPage(
-                request: .first(
-                  context: context,
-                  limit: pageSize,
-                  asOfUnixSeconds: asOf, timeZone: viewerTimeZone()
-                )
+            let request = try TeraTodayPageRequest.first(
+              context: context, limit: pageSize,
+              asOfUnixSeconds: clock.unixSeconds(), timeZone: viewerTimeZone()
             )
-            guard generation == requestGeneration, generation.isActive, !Task.isCancelled else { return }
+            await TeraTodayReconciler.firstPage(
+              client: runtimeClient, request: request,
+              current: { ownsReload(generation) ? requestGeneration : nil },
+              accept: { acceptFirstPage($0, receipt: receipt) }
+            )
+        } catch {
+            presentation.failRead(TeraTodayFailure(error))
+        }
+    }
+
+    private func acceptFirstPage(_ result: Result<TeraTodayPage, Error>, receipt: TeraTodayRefreshReceipt?) {
+        switch result {
+        case let .success(page):
+            invalidateReadRequests()
+            hasPendingContent = false
             viewerCalendar = page.calendar
             nextCursor = page.nextCursor
             projectionGeneration = page.projectionGeneration
             replaceCards(TeraTodayReconciler.unique(page.items))
             presentation.acceptPage(count: cards.count, hasMore: hasMorePages, receipt: receipt)
-        } catch {
-            guard generation == requestGeneration, generation.isActive, !Task.isCancelled else { return }
+        case let .failure(error):
             presentation.failRead(TeraTodayFailure(error))
         }
     }
 
     func loadNextPage() async {
-        let requestedScope = scopeGeneration
-        await reconciliation.wait()
-        guard requestedScope == scopeGeneration, !Task.isCancelled else { return }
+        let requestedReload = reloadGeneration
+        await observation.waitForRefresh()
+        guard ownsReload(requestedReload) else { return }
         guard let context = selectedContext,
               let cursor = nextCursor,
               !isLoadingNextPage
@@ -273,35 +283,34 @@ final class TeraTodayStore: ObservableObject {
             failPagination(TeraTodayFailure(error))
         }
     }
-}
 
-private extension TeraTodayStore {
     private func startObservation() {
         observation.start(
           client: runtimeClient, buffer: (capacity: 16, delay: observationDelay),
           state: { [weak self] in self?.observationState = $0 },
           accepts: { [weak self] in $0.matches(context: self?.selectedContext) },
+          invalidate: { [weak self] batch in
+                guard batch.contains(anyOf: [.today, .identity, .profile]) else { return }
+                self?.invalidateReadRequests()
+            },
           refresh: { [weak self] batch in
                 // Ordinary media progress belongs to the media presentation;
                 // it must not reset the feed's loaded pages and cursor.
                 guard batch.contains(anyOf: [.today, .drafts, .identity, .profile]) else { return }
-                await self?.reloadTask?.value
-                guard !Task.isCancelled else { return }
                 await self?.reconciliation.run { [weak self] in await self?.reconcileLoadedCards() }
             }
         )
     }
 
-    func replaceCards(_ updated: [TeraTodayCard]) {
+    private func replaceCards(_ updated: [TeraTodayCard]) {
         mediaWillChange(cards.flatMap(\.media), updated.flatMap(\.media), selectedContext)
         cards = updated
     }
 
-    func reconcileLoadedCards() async {
+    private func reconcileLoadedCards() async {
         guard let context = selectedContext, let calendar = viewerCalendar else { return }
-        requestGeneration = requestGeneration.invalidated()
+        invalidateReadRequests()
         let generation = requestGeneration
-        isLoadingNextPage = false
         presentation.beginRead()
         do {
             let page = try await TeraTodayReconciler.read(
@@ -326,36 +335,29 @@ private extension TeraTodayStore {
         }
     }
 
-    func resetDiscovery() {
+    private func resetDiscovery() {
         discoveryGeneration = discoveryGeneration.invalidated()
         discovery = TeraTodayDiscoveryPresentation()
     }
 
-    func failPagination(_ failure: TeraTodayFailure) {
+    private func failPagination(_ failure: TeraTodayFailure) {
         if failure.requiresRefresh {
           nextCursor = nil
         }
         presentation.failRead(failure)
     }
-}
 
-extension TeraTodayStore {
     func invalidateVisibility() {
         invalidatePresentation(for: selectedContext)
     }
 
     func threadPage(cardID: String, context: TeraLocalNetwork, cursor: String) async throws -> TeraThreadPage? {
-        try await TeraTodayReconciler.threadPage(client: runtimeClient, cardID: cardID, context: context, cursor: cursor) {
+        let requestedReload = reloadGeneration
+        await observation.waitForRefresh()
+        guard ownsReload(requestedReload) else { return nil }
+        return try await TeraTodayReconciler.threadPage(client: runtimeClient, cardID: cardID, context: context, cursor: cursor) {
             (requestGeneration, selectedContext == context ? currentCard(id: cardID) : nil)
         }
-    }
-
-    var selectedContext: TeraLocalNetwork? {
-        contexts.first(where: { $0.id == selectedContextID })
-    }
-
-    var canLoadNextPage: Bool {
-        nextCursor != nil && !isLoadingNextPage
     }
 
     var hasMorePages: Bool {

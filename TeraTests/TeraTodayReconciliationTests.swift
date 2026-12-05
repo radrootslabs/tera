@@ -123,6 +123,39 @@ final class TeraTodayReconciliationTests: XCTestCase {
     _ = try await client.stop()
   }
 
+  func testStopFencesPageAndReplyWaitersQueuedBehindObservation() async throws {
+    let backend = try TeraScopeBackend()
+    let (client, store) = try await makeStore(backend)
+    let card = try XCTUnwrap(store.cards.first)
+    let context = try XCTUnwrap(store.selectedContext)
+    await backend.setThreadPage(TeraThreadPage(cardID: card.id, items: [], nextCursor: nil))
+    let reconciliation = await backend.pause(.reconcile)
+    await backend.emit(.today)
+    await reconciliation.entered.wait()
+    let before = await backend.counts
+
+    var pagingStarted = false
+    var replyStarted = false
+    let paging = Task {
+      pagingStarted = true
+      await store.loadNextPage()
+    }
+    let reply = Task {
+      replyStarted = true
+      return try await store.threadPage(cardID: card.id, context: context, cursor: "replies")
+    }
+    await TeraScopeFixtures.eventually { pagingStarted && replyStarted }
+    store.stop()
+    await reconciliation.resume.open()
+    await paging.value
+    let result = try await reply.value
+    let after = await backend.counts
+    XCTAssertNil(result)
+    XCTAssertEqual(after[.page], before[.page])
+    XCTAssertEqual(after[.thread], before[.thread])
+    _ = try await client.stop()
+  }
+
   func testReconciliationDoesNotCombineChangedGenerationsAcrossBatches() async throws {
     let backend = try TeraScopeBackend()
     let client = try await TeraScopeFixtures.client(backend)
@@ -154,10 +187,12 @@ final class TeraTodayReconciliationTests: XCTestCase {
     await backend.setPage(page(["three"], next: "last"), cursor: "next")
     await backend.setReconciliation(["one", "two", "three"].map(TeraScopeFixtures.card), generation: 1)
     let client = try await TeraScopeFixtures.client(backend)
+    let subscription = await backend.pause(.subscribe)
     let initial = await backend.pause(.reconcile)
     let store = TeraTodayStore(runtimeClient: client, clock: .fixed(unixSeconds: 1))
     store.configure(snapshot: TeraScopeFixtures.snapshot())
     await store.start()
+    await subscription.resume.open()
     await initial.entered.wait()
     await initial.resume.open()
     await TeraScopeFixtures.eventually { store.cards.count == 2 && !store.presentation.isReading }
