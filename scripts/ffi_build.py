@@ -25,9 +25,9 @@ import package_contract as contract
 
 
 def build_roots(root: Path) -> tuple[Path, Path]:
-    if not os.environ.get("EXT_BUILD_RUN_ACTIVE"):
+    if not os.environ.get("EXTBUILD_RUN_ACTIVE"):
         raise source.ProvenanceError("native artifact commands require extbuild")
-    project = Path(os.environ["EXT_BUILD_PROJECT_DIR"]).resolve()
+    project = Path(os.environ["EXTBUILD_PROJECT_DIR"]).resolve()
     target = Path(os.environ["CARGO_TARGET_DIR"]).resolve()
     if not target.is_relative_to(project) or project.is_relative_to(root):
         raise source.ProvenanceError("native outputs must use the external build root")
@@ -123,7 +123,7 @@ def build_libraries(
             root,
             logs,
             "build-" + target,
-            library_command(root, target, Path(env["EXT_BUILD_PROJECT_DIR"])),
+            library_command(root, target, Path(env["EXTBUILD_PROJECT_DIR"])),
             env,
             records[target]["build"]["native"],
             records[target]["generator"]["native"],

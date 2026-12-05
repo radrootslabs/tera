@@ -147,8 +147,8 @@ def verify_record(actual: bytes, expected: dict[str, Any]) -> None:
 
 
 def output_path(root: Path, target: str, requested: str | None) -> Path:
-    external = os.environ.get("EXT_BUILD_PROJECT_DIR")
-    if not external or not os.environ.get("EXT_BUILD_RUN_ACTIVE"):
+    external = os.environ.get("EXTBUILD_PROJECT_DIR")
+    if not external or not os.environ.get("EXTBUILD_RUN_ACTIVE"):
         raise source.ProvenanceError("producer provenance requires extbuild")
     base = Path(external).resolve()
     path = (

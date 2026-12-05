@@ -94,7 +94,7 @@ class KotlinSmokeTests(unittest.TestCase):
                 smoke.output_root(self.root)
         with patch.dict(
             os.environ,
-            {"EXT_BUILD_RUN_ACTIVE": "1", "EXT_BUILD_PROJECT_DIR": str(self.root)},
+            {"EXTBUILD_RUN_ACTIVE": "1", "EXTBUILD_PROJECT_DIR": str(self.root)},
         ):
             with self.assertRaises(source.ProvenanceError):
                 smoke.output_root(self.root)

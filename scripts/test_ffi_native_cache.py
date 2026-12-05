@@ -27,7 +27,7 @@ native = importlib.import_module("ffi_native")
 class NativeCargoCacheTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        if not os.environ.get("EXT_BUILD_RUN_ACTIVE"):
+        if not os.environ.get("EXTBUILD_RUN_ACTIVE"):
             raise RuntimeError("real native cache tests require extbuild")
         cls.capsule = SCRIPTS.parent
         cls.platform = native.capture(cls.capsule, native.HOST)

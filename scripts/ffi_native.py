@@ -1,4 +1,4 @@
-"""Closed Apple C input policy and execution bindings for cc 1.4.0/SQLite 0.37.0.
+"""Closed Apple C input policy for cc 1.4.0 and bundled libsqlite3-sys 0.40.0.
 
 Inherited overrides are rejected by presence, including empty values. We never
 flatten cc's priority-ordered tool selection or additive flags into one input.

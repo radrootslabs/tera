@@ -5,8 +5,8 @@ plugins {
 }
 
 val externalRoot = file(providers.environmentVariable("TERA_KOTLIN_SMOKE_ROOT").get())
-val projectOutput = file(providers.environmentVariable("EXT_BUILD_PROJECT_DIR").get())
-require(!providers.environmentVariable("EXT_BUILD_RUN_ACTIVE").orNull.isNullOrBlank())
+val projectOutput = file(providers.environmentVariable("EXTBUILD_PROJECT_DIR").get())
+require(!providers.environmentVariable("EXTBUILD_RUN_ACTIVE").orNull.isNullOrBlank())
 require(externalRoot.isAbsolute && !externalRoot.toPath().startsWith(rootDir.toPath()))
 require(externalRoot.toPath().startsWith(projectOutput.toPath()))
 layout.buildDirectory.set(externalRoot.resolve("build"))

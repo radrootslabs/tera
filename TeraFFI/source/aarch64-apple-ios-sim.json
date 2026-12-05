@@ -10,7 +10,7 @@
     "config": "core/crates/tera_ffi/uniffi.toml",
     "default_features": true,
     "feature_graph": [
-      "aead v0.5.2|alloc",
+      "aead v0.5.2|alloc,getrandom,rand_core,std",
       "aes v0.8.4|",
       "allocator-api2 v0.2.21|alloc",
       "anyhow v1.0.104|default,std",
@@ -25,6 +25,7 @@
       "autocfg v1.5.1|",
       "base16ct v1.0.0|",
       "base64 v0.22.1|alloc,default,std",
+      "base64ct v1.8.3|alloc,std",
       "bech32 v0.11.1|alloc,std",
       "bech32 v0.12.0|alloc,std",
       "bitcoin-consensus-encoding v1.1.0|",
@@ -34,6 +35,7 @@
       "bitcoin_hashes v1.2.0|alloc,hex,serde,std",
       "bitflags v2.13.1|std",
       "block-buffer v0.10.4|",
+      "block-buffer v0.12.1|",
       "block-padding v0.3.3|std",
       "byteorder v1.5.0|",
       "bytes v1.12.1|default,std",
@@ -44,7 +46,8 @@
       "cfg-if v1.0.4|",
       "chacha20 v0.9.1|std,zeroize",
       "chacha20 v0.9.1|std,zeroize (*)",
-      "chacha20poly1305 v0.10.1|alloc",
+      "chacha20poly1305 v0.10.1|alloc,getrandom,rand_core,std",
+      "chacha20poly1305 v0.10.1|alloc,getrandom,rand_core,std (*)",
       "chrono v0.4.45|alloc,clock,default,iana-time-zone,js-sys,now,oldtime,std,wasm-bindgen,wasmbind,winapi,windows-link",
       "cipher v0.4.4|alloc,block-padding,std,zeroize",
       "cipher v0.4.4|alloc,block-padding,std,zeroize (*)",
@@ -54,24 +57,26 @@
       "cpubits v0.1.1|",
       "cpufeatures v0.2.17|",
       "cpufeatures v0.2.17| (*)",
+      "cpufeatures v0.3.0|",
       "crc v3.4.0|",
       "crc-catalog v2.5.0|",
       "crossbeam-channel v0.5.16|default,std",
       "crossbeam-queue v0.3.13|alloc,default,std",
       "crossbeam-utils v0.8.22|std",
-      "crypto-bigint v0.7.6|hybrid-array,rand_core,subtle,zeroize",
-      "crypto-bigint v0.7.6|hybrid-array,rand_core,subtle,zeroize (*)",
-      "crypto-common v0.1.7|std",
-      "crypto-common v0.1.7|std (*)",
+      "crypto-bigint v0.7.11|hybrid-array,rand_core,subtle,zeroize",
+      "crypto-bigint v0.7.11|hybrid-array,rand_core,subtle,zeroize (*)",
+      "crypto-common v0.1.7|getrandom,rand_core,std",
+      "crypto-common v0.1.7|getrandom,rand_core,std (*)",
       "crypto-common v0.2.2|rand_core",
       "crypto-common v0.2.2|rand_core (*)",
-      "ctutils v0.4.5|subtle",
-      "ctutils v0.4.5|subtle (*)",
+      "ctutils v0.4.8|subtle",
+      "ctutils v0.4.8|subtle (*)",
       "data-encoding v2.11.1|alloc,default,std",
       "der v0.8.2|oid,zeroize",
       "deranged v0.5.8|default",
-      "digest v0.10.7|alloc,block-buffer,core-api,default,std",
-      "digest v0.10.7|alloc,block-buffer,core-api,default,std (*)",
+      "digest v0.10.7|alloc,block-buffer,core-api,default,mac,std,subtle",
+      "digest v0.10.7|alloc,block-buffer,core-api,default,mac,std,subtle (*)",
+      "digest v0.11.3|block-api,default",
       "displaydoc v0.2.7 (proc-macro)|",
       "displaydoc v0.2.7 (proc-macro)| (*)",
       "either v1.17.0|default,std",
@@ -88,8 +93,8 @@
       "find-msvc-tools v0.1.9|",
       "flume v0.12.0|async,futures-core,futures-sink",
       "foldhash v0.2.0|",
-      "form_urlencoded v1.2.2|alloc,default,std",
-      "form_urlencoded v1.2.2|alloc,default,std (*)",
+      "form_urlencoded v1.2.3|alloc,default,std",
+      "form_urlencoded v1.2.3|alloc,default,std (*)",
       "fs-err v3.3.2|",
       "fs2 v0.4.3|",
       "futures v0.3.33|alloc,async-await,default,executor,futures-executor,std",
@@ -127,6 +132,7 @@
       "hex v0.4.3|alloc,default,std",
       "hex-conservative v0.2.2|alloc,std",
       "hex-conservative v1.2.0|alloc,std",
+      "hmac v0.12.1|",
       "http v1.5.0|default,std",
       "http v1.5.0|default,std (*)",
       "http-body v1.1.0|",
@@ -166,7 +172,7 @@
       "lazy_static v1.5.0|",
       "libc v0.2.189|default,std",
       "libc v0.2.189|std",
-      "libsqlite3-sys v0.37.0|bundled,bundled_bindings,cc,pkg-config,vcpkg",
+      "libsqlite3-sys v0.40.0|bundled,bundled_bindings,cc,pkg-config,vcpkg",
       "litemap v0.8.2|",
       "lock_api v0.4.14|atomic_usize,default",
       "lock_api v0.4.14|atomic_usize,default (*)",
@@ -176,8 +182,8 @@
       "memchr v2.8.3|alloc,default,std",
       "mio v1.2.4|net,os-ext,os-poll",
       "negentropy v0.5.2|std",
-      "nostr v0.44.8|alloc,nip04,nip44,std",
-      "nostr v0.44.8|alloc,nip04,nip44,std (*)",
+      "nostr v0.44.8|alloc,nip04,nip44,nip49,std",
+      "nostr v0.44.8|alloc,nip04,nip44,nip49,std (*)",
       "nostr v0.45.5 (https://github.com/nostrdevkit/nostr.git?rev=de3031aa99986eb29b3f34580355f9a099e4c927#de3031aa)|alloc,os-rng,rand,std",
       "nostr v0.45.5 (https://github.com/nostrdevkit/nostr.git?rev=de3031aa99986eb29b3f34580355f9a099e4c927#de3031aa)|alloc,os-rng,rand,std (*)",
       "nostr-database v0.45.2 (https://github.com/nostrdevkit/nostr.git?rev=de3031aa99986eb29b3f34580355f9a099e4c927#de3031aa)|",
@@ -193,8 +199,10 @@
       "parking v2.2.1|",
       "parking_lot v0.12.5|default",
       "parking_lot_core v0.9.12|",
+      "password-hash v0.5.0|alloc,rand_core,std",
+      "pbkdf2 v0.12.2|default,hmac",
       "percent-encoding v2.3.2|alloc,default,std",
-      "pin-project-lite v0.2.17|",
+      "pin-project-lite v0.2.19|",
       "pkg-config v0.3.33|",
       "poly1305 v0.8.0|",
       "potential_utf v0.1.5|zerovec",
@@ -208,39 +216,39 @@
       "proc-macro2 v1.0.107|default,proc-macro (*)",
       "quote v1.0.47|default,proc-macro",
       "quote v1.0.47|default,proc-macro (*)",
-      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|json,serde,std",
-      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|json,serde,std (*)",
-      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|blossom,events,std",
-      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|blossom,events,std (*)",
-      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|chat,commands,intent,listing,nip01,serde,std",
-      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|chat,commands,intent,listing,nip01,serde,std (*)",
-      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|blossom,nostr,sqlite,sync",
-      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|blossom,nostr,sqlite,sync (*)",
-      "radroots_secrets v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|",
-      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|command_journal,protected_outbox,serde",
-      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|command_journal,protected_outbox,serde (*)",
-      "radroots_storage_sqlite v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|",
-      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|",
-      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)| (*)",
-      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|json,serde,std",
-      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|json,serde,std (*)",
-      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std",
-      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|serde,std (*)",
-      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|",
-      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)| (*)",
-      "radroots_transport_nostr_native v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=e55c1749902811732167a2ce5c099e22e964624f#e55c1749)|",
+      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std",
+      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std (*)",
+      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,commerce,events,private_ingress,public_ingress,signing,std",
+      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,commerce,events,private_ingress,public_ingress,signing,std (*)",
+      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms",
+      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms (*)",
+      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,nostr,sqlite,sync",
+      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,nostr,sqlite,sync (*)",
+      "radroots_secrets v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
+      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|commerce,serde,std",
+      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|commerce,serde,std (*)",
+      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|command_journal,protected_outbox,serde",
+      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|command_journal,protected_outbox,serde (*)",
+      "radroots_storage_sqlite v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
+      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
+      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)| (*)",
+      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std",
+      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std (*)",
+      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
+      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
+      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
+      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)| (*)",
+      "radroots_transport_nostr_native v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
       "rand v0.10.2|alloc,std,sys_rng",
       "rand v0.10.2|alloc,std,sys_rng (*)",
       "rand v0.8.7|alloc,getrandom,libc,rand_chacha,std,std_rng",
@@ -256,16 +264,18 @@
       "ring v0.17.14|alloc,default,dev_urandom_fallback",
       "ring v0.17.14|alloc,default,dev_urandom_fallback (*)",
       "rust_decimal v1.42.1|serde",
-      "rustix v1.1.4|alloc,default,fs,process,std",
-      "rustix v1.1.4|alloc,default,fs,process,std (*)",
-      "rustix v1.1.4|alloc,default,fs,std",
+      "rustix v1.1.6|alloc,default,fs,process,std",
+      "rustix v1.1.6|alloc,default,fs,process,std (*)",
+      "rustix v1.1.6|alloc,default,fs,std",
       "rustls v0.23.46|ring,std,tls12",
       "rustls v0.23.46|ring,std,tls12 (*)",
       "rustls-pki-types v1.15.1|alloc,default,std",
       "rustls-pki-types v1.15.1|alloc,default,std (*)",
       "rustls-webpki v0.103.16|alloc,ring,std",
       "ryu v1.0.23|",
+      "salsa20 v0.10.2|",
       "scopeguard v1.2.0|",
+      "scrypt v0.11.0|password-hash,std",
       "sec1 v0.8.1|ctutils,default,der,point,subtle,zeroize",
       "secp256k1 v0.29.1|alloc,global-context,rand,rand-std,serde,std",
       "secp256k1 v0.29.1|alloc,global-context,rand,rand-std,serde,std (*)",
@@ -285,6 +295,7 @@
       "sha1 v0.10.7|default,std",
       "sha2 v0.10.9|std",
       "sha2 v0.10.9|std (*)",
+      "sha2 v0.11.3|",
       "sharded-slab v0.1.7|",
       "shlex v2.0.1|default,std",
       "siphasher v1.0.4|default,std",
@@ -293,10 +304,10 @@
       "socket2 v0.6.5|all",
       "socket2 v0.6.5|all (*)",
       "spin v0.9.9|barrier,default,lazy,lock_api,lock_api_crate,mutex,once,rwlock,spin_mutex",
-      "sqlx v0.9.0|_rt-tokio,_sqlite,runtime-tokio,sqlite-bundled,sqlx-sqlite",
-      "sqlx-core v0.9.0|_rt-tokio,crc,default,migrate,sha2,tokio,tokio-stream",
-      "sqlx-core v0.9.0|_rt-tokio,crc,default,migrate,sha2,tokio,tokio-stream (*)",
-      "sqlx-sqlite v0.9.0|bundled",
+      "sqlx v0.9.1|_rt-tokio,_sqlite,runtime-tokio,sqlite-bundled,sqlx-sqlite",
+      "sqlx-core v0.9.1|_rt-tokio,crc,default,migrate,sha2,tokio,tokio-stream",
+      "sqlx-core v0.9.1|_rt-tokio,crc,default,migrate,sha2,tokio,tokio-stream (*)",
+      "sqlx-sqlite v0.9.1|bundled",
       "stable_deref_trait v1.2.1|",
       "static_assertions v1.1.0|",
       "subtle v2.6.1|const-generics,i128",
@@ -361,7 +372,8 @@
       "unicode-bidi v0.3.18|hardcoded-data",
       "unicode-general-category v1.1.0|",
       "unicode-ident v1.0.24|",
-      "unicode-normalization v0.1.25|",
+      "unicode-normalization v0.1.25|std",
+      "unicode-normalization v0.1.25|std (*)",
       "uniffi v0.32.2|tokio",
       "uniffi_core v0.32.2|default,tokio",
       "uniffi_internal_macros v0.32.2 (proc-macro)|default",
@@ -372,8 +384,8 @@
       "universal-hash v0.5.1|",
       "universal-time v0.3.1|std",
       "untrusted v0.9.0|",
-      "url v2.5.8|default,serde,std",
-      "url v2.5.8|default,serde,std (*)",
+      "url v2.5.9|default,serde,std",
+      "url v2.5.9|default,serde,std (*)",
       "url-fork v3.0.1|serde",
       "utf-8 v0.7.6|",
       "utf8_iter v1.0.4|",
@@ -425,7 +437,7 @@
         "generator_profile_overrides": {
           "CARGO_PROFILE_DEV_DEBUG": "line-tables-only"
         },
-        "path_sha256": "22ca4bd10c8e10a3144fb818e2250be2fdacd00da58751f0e20ff4cf099b4b48"
+        "path_sha256": "d67d941fd237ddf4f14e84e52c00426fbd3a5714da5a010fe66450760dfce31f"
       },
       "inspection_limits": {
         "maximum_inspection_seconds": 120,
@@ -498,10 +510,10 @@
           "sha256": "2ed38571e92c0283091838c1649e27650ad9c99950288e883c7b2dc6c4ce89fb"
         },
         "swiftformat": {
-          "bytes": 4700024,
-          "path": "/opt/homebrew/bin/swiftformat",
-          "resolved_path": "/opt/homebrew/Cellar/swiftformat/0.63.1/bin/swiftformat",
-          "sha256": "5495efaea582c21d93d344dfbfe3f05893b8bf3c99f7fd2962972c4a80caa685"
+          "bytes": 5108776,
+          "path": "/opt/homebrew/libexec/radroots-tera-swiftformat-0.63.1/swiftformat",
+          "resolved_path": "/opt/homebrew/libexec/radroots-tera-swiftformat-0.63.1/swiftformat",
+          "sha256": "136d4a990a7c63f313baa9081ffa451cb1988eacac3128e810564ca1efbf3083"
         },
         "xcodebuild": {
           "bytes": 100528,
@@ -534,15 +546,15 @@
     },
     "target": "aarch64-apple-ios-sim"
   },
-  "cargo_lock_sha256": "11dcd336934282e16fe10bcbb193d9d699e408022f3e96a36d4361ed72d065cf",
+  "cargo_lock_sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261",
   "disposition": "local_staged_source_only",
   "foundation": {
     "architecture": "radroots.crates.release.v2",
-    "lockfile_sha256": "11dcd336934282e16fe10bcbb193d9d699e408022f3e96a36d4361ed72d065cf",
+    "lockfile_sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261",
     "repository": "https://github.com/radrootslabs/lib",
-    "revision": "e55c1749902811732167a2ce5c099e22e964624f",
+    "revision": "55e519731aca3e6fcb573e75b20961c34256befc",
     "schema": "radroots.lib.source-lock.v1",
-    "source_archive_sha256": "c7774923274189503bbc0c11a147722351a76ffd5748ce925b7f37fa5a8fc5b6",
+    "source_archive_sha256": "42f5a24f43d029958a639c8757b31453b982bdc734a9646d91fd35c74289eb5c",
     "version": "0.1.0-alpha",
     "workspace_catalog_sha256": "424909855b2af1ffc8fa6bbfd5aa0e6d17642662c18212fef4660e71700fbfc8"
   },
@@ -596,7 +608,7 @@
       "quote v1.0.47|default,proc-macro",
       "quote v1.0.47|default,proc-macro (*)",
       "rustc-hash v2.1.3|default,std",
-      "rustix v1.1.4|alloc,default,fs,std",
+      "rustix v1.1.6|alloc,default,fs,std",
       "scroll v0.12.0|derive,std",
       "scroll_derive v0.12.1 (proc-macro)|",
       "semver v1.0.28|default,serde,std",
@@ -663,7 +675,7 @@
         "generator_profile_overrides": {
           "CARGO_PROFILE_DEV_DEBUG": "line-tables-only"
         },
-        "path_sha256": "22ca4bd10c8e10a3144fb818e2250be2fdacd00da58751f0e20ff4cf099b4b48"
+        "path_sha256": "d67d941fd237ddf4f14e84e52c00426fbd3a5714da5a010fe66450760dfce31f"
       },
       "inspection_limits": {
         "maximum_inspection_seconds": 120,
@@ -736,10 +748,10 @@
           "sha256": "2ed38571e92c0283091838c1649e27650ad9c99950288e883c7b2dc6c4ce89fb"
         },
         "swiftformat": {
-          "bytes": 4700024,
-          "path": "/opt/homebrew/bin/swiftformat",
-          "resolved_path": "/opt/homebrew/Cellar/swiftformat/0.63.1/bin/swiftformat",
-          "sha256": "5495efaea582c21d93d344dfbfe3f05893b8bf3c99f7fd2962972c4a80caa685"
+          "bytes": 5108776,
+          "path": "/opt/homebrew/libexec/radroots-tera-swiftformat-0.63.1/swiftformat",
+          "resolved_path": "/opt/homebrew/libexec/radroots-tera-swiftformat-0.63.1/swiftformat",
+          "sha256": "136d4a990a7c63f313baa9081ffa451cb1988eacac3128e810564ca1efbf3083"
         },
         "xcodebuild": {
           "bytes": 100528,
@@ -768,7 +780,7 @@
     "installed_path": "Tera/Resources/SharedDataNOTICE.txt",
     "package": "radroots_domain",
     "repository": "https://github.com/radrootslabs/lib",
-    "revision": "e55c1749902811732167a2ce5c099e22e964624f",
+    "revision": "55e519731aca3e6fcb573e75b20961c34256befc",
     "schema": "tera.redistribution.v1",
     "sha256": "4376b5764456a4fa5f74fd712390adeb897d1ccdd62d5f818b2bcd767003760a",
     "version": "0.1.0-alpha"
@@ -778,16 +790,16 @@
   "source": {
     "files": {
       "Cargo.lock": {
-        "bytes": 107747,
-        "git_blob": "b998afdde04c2520078e21245379f70e0c7c3a34",
+        "bytes": 108707,
+        "git_blob": "33b8db0c3d73673644be3ee1545bf31bc981a6fc",
         "mode": "100644",
-        "sha256": "11dcd336934282e16fe10bcbb193d9d699e408022f3e96a36d4361ed72d065cf"
+        "sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261"
       },
       "Cargo.toml": {
-        "bytes": 4964,
-        "git_blob": "9794ea920e56046f61d66ced8d3c8fcf02328e50",
+        "bytes": 4972,
+        "git_blob": "c1801c01c73ca4718dd44b76b4329e36fa60e3d5",
         "mode": "100644",
-        "sha256": "b201f83c75be48b68a8bb513940e0b96c594134d290953db4814c7158714f709"
+        "sha256": "72358b21981214c9a601e2c3b51036b3d44bb208e487984c9dc378ebd45c0699"
       },
       "Makefile": {
         "bytes": 4182,
@@ -3155,9 +3167,9 @@
       },
       "radroots.lib.source-lock.v1.toml": {
         "bytes": 482,
-        "git_blob": "6f0d3a59122732eaf048223217b95ee57fd5b696",
+        "git_blob": "95ae49c9c98d61615bdf6a0840971a4d6d6c35b4",
         "mode": "100644",
-        "sha256": "3728d9dc568970c7316f000c79a1898d8d83c2a7fad9c6e5b9cf6fdc202f4a1b"
+        "sha256": "c3c5376acd33b021cf9b6e0e341cd2bf74ced7e8f72b2b1810d11e16800b4c4f"
       },
       "rust-toolchain.toml": {
         "bytes": 79,
@@ -3208,22 +3220,22 @@
         "sha256": "b59404d4fb645505abaa374c43dcca95f87e756e121a632898d99d79411e2120"
       },
       "scripts/ffi_build.py": {
-        "bytes": 15006,
-        "git_blob": "ecf436dd4f3d2b71c4327c64a55ef880daeb2046",
+        "bytes": 15003,
+        "git_blob": "89d15f021ac5462a0b9362bd64c544d1d1d7cbc9",
         "mode": "100644",
-        "sha256": "475e8e0c7ee705fa82036cc018bb064d113c410ffd85d5d447006d2e3ebd3eea"
+        "sha256": "afe2c6361bfa4278452da173e87f371f569c64d99afe1e949f8a82b63e2354ef"
       },
       "scripts/ffi_installed.py": {
-        "bytes": 8809,
-        "git_blob": "32c6be15ad1998eadfaaecba2f3c0e2ff1907eb7",
+        "bytes": 8808,
+        "git_blob": "18fc09609ea098b1ebcca571231cf60207388f74",
         "mode": "100644",
-        "sha256": "21f9ed6040ddf117cf83d56fc1a3bcbc11f2cad926edda6372359a559dcfe6af"
+        "sha256": "5b90cecc0f4e0989f87f41f3daabf0c0a7086d98313ce352d4275a1760e399f3"
       },
       "scripts/ffi_native.py": {
-        "bytes": 17880,
-        "git_blob": "ee6f4024858b0fca71f6f6bb3f851b64ba52eb81",
+        "bytes": 17877,
+        "git_blob": "f84edc227300d337006428549b55327a27900358",
         "mode": "100644",
-        "sha256": "4b4ba6fd87c53b3d263404b4e1d62474fab27456f23574ce89af5f1f56871e37"
+        "sha256": "d74c78c3f89bf800226e06a9829e78d7e8a27b68fc267735a5f0bf5e20d3bb14"
       },
       "scripts/ffi_notices.py": {
         "bytes": 6722,
@@ -3232,16 +3244,16 @@
         "sha256": "92db71e8b7c295820dd8748850f3c50c65f5cd83aef1235073bea5818f5fc52a"
       },
       "scripts/ffi_provenance.py": {
-        "bytes": 7839,
-        "git_blob": "35fa7b01ba37af616d77ec7c47c1779e405379e2",
+        "bytes": 7837,
+        "git_blob": "27c6722a9860af73312a87fbfcd54f53c37e91fc",
         "mode": "100644",
-        "sha256": "1458e9a3b10de615506ff9bf7bc00ad3a4519289616d3842358d003d87ff1b20"
+        "sha256": "2052dfb2ea3bce6658cf37751c7360cb2b4e3d343b46ccf3ac1a4ee61f54c5f0"
       },
       "scripts/ffi_source.py": {
-        "bytes": 15202,
-        "git_blob": "d831aa888078874d7cf9f402d95e0cf0de4bcab0",
+        "bytes": 15201,
+        "git_blob": "f70e907d921edab21e8a46a2de83ae8cc009f769",
         "mode": "100644",
-        "sha256": "d211043f72a6b63c3713442558455853092a18f88a8c574306b280c88c46d162"
+        "sha256": "9f4cf9b9784178146ec01d9f057fb20e2a0df1748a791b943cff093c101f103b"
       },
       "scripts/fixture_alias_tool.py": {
         "bytes": 1360,
@@ -3286,16 +3298,16 @@
         "sha256": "26046966bece8c811a5b3edef191e2ea5b5c4be3187cf65a29f7edbe93cbb487"
       },
       "scripts/kotlin_smoke.py": {
-        "bytes": 11326,
-        "git_blob": "1f418dab99c335c4c4c73b238bc93316f019ead0",
+        "bytes": 11324,
+        "git_blob": "9387d72b49d2f8efd7d7093b68e254dae0c6b051",
         "mode": "100644",
-        "sha256": "b4b8cbffac7d051cf22bcaef3f4bacbb09e386e5433c18155a46425904bd581c"
+        "sha256": "d282de952d18c113b8a94d10faea3699a00199f0e3d2b49d5d88ef58753cd306"
       },
       "scripts/kotlin_smoke/build.gradle.kts": {
-        "bytes": 1479,
-        "git_blob": "7177f4bc0581a9c015f2efac8cd1e894b0bf68c0",
+        "bytes": 1477,
+        "git_blob": "74dc96daf74908a57bef284d4e4e123a2298254a",
         "mode": "100644",
-        "sha256": "3fdeb7127dc05c7ec82169736de2433a0e7ebc772e72a639a234ffc3f8ff8e89"
+        "sha256": "bd3cfcab8af9e59f4676708c84da8763a6834ab31aadd5f009840b8c163e77ca"
       },
       "scripts/kotlin_smoke/gradle.lockfile": {
         "bytes": 4811,
@@ -3424,10 +3436,10 @@
         "sha256": "5f20839c4fa395e93fba536ac83f7e8f733bf773167d7babee3385f5f75fbe29"
       },
       "scripts/linux-shared-rust.sh": {
-        "bytes": 1581,
-        "git_blob": "d0bbf08abaaec099ee921e2b5ce4adf9257157a3",
+        "bytes": 1578,
+        "git_blob": "b7b70bb97a413358419aa5f2cc4be597bc96fa45",
         "mode": "100755",
-        "sha256": "dab88fb17067c631788e7a37784e2729757a259ebb99cb07aba8c885c873df2c"
+        "sha256": "8266e67e0d5f3c2508e1d5ef74891dffae8b0d787870a552400be550ee3cc8fc"
       },
       "scripts/local-social-fixture.py": {
         "bytes": 100786,
@@ -3538,16 +3550,16 @@
         "sha256": "e3f8ebb46c89988e97cc2ed38b4c1dea077fad12333eddf24356a0bcae64d201"
       },
       "scripts/test_ffi_native.py": {
-        "bytes": 33785,
-        "git_blob": "e6d9f75b296bb889b375ff22d62d0c3c059f8554",
+        "bytes": 33783,
+        "git_blob": "3fea554d4f841cfe900a13686ced83335ed6bcf3",
         "mode": "100644",
-        "sha256": "1a376ad4ebee22a0cf70c1fe23223b549f7efe7249323d931ea0066c82592bcf"
+        "sha256": "d0c8dc483c9279b46890ad5a06dd5f2837f926fcb96c99446f0e55d97bc06855"
       },
       "scripts/test_ffi_native_cache.py": {
-        "bytes": 12040,
-        "git_blob": "528174a7c73739d30bf0defb5f774da7f088c5b2",
+        "bytes": 12039,
+        "git_blob": "17cad9d183d8c20350d823d62a3f76e061d591e1",
         "mode": "100644",
-        "sha256": "4d930c13d3f6446073a87419d7a7ac91d01aadc31b19964789a261ba8699a5f6"
+        "sha256": "987f5c6a05b567f97355b2428bc78e2234e50dbc50ddb48ca4ecfc21fda34b34"
       },
       "scripts/test_ffi_notices.py": {
         "bytes": 5634,
@@ -3556,10 +3568,10 @@
         "sha256": "54ae518fe0920a2591c8ca9c9bfdb092210f22366df2734539dca8bbb96013bb"
       },
       "scripts/test_ffi_provenance.py": {
-        "bytes": 13806,
-        "git_blob": "53c69b743fe87e6c1a5c65f2f984a7173bd3939e",
+        "bytes": 13804,
+        "git_blob": "c05ec60271f5fcac69fa4827740d6273375179b1",
         "mode": "100644",
-        "sha256": "62fc7b7bf012f79f744c6fb095c4d9765fbef2c5317046ed87660a56d74141d1"
+        "sha256": "ca19ea63f5287db6b83a4a53a980573b39ce5f3fab6d872e89e48345ee37859d"
       },
       "scripts/test_fixture_lifetimes.py": {
         "bytes": 15581,
@@ -3580,10 +3592,10 @@
         "sha256": "4ab4d92f59e6731a33f1549a3bd3e2a4f3e173bd69faa898dabaf31960d14839"
       },
       "scripts/test_kotlin_smoke.py": {
-        "bytes": 13269,
-        "git_blob": "0826fc620ed47d486be73aaeacc8e59ede2b4c06",
+        "bytes": 13267,
+        "git_blob": "9e7d1f025313987e26b5a1a36320b6458227c70c",
         "mode": "100644",
-        "sha256": "a0e7e96c3ddee9f1d547d09d0c569413047cd861db2ba212e4b09282db4648df"
+        "sha256": "a2e10089f6841f6cd37388c6ecdd6e609fedd7412659e4ee17a592b7a073b60e"
       },
       "scripts/test_legacy_identifiers.py": {
         "bytes": 6406,
@@ -3707,6 +3719,6 @@
       }
     },
     "policy": "staged_inputs",
-    "tree": "1f5d17f72dbf6abe0ce05164333ded1f3a294a67"
+    "tree": "631f9321a9bd9a6034e1512765def91a2d4d3835"
   }
 }

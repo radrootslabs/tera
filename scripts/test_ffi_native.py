@@ -218,7 +218,7 @@ class NativeInputTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {
-                "EXT_BUILD_RUN_ACTIVE": "1",
+                "EXTBUILD_RUN_ACTIVE": "1",
                 "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
             },
             clear=True,
@@ -272,7 +272,7 @@ class NativeBindingTests(unittest.TestCase):
             self.sdks[name] = sdk
         self.environment = {
             "PATH": str(self.tools),
-            "EXT_BUILD_RUN_ACTIVE": "1",
+            "EXTBUILD_RUN_ACTIVE": "1",
             "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
             "DYLD_FALLBACK_LIBRARY_PATH": "private-sentinel",
         }

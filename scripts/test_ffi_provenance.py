@@ -173,8 +173,8 @@ class ProducerSourceTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {
-                "EXT_BUILD_RUN_ACTIVE": "1",
-                "EXT_BUILD_PROJECT_DIR": str(external),
+                "EXTBUILD_RUN_ACTIVE": "1",
+                "EXTBUILD_PROJECT_DIR": str(external),
             },
         ):
             for output in (repository / "evidence.json", external / "../escape.json"):

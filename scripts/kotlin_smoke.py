@@ -58,9 +58,9 @@ def require(condition: bool, message: str) -> None:
 
 def output_root(root: Path) -> Path:
     require(
-        bool(os.environ.get("EXT_BUILD_RUN_ACTIVE")), "Kotlin smoke requires extbuild"
+        bool(os.environ.get("EXTBUILD_RUN_ACTIVE")), "Kotlin smoke requires extbuild"
     )
-    project = os.environ.get("EXT_BUILD_PROJECT_DIR")
+    project = os.environ.get("EXTBUILD_PROJECT_DIR")
     require(bool(project), "Kotlin smoke output routing is absent")
     return provenance.output_path(
         root, HOST, str(Path(project) / "target/kotlin_smoke")

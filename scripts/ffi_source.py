@@ -435,7 +435,7 @@ def allowed_profile_overrides() -> dict[str, str]:
     # Extbuild's development debug policy affects the generator, not release libraries.
     name = "CARGO_PROFILE_DEV_DEBUG"
     if (
-        os.environ.get("EXT_BUILD_RUN_ACTIVE")
+        os.environ.get("EXTBUILD_RUN_ACTIVE")
         and os.environ.get(name) == "line-tables-only"
     ):
         return {name: "line-tables-only"}

@@ -144,7 +144,7 @@ def check(root: Path) -> dict[str, Any]:
 def install(
     root: Path, candidate_root: Path, records: dict[str, dict[str, Any]]
 ) -> None:
-    if not os.environ.get("EXT_BUILD_RUN_ACTIVE"):
+    if not os.environ.get("EXTBUILD_RUN_ACTIVE"):
         raise source.ProvenanceError("native installation requires extbuild")
     local_destination(root, "TeraFFI")
     candidate = artifacts.check(candidate_root, records)
