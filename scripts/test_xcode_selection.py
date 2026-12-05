@@ -474,6 +474,7 @@ class PhysicalXcodeLifecycleTests(unittest.TestCase):
         forwarded: int | None = None,
         *,
         launch_timeout: float = 5,
+        await_preflight: bool = False,
     ) -> None:
         self.check_previous_cleanup()
         self.sequence += 1
@@ -555,6 +556,8 @@ class PhysicalXcodeLifecycleTests(unittest.TestCase):
                     self.assertEqual(status, 128 + forwarded)
                     self.assertFalse(ready.exists())
                 elif mode in ("preflight", "missing", "not-executable"):
+                    if await_preflight:
+                        self.await_file(ready, process)
                     status = process.wait(timeout=launch_timeout)
                     data = json.loads(preflight.read_text())
                     expected = {"preflight": 1, "missing": 127, "not-executable": 126}[
@@ -761,7 +764,7 @@ class XcodeFixtureOwnershipTests(unittest.TestCase):
             + original,
         )
         with self.assertRaises(subprocess.TimeoutExpired):
-            fixture.lifecycle("physical-app-build", "missing")
+            fixture.lifecycle("physical-app-build", "missing", await_preflight=True)
         ready = json.loads((fixture.root / "run-01.ready").read_text())
         with self.assertRaises(ProcessLookupError):
             os.kill(ready["pid"], 0)

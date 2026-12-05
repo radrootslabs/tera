@@ -415,6 +415,10 @@
       "category": "shared_apple_api",
       "occurrences": [
         {
+          "path": "Tera/Runtime/TeraLocalBackupHost.swift",
+          "count": 1
+        },
+        {
           "path": "Tera/Runtime/TeraNativeRecoveryStatus.swift",
           "count": 1
         },
@@ -442,6 +446,10 @@
         },
         {
           "path": "Tera/Runtime/TeraMediaProcessUse.swift",
+          "count": 1
+        },
+        {
+          "path": "TeraTests/TeraLocalBackupTests.swift",
           "count": 1
         }
       ]
@@ -488,6 +496,10 @@
       "occurrences": [
         {
           "path": "TeraTests/TeraCapacityRecoveryTests.swift",
+          "count": 1
+        },
+        {
+          "path": "TeraTests/TeraLocalBackupTests.swift",
           "count": 1
         }
       ]
@@ -7209,6 +7221,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_read_scope_conflict_tests.rs",
           "count": 3
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_restore_scope_tests.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_row_state.rs",

@@ -6,6 +6,52 @@ import TeraKitBindings
 import XCTest
 
 final class TeraLocalBackupTests: XCTestCase {
+  func testFoundationMetadataSpaceFailuresRetainTheBackupCapacityCode() {
+    let raw: [any Error] = [CocoaError(.fileWriteOutOfSpace)]
+    let wrapped: [any Error] = [POSIXErrorCode.ENOSPC, .EDQUOT].map { code in
+      NSError(domain: NSCocoaErrorDomain, code: CocoaError.Code.fileWriteUnknown.rawValue,
+              userInfo: [NSUnderlyingErrorKey: POSIXError(code) as NSError])
+    }
+    for error in raw + wrapped {
+      let capacity = TeraLocalBackupHost.writeFailure(error, fallback: "backup_media_unavailable")
+      XCTAssertEqual(TeraGeneratedRuntimeFailure.from(capacity).code, "backup_capacity_exceeded")
+    }
+    let denied = TeraLocalBackupHost.writeFailure(CocoaError(.fileWriteNoPermission), fallback: "backup_unavailable")
+    XCTAssertEqual(TeraGeneratedRuntimeFailure.from(denied).code, "backup_unavailable")
+  }
+
+  func testBackupWriteFailuresPreserveCapacityThroughBothAdmissions() {
+    let fallbacks = ["backup_unavailable", "backup_media_unavailable", "backup_publication_incomplete"]
+    for fallback in fallbacks {
+      let capacity = TeraLocalBackupHost.writeFailure(RadrootsAppleFileError.spaceInsufficient, fallback: fallback)
+      XCTAssertEqual(TeraGeneratedRuntimeFailure.from(capacity).code, "backup_capacity_exceeded")
+      let outer = TeraLocalBackupHost.writeFailure(capacity, fallback: "backup_publication_incomplete")
+      XCTAssertEqual(TeraGeneratedRuntimeFailure.from(outer).code, "backup_capacity_exceeded")
+      let unrelated = TeraLocalBackupHost.writeFailure(RadrootsAppleFileError.invalidRequest, fallback: fallback)
+      XCTAssertEqual(TeraGeneratedRuntimeFailure.from(unrelated).code, fallback)
+    }
+  }
+
+  func testOverCapacityCandidateRetainsTheOriginalAndReportsCapacity() async throws {
+    let fixture = try BackupFileFixture()
+    defer { fixture.remove() }
+    let host = try fixture.host()
+    try await host.prepare(request: fixture.request)
+    let original = Data("retained test manifest".utf8)
+    try await host.persistCandidate(manifest: FfiBackupManifest(request: fixture.request, media: [], manifest: original))
+
+    let limit = Int(applicationBackupLimits().manifestBytes)
+    let oversized = Data(repeating: 0, count: limit + 1)
+    do {
+      try await host.persistCandidate(manifest: FfiBackupManifest(request: fixture.request, media: [], manifest: oversized))
+      XCTFail("The owning manifest limit must refuse an oversized replacement")
+    } catch {
+      XCTAssertEqual(TeraGeneratedRuntimeFailure.from(error).code, "backup_capacity_exceeded")
+    }
+    XCTAssertEqual(try fixture.files.read(id: fixture.request.backupId), original)
+    XCTAssertNil(try fixture.files.read(id: fixture.request.backupId, completed: true))
+  }
+
   func testForeignLeaseBindingRefusesBeforeCreatingBackupFiles() async throws {
     let fixture = try BackupFileFixture()
     defer { fixture.remove() }

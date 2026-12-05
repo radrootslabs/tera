@@ -32,7 +32,7 @@ actor TeraLocalBackupHost: TeraBackupHost {
     try await admit(request)
     let use = try reserve()
     defer { withExtendedLifetime(use) {} }
-    do { try files.prepare() } catch { throw Self.failure("backup_unavailable") }
+    do { try files.prepare() } catch { throw Self.writeFailure(error, fallback: "backup_unavailable") }
   }
 
   func loadCandidate(request: FfiBackupRequest) async throws -> Data? {
@@ -59,7 +59,7 @@ actor TeraLocalBackupHost: TeraBackupHost {
     do {
       try retain(request: manifest.request, media: manifest.media)
       try files.install(manifest.manifest, id: manifest.request.backupId, completed: false)
-    } catch { throw Self.failure("backup_publication_incomplete") }
+    } catch { throw Self.writeFailure(error, fallback: "backup_publication_incomplete") }
   }
 
   func publishComplete(manifest: FfiBackupManifest) async throws {
@@ -72,7 +72,7 @@ actor TeraLocalBackupHost: TeraBackupHost {
         throw Self.failure("backup_conflict")
       }
       try files.install(manifest.manifest, id: manifest.request.backupId, completed: true)
-    } catch { throw Self.failure("backup_publication_incomplete") }
+    } catch { throw Self.writeFailure(error, fallback: "backup_publication_incomplete") }
   }
 
   private var files: TeraBackupFiles {
@@ -82,7 +82,7 @@ actor TeraLocalBackupHost: TeraBackupHost {
   private func reserve() throws -> RadrootsFileUseReservation {
     do {
       return try TeraMediaProcessUse.admit(root: roots.dataRoot)
-    } catch { throw Self.failure("backup_unavailable") }
+    } catch { throw Self.writeFailure(error, fallback: "backup_unavailable") }
   }
 
   private func admit(_ request: FfiBackupRequest) async throws {
@@ -103,7 +103,35 @@ actor TeraLocalBackupHost: TeraBackupHost {
         let blob = try RadrootsStagedBlobReference(blobID: item.sha256, sizeBytes: size)
         _ = try access.leaseStagedBlob(blob, expectedSHA256: item.sha256, identifier: item.leaseIdentifier)
       }
-    } catch { throw Self.failure("backup_media_unavailable") }
+    } catch { throw Self.writeFailure(error, fallback: "backup_media_unavailable") }
+  }
+
+  nonisolated static func writeFailure(_ error: any Error, fallback: String) -> TeraAppError {
+    let capacity = "backup_capacity_exceeded"
+    if let backupError = error as? TeraAppError, case let .Failure(report) = backupError, report.code == capacity {
+      return backupError
+    }
+    if error as? RadrootsAppleFileError == .spaceInsufficient || isFoundationCapacityFailure(error) {
+      return failure(capacity)
+    }
+    return failure(fallback)
+  }
+
+  private nonisolated static func isFoundationCapacityFailure(_ error: any Error) -> Bool {
+    // Backup metadata uses Foundation directly and can wrap a POSIX failure.
+    var current = error as NSError
+    for _ in 0 ..< 8 {
+      switch (current.domain, current.code) {
+      case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue),
+        (NSPOSIXErrorDomain, Int(POSIXErrorCode.ENOSPC.rawValue)),
+        (NSPOSIXErrorDomain, Int(POSIXErrorCode.EDQUOT.rawValue)):
+        return true
+      default:
+        guard let underlying = current.userInfo[NSUnderlyingErrorKey] as? NSError else { return false }
+        current = underlying
+      }
+    }
+    return false
   }
 
   nonisolated static func failure(_ code: String) -> TeraAppError {

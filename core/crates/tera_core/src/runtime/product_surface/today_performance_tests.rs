@@ -381,15 +381,19 @@ async fn counted_sqlite() -> (tempfile::TempDir, TeraRuntime, Arc<QueryCounts>) 
     (root, runtime, counts)
 }
 
-pub(super) async fn reopen_counted_sqlite(root: &tempfile::TempDir) -> TeraRuntime {
-    let store = MobileUserStoreConfig::from_encoded(
+pub(super) fn counted_sqlite_store_config(root: &tempfile::TempDir) -> MobileUserStoreConfig {
+    MobileUserStoreConfig::from_encoded(
         root.path(),
         &keys().public_key().to_string(),
         &"03".repeat(32),
         1_800_000_000_000,
         ProtectedDataAvailability::Available,
     )
-    .unwrap();
+    .unwrap()
+}
+
+pub(super) async fn reopen_counted_sqlite(root: &tempfile::TempDir) -> TeraRuntime {
+    let store = counted_sqlite_store_config(root);
     std::fs::create_dir_all(store.owner_directory()).unwrap();
     RuntimeBuilder::new(store).build().await.unwrap()
 }

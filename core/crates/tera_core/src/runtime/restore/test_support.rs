@@ -9,7 +9,7 @@ use std::{
     },
 };
 
-pub(super) struct Host {
+pub(in crate::runtime) struct Host {
     pub guard_path: PathBuf,
     pub manifest: Mutex<Option<Vec<u8>>>,
     pub fail_after_stage: AtomicBool,
@@ -94,7 +94,7 @@ impl RestoreHost for Host {
     }
 }
 
-pub(super) async fn fixture() -> (
+pub(in crate::runtime) async fn fixture() -> (
     tempfile::TempDir,
     MobileUserStoreConfig,
     crate::TeraRuntime,

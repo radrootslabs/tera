@@ -29,4 +29,4 @@ mod reconciliation_tests;
 #[cfg(test)]
 mod relay_test_support;
 #[cfg(test)]
-mod test_support;
+pub(in crate::runtime) mod test_support;

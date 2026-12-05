@@ -156,6 +156,10 @@ mod reconciliation_tests;
 mod performance_tests;
 
 #[cfg(test)]
+#[path = "today_restore_scope_tests.rs"]
+mod restore_scope_tests;
+
+#[cfg(test)]
 #[path = "today_calendar_tests.rs"]
 mod calendar_tests;
 

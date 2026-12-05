@@ -8,6 +8,11 @@ use super::super::{
 use super::*;
 use radroots_storage::projection::batch::{ProjectionDocumentBatch, ProjectionWriteScope};
 use std::{sync::Arc, time::Duration};
+
+#[cfg(target_os = "macos")]
+#[path = "today_projection_space_tests.rs"]
+mod space_measurement;
+
 const NOW: u64 = 2_000_000_100;
 
 async fn open(root: &tempfile::TempDir) -> (TeraRuntime, Arc<QueryCounts>) {
@@ -69,6 +74,15 @@ async fn pass(runtime: &TeraRuntime, deadline: Instant) -> Option<ProjectionCach
     .unwrap()
 }
 async fn seed_rows(runtime: &TeraRuntime, generation: ProjectionGeneration, retired: bool) {
+    seed_rows_with_payload(runtime, generation, retired, br#"{"derived":"obsolete"}"#).await;
+}
+
+async fn seed_rows_with_payload(
+    runtime: &TeraRuntime,
+    generation: ProjectionGeneration,
+    retired: bool,
+    payload: &[u8],
+) {
     let storage = runtime.client.storage().unwrap();
     let id = ProjectionId::parse(build::progress::ID).unwrap();
     let source = source(runtime).await;
@@ -81,11 +95,8 @@ async fn seed_rows(runtime: &TeraRuntime, generation: ProjectionGeneration, reti
                 scope.clone(),
                 range
                     .map(|index| {
-                        ProjectionDocument::new(
-                            format!("synthetic.{index:03}"),
-                            br#"{"derived":"obsolete"}"#.to_vec(),
-                        )
-                        .unwrap()
+                        ProjectionDocument::new(format!("synthetic.{index:03}"), payload.to_vec())
+                            .unwrap()
                     })
                     .collect(),
             )
@@ -325,7 +336,7 @@ async fn elapsed_quantum_and_uncertain_write_dispatch_no_collection() {
 
 #[tokio::test]
 async fn collection_failure_preserves_source_and_recovers_only_after_reopen() {
-    for (after, capacity) in [(false, false), (true, false), (false, true)] {
+    for (after, capacity) in [(false, false), (true, false), (false, true), (true, true)] {
         let root = tempfile::tempdir().unwrap();
         let (runtime, counts) = open(&root).await;
         let receipt = EventStore::admit(
