@@ -3,6 +3,17 @@ use super::fixture::*;
 #[tokio::test]
 async fn pre_refactor_owner_bytes_upgrade_without_changing_any_acknowledged_identity() {
     let fixture = Fixture::copy();
+    assert_acknowledged_identities(&fixture).await;
+    fixture.copy_for_old_reader_probe();
+}
+
+#[tokio::test]
+#[ignore = "requires the exact historical writers' admitted baseline"]
+async fn generated_baseline_owner_bytes_preserve_acknowledged_identities() {
+    assert_acknowledged_identities(&Fixture::copy_generated()).await;
+}
+
+async fn assert_acknowledged_identities(fixture: &Fixture) {
     assert_eq!(fixture.expected["databases"]["runtime"]["user_version"], 13);
     assert_eq!(fixture.expected["draft_count"], 106);
     for _ in 0..2 {
@@ -15,7 +26,6 @@ async fn pre_refactor_owner_bytes_upgrade_without_changing_any_acknowledged_iden
         hash(&std::fs::read(fixture.blob()).unwrap()),
         field(&fixture.host, "media_sha256")
     );
-    fixture.copy_for_old_reader_probe();
 }
 
 #[tokio::test]

@@ -5,11 +5,13 @@ use crate::runtime::{
     builder::RuntimeBuilder,
     store::{MobileUserStoreConfig, ProtectedDataAvailability},
 };
-use radroots_storage::projection::{
-    InvalidationReason, ProjectionHealth, ProjectionInvalidation, RebuildStage, RebuildTicket,
-    RebuildTicketId,
-};
+use radroots_storage::projection::{ProjectionHealth, RebuildStage};
 use std::path::Path;
+
+#[cfg(unix)]
+#[path = "today_calendar_process_tests.rs"]
+mod process_tests;
+
 const NOW: u64 = 2_000_000_000;
 
 fn fixture() -> serde_json::Value {
@@ -240,114 +242,80 @@ async fn old_sqlite_calendar_migrates_on_all_readers_without_changing_pending_id
     }
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn every_durable_rebuild_boundary_resumes_after_sqlite_reopen() {
-    for boundary in [
-        "before",
-        "invalidated",
-        "requested",
-        "running",
-        "staged",
-        "completed",
-    ] {
-        let root = tempfile::tempdir().unwrap();
-        let runtime = open(root.path()).await;
-        seed_legacy(&runtime).await;
-        let storage = runtime.client.storage().unwrap();
-        let source = calendar_migration::source_snapshot(storage).await.unwrap();
-        let invalidation = ProjectionInvalidation::new(
-            projection_id().unwrap(),
-            calendar_migration::legacy_generation().unwrap(),
-            projection_generation().unwrap(),
-            InvalidationReason::ProjectionGenerationChanged,
-            NOW * 1000,
-        )
+    process_tests::every_boundary().await;
+}
+
+#[tokio::test]
+async fn upgraded_calendar_rejects_a_valid_retired_cursor_and_allows_restart() {
+    use super::super::ViewerCalendarContext;
+
+    let root = tempfile::tempdir().unwrap();
+    let runtime = open(root.path()).await;
+    seed_legacy(&runtime).await;
+    let selected = context(None, 1);
+    let legacy = calendar_migration::legacy_state(runtime.client.storage().unwrap(), &selected)
+        .await
+        .unwrap()
         .unwrap();
-        if boundary != "before" {
-            ProjectionStore::invalidate(storage, invalidation.clone())
-                .await
-                .unwrap();
-        }
-        let id = RebuildTicketId::new([7; 16]).unwrap();
-        if !matches!(boundary, "before" | "invalidated") {
-            ProjectionStore::request_rebuild(
-                storage,
-                RebuildTicket::requested(
-                    id,
-                    invalidation,
-                    source.generation,
-                    source.high_water,
-                    source.digest,
-                )
-                .unwrap(),
+    let card = &legacy.cards[0].card;
+    let as_of = card.effective_at;
+    let scope = CursorScope::new(
+        legacy.context_id,
+        legacy.context_generation,
+        as_of,
+        legacy.store_generation,
+        legacy.content_generation,
+        legacy.query_scope.unwrap(),
+        ViewerCalendarContext::new(as_of, "UTC").unwrap(),
+    )
+    .unwrap();
+    let rank = TodayRank::derive(TodayRankInput {
+        card_type: card.card_type,
+        context_rank: card.context_rank,
+        as_of,
+        effective_at: card.effective_at,
+        time: TimeRelevance::TimeBased {
+            start: card.effective_at,
+            end: Some(1_788_739_200),
+        },
+        card_id: card.card_id,
+    })
+    .unwrap();
+    let cursor = TodayCursor::encode(&scope, TodayCursorPosition { rank }).unwrap();
+    assert_eq!(
+        TodayCursor::decode(cursor.as_str(), &scope).unwrap().rank,
+        rank
+    );
+    runtime.shutdown().await.unwrap();
+    drop(runtime);
+
+    let runtime = open(root.path()).await;
+    let current = runtime
+        .phase1_today_page(&selected, TodayPageRequest::first(1, as_of, "UTC"))
+        .await
+        .unwrap();
+    assert_current(&runtime).await;
+    assert_eq!(current.items[0].card.card_id, rank.card_id);
+    assert!(matches!(
+        runtime
+            .phase1_today_page(
+                &selected,
+                TodayPageRequest::after(1, cursor.as_str().into())
             )
+            .await,
+        Err(TodayError::Cursor(CursorError::Version))
+    ));
+    assert_eq!(
+        runtime
+            .phase1_today_page(&selected, TodayPageRequest::first(1, as_of, "UTC"))
             .await
-            .unwrap();
-        }
-        if matches!(boundary, "running" | "staged" | "completed") {
-            calendar_migration::begin(
-                storage,
-                NOW * 1000,
-                &EventStore::status(storage).await.unwrap(),
-            )
-            .await
-            .unwrap();
-        }
-        if boundary == "staged" {
-            // An unpublished partial/corrupt replacement must never be read;
-            // reconstruction overwrites it while retaining the old generation.
-            ProjectionStore::put_projection_document(
-                storage,
-                projection_id().unwrap(),
-                projection_generation().unwrap(),
-                ProjectionDocument::new(
-                    projection_document_key(&context(None, 1)),
-                    b"unpublished interrupted candidate".to_vec(),
-                )
-                .unwrap(),
-            )
-            .await
-            .unwrap();
-        }
-        if boundary == "completed" {
-            runtime
-                .phase1_today_page(&context(None, 1), TodayPageRequest::first(20, NOW, "UTC"))
-                .await
-                .unwrap();
-        }
-        assert_eq!(
-            load_state(storage, &context(None, 1), projection_generation().unwrap())
-                .await
-                .unwrap()
-                .is_some(),
-            boundary == "completed"
-        );
-        let original = old_bytes(&runtime).await;
-        let signed_before = raw(&runtime).await;
-        runtime.shutdown().await.unwrap();
-        drop(runtime);
-        for _ in 0..2 {
-            let runtime = open(root.path()).await;
-            runtime
-                .phase1_today_page(&context(None, 1), TodayPageRequest::first(20, NOW, "UTC"))
-                .await
-                .unwrap();
-            assert_current(&runtime).await;
-            assert_eq!(old_bytes(&runtime).await, original, "{boundary}");
-            assert_eq!(raw(&runtime).await, signed_before, "{boundary}");
-            if !matches!(boundary, "before" | "invalidated") {
-                assert_eq!(
-                    ProjectionStore::rebuild(runtime.client.storage().unwrap(), id)
-                        .await
-                        .unwrap()
-                        .unwrap()
-                        .stage(),
-                    RebuildStage::Completed
-                );
-            }
-            runtime.shutdown().await.unwrap();
-        }
-    }
+            .unwrap(),
+        current
+    );
+    runtime.shutdown().await.unwrap();
 }
 
 #[tokio::test]

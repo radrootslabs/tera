@@ -27,19 +27,54 @@ impl Fixture {
     pub fn copy() -> Self {
         let source =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../test-fixtures/legacy_upgrade_v1");
-        let manifest: Value =
-            serde_json::from_slice(&std::fs::read(source.join("manifest.json")).unwrap()).unwrap();
+        Self::copy_from(&source, &source.join("manifest.json"))
+    }
+
+    pub fn copy_generated() -> Self {
+        let target = PathBuf::from(std::env::var_os("CARGO_TARGET_DIR").unwrap())
+            .canonicalize()
+            .unwrap();
+        let work = PathBuf::from(std::env::var_os("TERA_C205_GENERATED_WORK").unwrap())
+            .canonicalize()
+            .unwrap();
+        let staging = work.parent().unwrap();
+        assert_eq!(staging.parent(), target.parent());
+        assert!(
+            staging
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap()
+                .starts_with("c205-generated.")
+        );
+        assert_eq!(work.file_name().unwrap(), "writer");
+        Self::copy_from(&work.join("output"), &work.join("producer.json"))
+    }
+
+    fn copy_from(source: &Path, manifest: &Path) -> Self {
+        let manifest: Value = serde_json::from_slice(&std::fs::read(manifest).unwrap()).unwrap();
         assert_eq!(
             manifest["state"],
             "HISTORICAL_WRITER_ADMITTED_CURRENT_READERS_PENDING"
         );
+        let identities = manifest["sources"].as_array().unwrap();
+        let expected = [
+            ("tera", "e25819267b51f659e5dfdf7b318239a8969bf45c"),
+            ("lib", "ad17b7d3455a7147cfa303d976fc5c70c3a4c0cb"),
+            ("apple_kit", "35aedb6b54ff645b663fecff26082b3e91fcb232"),
+        ];
+        assert_eq!(identities.len(), expected.len());
+        for (record, (owner, commit)) in identities.iter().zip(expected) {
+            assert_eq!(record["owner"], owner);
+            assert_eq!(record["commit"], commit);
+        }
+        assert!(!source.symlink_metadata().unwrap().file_type().is_symlink());
         let root = tempfile::tempdir().unwrap();
         for (relative, expected) in manifest["files"].as_object().unwrap() {
             let path = Path::new(relative);
             assert!(
                 !path.is_absolute() && path.components().all(|c| matches!(c, Component::Normal(_)))
             );
-            let mut input = source.clone();
+            let mut input = source.to_path_buf();
             for component in path.components() {
                 input.push(component.as_os_str());
                 assert!(!input.symlink_metadata().unwrap().file_type().is_symlink());
@@ -56,10 +91,6 @@ impl Fixture {
         let host = object("host-metadata.json");
         let rust = object("rust-metadata.json");
         let expected = object("owner-expectations.json");
-        assert_eq!(
-            manifest["sources"][0]["commit"],
-            "e25819267b51f659e5dfdf7b318239a8969bf45c"
-        );
         Self {
             root,
             host,

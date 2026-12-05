@@ -6607,6 +6607,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_calendar_process_tests.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_counted_storage_tests.rs",
           "count": 1
         },
@@ -7149,6 +7153,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_calendar_migration_tests.rs",
           "count": 5
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_calendar_process_tests.rs",
+          "count": 2
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_coordination_retirement.rs",
