@@ -2,7 +2,65 @@
 import XCTest
 
 @MainActor
-final class TeraSupportingFreshnessTests: XCTestCase {
+final class TeraSupportingFreshnessTests: XCTestCase {}
+
+extension TeraSupportingFreshnessTests {
+  func testSearchMovesThroughAnEmptyPartialPageWithoutRecapturingCalendar() async throws {
+    let backend = try TeraScopeBackend()
+    let client = try await TeraScopeFixtures.client(backend)
+    let context = TeraLocalNetwork.defaultContext(snapshot: TeraScopeFixtures.snapshot())
+    let store = TeraSearchStore(runtimeClient: client, clock: .fixed(unixSeconds: 1_800_000_000))
+    store.configure(context: context)
+    store.updateQuery("local")
+    await backend.setSearchResults([], nextCursor: "remaining-search")
+
+    await store.search()
+    XCTAssertEqual(store.state, .loaded)
+    XCTAssertTrue(store.results.isEmpty)
+    XCTAssertEqual(store.nextCursor, "remaining-search")
+    let first = await backend.lastSearchPageRequest
+    XCTAssertEqual(first?.asOfUnixSeconds, 1_800_000_000)
+
+    await backend.setSearchResults([result("current")])
+    await store.loadNextPage()
+    XCTAssertEqual(store.results.map(\.id), ["current"])
+    XCTAssertNil(store.nextCursor)
+    let next = await backend.lastSearchPageRequest
+    XCTAssertEqual(next?.context, context)
+    XCTAssertEqual(next?.cursor, "remaining-search")
+    XCTAssertNil(next?.asOfUnixSeconds)
+    XCTAssertNil(next?.viewerTimeZone)
+    _ = try await client.stop()
+  }
+
+  func testMeInvalidationFencesAnInFlightOlderPage() async throws {
+    let backend = try TeraScopeBackend()
+    let client = try await TeraScopeFixtures.client(backend)
+    let context = TeraLocalNetwork.defaultContext(snapshot: TeraScopeFixtures.snapshot())
+    let store = TeraMeStore(runtimeClient: client)
+    store.configure(context: context)
+    await backend.setMeCards([TeraScopeFixtures.card("current")], nextCursor: "older-posts")
+    await store.reload()
+    XCTAssertNotNil(store.currentCard(id: "current", context: context))
+
+    await backend.setMeCards([TeraScopeFixtures.card("older")])
+    let blocked = await backend.pause(.me)
+    let nextPage = Task { await store.loadNextPage() }
+    await blocked.entered.wait()
+    let request = await backend.lastMePageRequest
+    XCTAssertEqual(request?.cursor, "older-posts")
+    XCTAssertNil(request?.asOfUnixSeconds)
+    store.invalidatePresentation()
+    await blocked.resume.open()
+    await nextPage.value
+    XCTAssertNil(store.snapshot)
+    XCTAssertNil(store.nextCursor)
+    XCTAssertNil(store.currentCard(id: "older", context: context))
+    _ = try await client.stop()
+  }
+}
+
+extension TeraSupportingFreshnessTests {
   func testSearchMandatoryFailureClearsOpenDetailAndRevokesMedia() async throws {
     let backend = try TeraScopeBackend()
     let client = try await TeraScopeFixtures.client(backend)

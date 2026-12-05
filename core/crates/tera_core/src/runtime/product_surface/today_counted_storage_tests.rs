@@ -278,7 +278,11 @@ impl ProjectionStore for CountedStorage {
     ) -> BoxFuture<'_, Result<document_query::ProjectionDocumentPage, Error>> {
         Box::pin(async move {
             self.counts.faults.boundary("read_query", false).await?;
-            if query.limit() == 64 {
+            let payload = query.projection_id().as_str() == super::super::build::progress::ID
+                && query
+                    .key_range()
+                    .is_none_or(|range| !range.first().starts_with("0."));
+            if payload {
                 self.counts.faults.boundary("read_payload", false).await?;
                 self.counts.add("projection.payload_queries", 1);
             }
@@ -294,7 +298,7 @@ impl ProjectionStore for CountedStorage {
             if let Ok(page) = &result {
                 self.counts.selected(limit, page);
             }
-            if limit == 64 {
+            if payload {
                 self.counts.faults.boundary("read_payload", true).await?;
             }
             self.counts.faults.boundary("read_query", true).await?;

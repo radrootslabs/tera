@@ -77,6 +77,7 @@ pub(super) async fn load(
         64,
     )?;
     let mut bytes = 0usize;
+    let mut indexes = 0u64;
     loop {
         let page = ProjectionStore::query_projection_documents_at(
             storage,
@@ -99,8 +100,10 @@ pub(super) async fn load(
             ) {
                 continue;
             }
-            if record.key().starts_with(page_index::FIRST) {
-                page_index::Reference::from_document(document)?;
+            if page_index::validate_reference(document)? {
+                indexes = indexes
+                    .checked_add(1)
+                    .ok_or(TodayError::CorruptProjection)?;
                 continue;
             }
             match rows::TodayRow::from_document(document)? {
@@ -130,6 +133,7 @@ pub(super) async fn load(
         || state.profiles.len() as u64 != header.profiles
         || state.thread.len() as u64 != header.threads
         || state.quarantined_source_ids.len() as u64 != header.quarantined
+        || indexes != header.index_rows
         || status
             .and_then(|value| value.checkpoint().cloned())
             .is_none_or(|value| value.projected_rows() != document_rows)

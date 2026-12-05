@@ -1,6 +1,24 @@
 import Foundation
 
 extension TeraRuntimeClient {
+  func search(query: String, request: TeraTodayPageRequest) async throws -> TeraSearchPage {
+    try await supportOperation("runtime.support.search") { backend in
+      try await backend.search(query: query, request: request)
+    }
+  }
+
+  func me(request: TeraTodayPageRequest) async throws -> TeraMePage {
+    try await supportOperation("runtime.support.me") { backend in
+      try await backend.me(request: request)
+    }
+  }
+
+  func threadPage(context: TeraLocalNetwork, cursor: String) async throws -> TeraThreadPage {
+    try await supportOperation("runtime.support.thread") { backend in
+      try await backend.threadPage(context: context, limit: 8, cursor: cursor)
+    }
+  }
+
   func reconcileToday(request: TeraTodayReconcileRequest) async throws -> TeraTodayPage {
     do {
       return try await runtimeOperation("runtime.today.reconcile") { backend in

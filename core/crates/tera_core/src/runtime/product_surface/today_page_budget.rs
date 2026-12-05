@@ -4,6 +4,7 @@ use radroots_storage::projection::document_query::{
     ProjectionDocumentGenerations, ProjectionDocumentKeyRange, ProjectionDocumentPage,
     ProjectionDocumentQuery,
 };
+use std::io::{self, Write};
 
 pub(super) const BYTES: usize = 16 * 1024 * 1024;
 pub(super) const UNITS: usize = 2048;
@@ -58,6 +59,18 @@ impl Budget {
     pub(super) fn can_select(&self) -> bool {
         self.units + 4 <= self.limit_units
             && self.bytes + 2 * METADATA + OVERHEAD + 16 <= self.limit_bytes
+    }
+
+    /// A repeated joined value is charged even when its source row was read once.
+    pub(super) fn charge_joined_value(&mut self, value: &impl Serialize) -> Result<(), TodayError> {
+        let mut bytes = EncodedLength(0);
+        serde_json::to_writer(&mut bytes, value).map_err(|_| TodayError::Serialization)?;
+        let charge = bytes
+            .0
+            .checked_mul(2)
+            .and_then(|bytes| bytes.checked_add(METADATA))
+            .ok_or(radroots_storage::Error::SpaceInsufficient)?;
+        self.charge(charge, 1)
     }
 
     /// Reserve the measured scope-load envelope for a final fresh comparison.
@@ -144,6 +157,22 @@ impl Budget {
             .into_records()
             .pop()
             .and_then(|record| record.document().cloned()))
+    }
+}
+
+struct EncodedLength(usize);
+
+impl Write for EncodedLength {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        self.0 = self
+            .0
+            .checked_add(buffer.len())
+            .ok_or_else(|| io::Error::other("encoded length overflowed"))?;
+        Ok(buffer.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 

@@ -16,10 +16,10 @@
   },
   {
     "violation": {
-      "reason": "Class body should span 350 lines or less excluding comments and whitespace: currently spans 373 lines",
+      "reason": "Class body should span 250 lines or less excluding comments and whitespace: currently spans 343 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",
-      "severity": "error",
+      "severity": "warning",
       "ruleDescription": "Type bodies should not span too many lines",
       "location": {
         "file": "Tera/Runtime/TeraGeneratedRuntimeBackend.swift",
@@ -31,14 +31,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 1000 lines or less: currently contains 1089",
+      "reason": "File should contain 400 lines or less: currently contains 994",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
-      "severity": "error",
+      "severity": "warning",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "Tera/Runtime/TeraGeneratedRuntimeBackend.swift",
-        "line": 1089,
+        "line": 994,
         "character": 1
       }
     },
@@ -46,7 +46,7 @@
   },
   {
     "violation": {
-      "reason": "Actor body should span 350 lines or less excluding comments and whitespace: currently spans 675 lines",
+      "reason": "Actor body should span 350 lines or less excluding comments and whitespace: currently spans 652 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",
       "severity": "error",
@@ -68,7 +68,7 @@
       "ruleDescription": "Function bodies should not span too many lines",
       "location": {
         "file": "Tera/Runtime/TeraRuntimeClient.swift",
-        "line": 353,
+        "line": 328,
         "character": 3
       }
     },
@@ -76,14 +76,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 400 lines or less: currently contains 749",
+      "reason": "File should contain 400 lines or less: currently contains 724",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
       "severity": "warning",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "Tera/Runtime/TeraRuntimeClient.swift",
-        "line": 749,
+        "line": 724,
         "character": 1
       }
     },

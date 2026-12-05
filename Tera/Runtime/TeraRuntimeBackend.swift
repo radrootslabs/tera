@@ -48,16 +48,9 @@ protocol TeraRuntimeBackend: Sendable {
     update: TeraTodayProjectionUpdate,
     backfillCursor: String?
   ) async throws -> TeraTodaySyncReceipt
-  func search(
-    context: TeraLocalNetwork,
-    query: String,
-    limit: UInt16,
-    asOfUnixSeconds: UInt64
-  ) async throws -> [TeraSearchResult]
-  func me(
-    context: TeraLocalNetwork,
-    asOfUnixSeconds: UInt64
-  ) async throws -> TeraMeSnapshot
+  func search(query: String, request: TeraTodayPageRequest) async throws -> TeraSearchPage
+  func me(request: TeraTodayPageRequest) async throws -> TeraMePage
+  func threadPage(context: TeraLocalNetwork, limit: UInt16, cursor: String) async throws -> TeraThreadPage
   func retrieveMedia(
     context: TeraLocalNetwork,
     reference: TeraMediaReference
@@ -311,19 +304,15 @@ extension TeraRuntimeBackend {
     throw addUnsupported()
   }
 
-  func search(
-    context _: TeraLocalNetwork,
-    query _: String,
-    limit _: UInt16,
-    asOfUnixSeconds _: UInt64
-  ) async throws -> [TeraSearchResult] {
+  func search(query _: String, request _: TeraTodayPageRequest) async throws -> TeraSearchPage {
     throw supportUnsupported()
   }
 
-  func me(
-    context _: TeraLocalNetwork,
-    asOfUnixSeconds _: UInt64
-  ) async throws -> TeraMeSnapshot {
+  func me(request _: TeraTodayPageRequest) async throws -> TeraMePage {
+    throw supportUnsupported()
+  }
+
+  func threadPage(context _: TeraLocalNetwork, limit _: UInt16, cursor _: String) async throws -> TeraThreadPage {
     throw supportUnsupported()
   }
 

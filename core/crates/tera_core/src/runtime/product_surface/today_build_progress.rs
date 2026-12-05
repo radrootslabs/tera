@@ -9,6 +9,13 @@ pub(in super::super) const HEADER: &str = "0.header";
 const POINTER: &str = "today.rows.staging";
 const POINTER_ID: &str = "tera.today.build.v1";
 
+#[derive(Clone, Copy, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(in super::super) struct ActiveAuthorSummary {
+    pub(in super::super) cards: u64,
+    pub(in super::super) has_profile: bool,
+}
+
 #[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(in super::super) struct BuildProgress {
@@ -24,6 +31,8 @@ pub(in super::super) struct BuildProgress {
     pub(super) after: Option<EventCursor>,
     pub(in super::super) source_events: u64,
     pub(in super::super) cards: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(in super::super) active_author: Option<ActiveAuthorSummary>,
     pub(in super::super) profiles: u64,
     pub(in super::super) threads: u64,
     pub(in super::super) quarantined: u64,
@@ -37,6 +46,7 @@ impl BuildProgress {
         policy: Option<[u8; 32]>,
         active: Option<ProjectionGeneration>,
         source_events: u64,
+        has_active_author: bool,
     ) -> Result<Self, TodayError> {
         let mut digest = Sha256::new();
         digest.update(b"tera.today.row-generation.v1\0");
@@ -54,6 +64,7 @@ impl BuildProgress {
             after: None,
             source_events,
             cards: 0,
+            active_author: has_active_author.then(ActiveAuthorSummary::default),
             profiles: 0,
             threads: 0,
             quarantined: 0,
@@ -68,10 +79,35 @@ impl BuildProgress {
             self.expected_active,
         )?)
     }
-    pub(super) fn count(&mut self, row: &rows::TodayRow) -> Result<(), TodayError> {
+    pub(in super::super) fn has_current_index(&self, has_active_author: bool) -> bool {
+        self.index_schema == page_index::SCHEMA && self.active_author.is_some() == has_active_author
+    }
+
+    pub(super) fn count(
+        &mut self,
+        row: &rows::TodayRow,
+        active_author: Option<&str>,
+    ) -> Result<(), TodayError> {
         let count = match row {
-            rows::TodayRow::Card(_) => &mut self.cards,
-            rows::TodayRow::Profile { .. } => &mut self.profiles,
+            rows::TodayRow::Card(card) => {
+                if active_author == Some(card.card.author_pubkey.as_str())
+                    && let Some(author) = &mut self.active_author
+                {
+                    author.cards = author
+                        .cards
+                        .checked_add(1)
+                        .ok_or(TodayError::CorruptProjection)?;
+                }
+                &mut self.cards
+            }
+            rows::TodayRow::Profile { summary, .. } => {
+                if active_author == Some(summary.author_pubkey.as_str())
+                    && let Some(author) = &mut self.active_author
+                {
+                    author.has_profile = true;
+                }
+                &mut self.profiles
+            }
             rows::TodayRow::Thread(_) => &mut self.threads,
             rows::TodayRow::Quarantined { .. } => &mut self.quarantined,
         };

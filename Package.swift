@@ -135,6 +135,7 @@ let package = Package(
         "Runtime/TeraGeneratedDraftInventory.swift",
         "Runtime/TeraGeneratedHostSigner.swift",
         "Runtime/TeraGeneratedRuntimeBackend.swift",
+        "Runtime/TeraGeneratedSupportingReads.swift",
         "Runtime/TeraGeneratedRuntimeBackendComposer.swift",
         "Runtime/TeraGeneratedSubmission.swift",
         "Runtime/TeraGeneratedRuntimeFailure.swift",

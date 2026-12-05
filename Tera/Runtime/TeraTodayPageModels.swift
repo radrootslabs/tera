@@ -29,6 +29,22 @@ struct TeraTodayPage: Sendable, Equatable {
   let calendar: TeraViewerCalendarContext
 }
 
+struct TeraSearchPage: Sendable, Equatable {
+  let results: [TeraSearchResult]
+  let nextCursor: String?
+}
+
+struct TeraMePage: Sendable, Equatable {
+  let snapshot: TeraMeSnapshot
+  let nextCursor: String?
+}
+
+struct TeraThreadPage: Sendable, Equatable {
+  let cardID: String
+  let items: [TeraThreadEntry]
+  let nextCursor: String?
+}
+
 struct TeraTodayCard: Sendable, Equatable, Hashable, Identifiable {
   let id: String
   let type: TeraTodayCardType

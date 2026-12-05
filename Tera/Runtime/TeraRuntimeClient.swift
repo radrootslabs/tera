@@ -128,31 +128,6 @@ actor TeraRuntimeClient {
     }
   }
 
-  func search(
-    context: TeraLocalNetwork,
-    query: String,
-    limit: UInt16 = 50,
-    asOfUnixSeconds: UInt64
-  ) async throws -> [TeraSearchResult] {
-    try await supportOperation("runtime.support.search") { backend in
-      try await backend.search(
-        context: context,
-        query: query,
-        limit: limit,
-        asOfUnixSeconds: asOfUnixSeconds
-      )
-    }
-  }
-
-  func me(
-    context: TeraLocalNetwork,
-    asOfUnixSeconds: UInt64
-  ) async throws -> TeraMeSnapshot {
-    try await supportOperation("runtime.support.me") { backend in
-      try await backend.me(context: context, asOfUnixSeconds: asOfUnixSeconds)
-    }
-  }
-
   func retrieveMedia(
     context: TeraLocalNetwork,
     reference: TeraMediaReference

@@ -143,7 +143,7 @@ impl TeraRuntime {
                         &mut budget,
                     )
                     .await?;
-                    page_threads::page(self, &scope, &card, None, 8, &mut budget).await
+                    page_threads::page(self, &scope, &card, None, 8, &mut state, &mut budget).await
                 }
                 .await;
                 let (thread, thread_after) = match joined {
@@ -166,16 +166,6 @@ impl TeraRuntime {
                             0,
                         )?,
                     );
-                }
-                for entry in &thread {
-                    page_hydration::profile(
-                        self,
-                        &scope,
-                        &entry.author_pubkey,
-                        &mut state,
-                        &mut budget,
-                    )
-                    .await?;
                 }
                 state.thread.extend(thread);
                 state.cards.push(projected);
@@ -246,13 +236,17 @@ impl TeraRuntime {
             return Err(CursorError::InvalidPosition.into());
         }
         page_threads::validate_after(self, &scope, &card, after, &mut budget).await?;
-        let (items, next) =
-            page_threads::page(self, &scope, &card, Some(after), limit, &mut budget).await?;
         let mut state = scope.state(context);
-        for entry in &items {
-            page_hydration::profile(self, &scope, &entry.author_pubkey, &mut state, &mut budget)
-                .await?;
-        }
+        let (items, next) = page_threads::page(
+            self,
+            &scope,
+            &card,
+            Some(after),
+            limit,
+            &mut state,
+            &mut budget,
+        )
+        .await?;
         state.thread = items;
         scope.local.apply(&mut state);
         validate_media_state(&state)?;

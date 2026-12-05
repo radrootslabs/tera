@@ -15,6 +15,7 @@ final class TeraSearchStore: ObservableObject {
 
     @Published private(set) var query = ""
     @Published private(set) var results: [TeraSearchResult] = []
+    @Published private(set) var nextCursor: String?
     @Published private(set) var state: TeraSupportingLoadState = .idle
     @Published private(set) var observationState: TeraRuntimeObservationState = .inactive
     var mediaWillChange: ([TeraMediaReference], [TeraMediaReference], TeraLocalNetwork?) -> Void = { _, _, _ in }
@@ -89,6 +90,15 @@ final class TeraSearchStore: ObservableObject {
     }
 
     func search() async {
+        await load(after: nil)
+    }
+
+    func loadNextPage() async {
+        guard let nextCursor, state != .loading else { return }
+        await load(after: nextCursor)
+    }
+
+    private func load(after cursor: String?) async {
         guard let context else {
             state = .failed("Choose a local network before searching.")
             return
@@ -113,20 +123,24 @@ final class TeraSearchStore: ObservableObject {
         let requestedGeneration = generation
         state = .loading
         do {
-            let loaded = try await runtimeClient.search(
-              context: context,
-              query: normalized,
-              limit: 50,
-              asOfUnixSeconds: clock.unixSeconds()
-            )
+            let request = try supportingRequest(context: context, cursor: cursor, clock: clock)
+            let loaded = try await runtimeClient.search(query: normalized, request: request)
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            replaceResults(Self.unique(loaded))
-            state = results.isEmpty ? .empty : .loaded
+            replaceResults(Self.unique(loaded.results), nextCursor: loaded.nextCursor)
+            state = results.isEmpty && nextCursor == nil ? .empty : .loaded
         } catch {
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
             replaceResults([])
             state = .failed(Self.message(for: error))
         }
+    }
+
+    func threadPage(cardID: String, context: TeraLocalNetwork, cursor: String) async throws -> TeraThreadPage? {
+        guard currentResult(id: cardID, type: .card, context: context)?.card != nil else { return nil }
+        let expected = generation
+        let page = try await runtimeClient.threadPage(context: context, cursor: cursor)
+        guard expected == generation, generation.isActive, !Task.isCancelled else { return nil }
+        return page.cardID == cardID ? page : nil
     }
 
     func stop() {
@@ -138,12 +152,13 @@ final class TeraSearchStore: ObservableObject {
         state = .idle
     }
 
-    private func replaceResults(_ values: [TeraSearchResult]) {
+    private func replaceResults(_ values: [TeraSearchResult], nextCursor: String? = nil) {
         mediaWillChange(
           results.flatMap { supportingMedia(card: $0.card, profile: $0.profile) },
           values.flatMap { supportingMedia(card: $0.card, profile: $0.profile) }, context
         )
         results = values
+        self.nextCursor = nextCursor
     }
 
     private static func unique(_ values: [TeraSearchResult]) -> [TeraSearchResult] {
@@ -159,6 +174,7 @@ final class TeraSearchStore: ObservableObject {
 @MainActor
 final class TeraMeStore: ObservableObject {
     @Published private(set) var snapshot: TeraMeSnapshot?
+    @Published private(set) var nextCursor: String?
     @Published private(set) var state: TeraSupportingLoadState = .idle
     @Published private(set) var observationState: TeraRuntimeObservationState = .inactive
     var mediaWillChange: ([TeraMediaReference], [TeraMediaReference], TeraLocalNetwork?) -> Void = { _, _, _ in }
@@ -209,6 +225,15 @@ final class TeraMeStore: ObservableObject {
     }
 
     func reload() async {
+        await load(after: nil)
+    }
+
+    func loadNextPage() async {
+        guard let nextCursor, state != .loading else { return }
+        await load(after: nextCursor)
+    }
+
+    private func load(after cursor: String?) async {
         guard let context else {
             replaceSnapshot(nil)
             state = .failed("Choose a local network before loading your profile.")
@@ -216,17 +241,16 @@ final class TeraMeStore: ObservableObject {
         }
         generation = generation.invalidated()
         let requestedGeneration = generation
-        if snapshot == nil {
+        if snapshot == nil || cursor != nil {
             state = .loading
         }
         do {
-            let loaded = try await runtimeClient.me(
-              context: context,
-              asOfUnixSeconds: clock.unixSeconds()
-            )
+            let request = try supportingRequest(context: context, cursor: cursor, clock: clock)
+            let loaded = try await runtimeClient.me(request: request)
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            replaceSnapshot(loaded)
-            state = loaded.cards.isEmpty && loaded.profile == nil ? .empty : .loaded
+            replaceSnapshot(loaded.snapshot, nextCursor: loaded.nextCursor)
+            let empty = loaded.snapshot.cards.isEmpty && loaded.snapshot.profile == nil && nextCursor == nil
+            state = empty ? .empty : .loaded
         } catch {
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
             if Self.refusesCurrentScope(error) {
@@ -234,6 +258,14 @@ final class TeraMeStore: ObservableObject {
             }
             state = .failed(Self.message(for: error))
         }
+    }
+
+    func threadPage(cardID: String, context: TeraLocalNetwork, cursor: String) async throws -> TeraThreadPage? {
+        guard currentCard(id: cardID, context: context) != nil else { return nil }
+        let expected = generation
+        let page = try await runtimeClient.threadPage(context: context, cursor: cursor)
+        guard expected == generation, generation.isActive, !Task.isCancelled else { return nil }
+        return page.cardID == cardID ? page : nil
     }
 
     func stop() {
@@ -266,9 +298,10 @@ final class TeraMeStore: ObservableObject {
         self.context == context ? Self.references(snapshot) : []
     }
 
-    private func replaceSnapshot(_ value: TeraMeSnapshot?) {
+    private func replaceSnapshot(_ value: TeraMeSnapshot?, nextCursor: String? = nil) {
         mediaWillChange(Self.references(snapshot), Self.references(value), context)
         snapshot = value
+        self.nextCursor = nextCursor
     }
 
     private static func references(_ snapshot: TeraMeSnapshot?) -> [TeraMediaReference] {
@@ -308,6 +341,13 @@ final class TeraMeStore: ObservableObject {
     private static func message(for error: Error) -> String {
         TeraUserMessages.text(for: error, fallback: .profileUnavailable)
     }
+}
+
+private func supportingRequest(context: TeraLocalNetwork, cursor: String?, clock: TeraClock) throws -> TeraTodayPageRequest {
+    if let cursor {
+        return .after(context: context, limit: 50, cursor: cursor)
+    }
+    return try .first(context: context, limit: 50, asOfUnixSeconds: clock.unixSeconds())
 }
 
 private func supportingMedia(card: TeraTodayCard?, profile: TeraProfileSummary?) -> [TeraMediaReference] {

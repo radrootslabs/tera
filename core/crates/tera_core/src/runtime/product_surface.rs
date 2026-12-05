@@ -88,9 +88,9 @@ pub use media::{
 pub use model::{
     AddCommandType, CANONICAL_ADD_COMMAND_TYPES, CANONICAL_CARD_ADD_PARITY,
     CANONICAL_TODAY_CARD_TYPES, CardAddParity, CardLifecycleState, ClassifiedCard,
-    LocalAuthorOverlay, MeSnapshot, ProfileSummary, SearchResult, SearchResultType,
-    SupportingProfile, ThreadEntry, ThreadReference, TodayCard, TodayCardType, TodayPage,
-    TodayThreadPage,
+    LocalAuthorOverlay, MePage, MeSnapshot, ProfileSummary, SearchPage, SearchResult,
+    SearchResultType, SupportingProfile, ThreadEntry, ThreadReference, TodayCard, TodayCardType,
+    TodayPage, TodayThreadPage,
 };
 #[cfg(feature = "mobile-social")]
 pub use outbox::{

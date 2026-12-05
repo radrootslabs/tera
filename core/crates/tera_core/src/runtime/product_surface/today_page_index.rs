@@ -5,9 +5,34 @@ use crate::runtime::product_surface::ranking::{
     TODAY_RANK_ALGORITHM_VERSION, TODAY_RANK_SCHEMA_VERSION,
 };
 
-pub(super) const SCHEMA: u16 = 1;
+pub(super) const SCHEMA: u16 = 2;
 pub(super) const FIRST: &str = "rank.";
 pub(super) const LAST: &str = "rank.~";
+const AUTHOR_PREFIX: &str = "author_rank.";
+pub(super) const RECORDS_MIN_PER_CARD: u64 = 2;
+pub(super) const RECORDS_MAX_PER_CARD: u64 = 8;
+
+fn author_prefix(author: &str) -> String {
+    format!("{AUTHOR_PREFIX}{author}.")
+}
+
+pub(super) fn bounds(author: Option<&str>) -> (String, String) {
+    match author {
+        Some(author) => {
+            let start = author_prefix(author);
+            let end = format!("{start}~");
+            (start, end)
+        }
+        None => (FIRST.into(), LAST.into()),
+    }
+}
+
+pub(super) fn selected_key(author: Option<&str>, rank: TodayRank) -> String {
+    match author {
+        Some(author) => format!("{}{}", author_prefix(author), key(rank)),
+        None => key(rank),
+    }
+}
 
 pub(super) fn key(rank: TodayRank) -> String {
     Reference {
@@ -36,12 +61,19 @@ impl Reference {
     }
 
     pub(super) fn from_document(document: &ProjectionDocument) -> Result<Self, TodayError> {
+        Self::from_selected_document(document, None)
+    }
+
+    pub(super) fn from_selected_document(
+        document: &ProjectionDocument,
+        author: Option<&str>,
+    ) -> Result<Self, TodayError> {
         let value: Self = decode(document.value())?;
         if value.schema_version != SCHEMA
             || value.rank.schema_version != TODAY_RANK_SCHEMA_VERSION
             || value.rank.algorithm_version != TODAY_RANK_ALGORITHM_VERSION
             || value.rank.time_relevance_rank > 4
-            || value.key() != document.key()
+            || selected_key(author, value.rank) != document.key()
         {
             return Err(TodayError::CorruptProjection);
         }
@@ -49,8 +81,25 @@ impl Reference {
     }
 }
 
-pub(super) fn documents(card: &ProjectedCard) -> Result<Vec<ProjectionDocument>, TodayError> {
-    let buckets: &[u8] = match card.card.card_type {
+pub(super) fn validate_reference(document: &ProjectionDocument) -> Result<bool, TodayError> {
+    let key = document.key();
+    if key.starts_with(FIRST) {
+        Reference::from_document(document)?;
+        return Ok(true);
+    }
+    if let Some(rest) = key.strip_prefix(AUTHOR_PREFIX) {
+        let (author, _) = rest.split_once('.').ok_or(TodayError::CorruptProjection)?;
+        if !valid_public_key(author) {
+            return Err(TodayError::CorruptProjection);
+        }
+        Reference::from_selected_document(document, Some(author))?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+fn buckets(card: &ProjectedCard) -> &'static [u8] {
+    match card.card.card_type {
         TodayCardType::Update | TodayCardType::PhotoUpdate | TodayCardType::Ask => &[1],
         TodayCardType::FoodAvailability => {
             if card.card.lifecycle == CardLifecycleState::Active {
@@ -60,24 +109,34 @@ pub(super) fn documents(card: &ProjectedCard) -> Result<Vec<ProjectionDocument>,
             }
         }
         TodayCardType::Event => &[0, 2, 3, 4],
-    };
-    buckets
-        .iter()
-        .map(|bucket| {
-            let value = Reference {
-                schema_version: SCHEMA,
-                rank: TodayRank {
-                    schema_version: TODAY_RANK_SCHEMA_VERSION,
-                    algorithm_version: TODAY_RANK_ALGORITHM_VERSION,
-                    context_rank: card.card.context_rank,
-                    time_relevance_rank: *bucket,
-                    effective_at: card.card.effective_at,
-                    card_id: card.card.card_id,
-                },
-            };
-            Ok(ProjectionDocument::new(value.key(), encode(&value)?)?)
-        })
-        .collect()
+    }
+}
+
+pub(super) fn record_count(card: &ProjectedCard) -> u64 {
+    buckets(card).len() as u64 * RECORDS_MIN_PER_CARD
+}
+
+pub(super) fn documents(card: &ProjectedCard) -> Result<Vec<ProjectionDocument>, TodayError> {
+    let buckets = buckets(card);
+    let mut documents = Vec::with_capacity(buckets.len() * 2);
+    for bucket in buckets {
+        let value = Reference {
+            schema_version: SCHEMA,
+            rank: TodayRank {
+                schema_version: TODAY_RANK_SCHEMA_VERSION,
+                algorithm_version: TODAY_RANK_ALGORITHM_VERSION,
+                context_rank: card.card.context_rank,
+                time_relevance_rank: *bucket,
+                effective_at: card.card.effective_at,
+                card_id: card.card.card_id,
+            },
+        };
+        let bytes = encode(&value)?;
+        documents.push(ProjectionDocument::new(value.key(), bytes.clone())?);
+        let key = selected_key(Some(&card.card.author_pubkey), value.rank);
+        documents.push(ProjectionDocument::new(key, bytes)?);
+    }
+    Ok(documents)
 }
 
 #[cfg(test)]

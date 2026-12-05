@@ -21,9 +21,29 @@ impl Scope {
         calendar: super::super::ViewerCalendarContext,
         budget: &mut page_budget::Budget,
     ) -> Result<Option<Self>, TodayError> {
-        let Some(read) = read_scope::Scope::load(runtime, context, budget).await? else {
-            return Ok(None);
-        };
+        read_scope::Scope::load(runtime, context, budget)
+            .await?
+            .map(|read| Self::from_read(read, context, calendar))
+            .transpose()
+    }
+
+    pub(super) async fn load_matching_context(
+        runtime: &TeraRuntime,
+        context: &LocalNetwork,
+        calendar: super::super::ViewerCalendarContext,
+        budget: &mut page_budget::Budget,
+    ) -> Result<Option<Self>, TodayError> {
+        read_scope::Scope::load_matching_context(runtime, context, budget)
+            .await?
+            .map(|read| Self::from_read(read, context, calendar))
+            .transpose()
+    }
+
+    fn from_read(
+        read: read_scope::Scope,
+        context: &LocalNetwork,
+        calendar: super::super::ViewerCalendarContext,
+    ) -> Result<Self, TodayError> {
         let cursor = CursorScope::new(
             context.id.clone().into(),
             context.generation,
@@ -44,11 +64,11 @@ impl Scope {
             &cursor.calendar,
         ))?)
         .into();
-        Ok(Some(Self {
+        Ok(Self {
             read,
             cursor,
             fingerprint,
-        }))
+        })
     }
 
     pub(super) fn check_cursor(&self, decoded: &page_cursor::Decoded) -> Result<(), TodayError> {

@@ -3,7 +3,7 @@ use super::*;
 use radroots_storage::projection::{InvalidationReason, ProjectionInvalidation};
 
 async fn seeded(runtime: &TeraRuntime, selected: &LocalNetwork) -> Vec<String> {
-    // More than64 projected rows makes the second supporting payload page real.
+    // More than one card makes the first and second scoped payload reads real.
     for index in 0..33 {
         EventStore::admit(
             runtime.client.storage().unwrap(),

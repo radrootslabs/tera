@@ -30,6 +30,7 @@ WRAPPER_HASHES = {
 }
 EXPECTED_CASES = {
     "tera.smoke.SearchAdmissionTests/installedSearchPreservesTypedByteAdmissionAndClosedPrecedence",
+    "tera.smoke.SearchAdmissionTests/installedSupportingReadsPageThroughLocalCardsProfilesAndReplies",
     "tera.smoke.LegacyInventoryTests/nativeLegacyPagesPreserveOperationsAcrossRestartAndRejectMalformedCursors",
     "tera.smoke.ScopeLifecycleTests/scopeAndUnsignedContextsCrossRustWithoutSignedNarrowing",
     "tera.smoke.ScopeLifecycleTests/cancelledCloseWaitRetainsNativeCallbackDrainAndClosedAdmission",

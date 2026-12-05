@@ -4,7 +4,8 @@ use radroots_storage::{
     event::VisibilityIndexBounds,
     projection::{
         InvalidationReason, ProjectionHealth, ProjectionInvalidation,
-        batch::ProjectionDocumentBatch, cache::ProjectionCacheScope,
+        batch::{PROJECTION_BATCH_ROWS_MAX, ProjectionDocumentBatch},
+        cache::ProjectionCacheScope,
     },
 };
 use std::time::{Duration, Instant};
@@ -14,8 +15,9 @@ pub(super) use progress::BuildProgress;
 #[cfg(test)]
 use radroots_storage::projection::cache::ProjectionCacheLimits;
 
-// One card and four rank references per event, plus progress, fit within64 rows.
-const SOURCE_ROWS: u16 = 12;
+// One product row and up to eight references per event share the batch with progress.
+const SOURCE_ROWS: u16 =
+    ((PROJECTION_BATCH_ROWS_MAX - 1) / (1 + page_index::RECORDS_MAX_PER_CARD as usize)) as u16;
 const WORK_BYTES: u64 = 16 * 1024 * 1024;
 
 pub(super) enum BuildOutcome {
@@ -36,6 +38,7 @@ pub(super) async fn run(
         .map_err(|_| TodayError::RuntimeUnavailable)?;
     let policy = runtime.load_author_visibility().await?;
     let policy_digest = policy.cache_digest()?;
+    let active_author = runtime.authenticated_store_public_key_hex();
     let source = loop {
         if Instant::now() >= deadline {
             return Ok(BuildOutcome::Pending);
@@ -81,7 +84,7 @@ pub(super) async fn run(
         if !header.complete || header.generation != generation {
             return Err(TodayError::CorruptProjection);
         }
-        if header.index_schema == page_index::SCHEMA
+        if header.has_current_index(active_author.is_some())
             && header.source == source
             && header.query_scope == query_scope
             && header.policy == policy_digest
@@ -103,6 +106,7 @@ pub(super) async fn run(
                 policy_digest,
                 None,
                 status.raw_events(),
+                active_author.is_some(),
             )?;
             let write = runtime.today_projection_lock.begin_write();
             ProjectionStore::invalidate(
@@ -132,7 +136,7 @@ pub(super) async fn run(
     let prior = progress::pointer(storage).await?;
     let requested = match prior {
         Some(value)
-            if value.index_schema == page_index::SCHEMA
+            if value.has_current_index(active_author.is_some())
                 && value.source == source
                 && value.query_scope == query_scope
                 && value.policy == policy_digest
@@ -159,6 +163,7 @@ pub(super) async fn run(
                 policy_digest,
                 active,
                 status.raw_events(),
+                active_author.is_some(),
             )?
         }
     };
@@ -173,7 +178,7 @@ pub(super) async fn run(
     )
     .await?
     .unwrap_or(requested);
-    if build.index_schema != page_index::SCHEMA
+    if !build.has_current_index(active_author.is_some())
         || build.source != source
         || build.query_scope != query_scope
         || build.policy != policy_digest
@@ -214,7 +219,9 @@ pub(super) async fn run(
                     // References contain only fixed rank/identity metadata. Reserve
                     // their maximum envelope before encoding any extra documents.
                     charge = charge
-                        .checked_add(4 * VisibilityIndexBounds::charge(1024)?)
+                        .checked_add(
+                            page_index::record_count(card) * VisibilityIndexBounds::charge(1024)?,
+                        )
                         .ok_or(radroots_storage::Error::SpaceInsufficient)?;
                     if charge > WORK_BYTES {
                         return Err(radroots_storage::Error::SpaceInsufficient.into());
@@ -226,7 +233,7 @@ pub(super) async fn run(
                         .ok_or(TodayError::CorruptProjection)?;
                     documents.extend(references);
                 }
-                build.count(&row)?;
+                build.count(&row, active_author.as_deref())?;
                 documents.push(row.document()?);
             }
         }

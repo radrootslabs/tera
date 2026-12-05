@@ -57,12 +57,12 @@ use crate::{
     FfiAddDraftInput, FfiAddSchemaRecord, FfiBlossomConfigurationRecord,
     FfiBlossomEndpointAuthority, FfiBlossomEvidenceRecord, FfiBlossomHostKind,
     FfiBlossomUploadInput, FfiBlossomUploadIntent, FfiCapabilityRecord, FfiCardAddParityRecord,
-    FfiDraftStatusRecord, FfiIdentityStatusRecord, FfiLocalNetworkRecord, FfiMeRecord,
-    FfiQueuePolicyRecord, FfiRelayStatusReportRecord, FfiRetractionDraftInput,
-    FfiRuntimeChangeKind, FfiRuntimeInfoRecord, FfiSearchResultRecord, FfiShutdownRecord,
-    FfiStorageStatusRecord, FfiSubscriptionHandle, FfiTodayPageRecord, FfiTodayProjectionUpdate,
-    FfiTodayRefreshRecord, FfiTodaySyncRecord, TeraAppError, TeraHostSigner, TeraRuntimeObserver,
-    add_schemas, decode_id,
+    FfiDraftStatusRecord, FfiIdentityStatusRecord, FfiLocalNetworkRecord, FfiMePageRecord,
+    FfiMeRecord, FfiQueuePolicyRecord, FfiRelayStatusReportRecord, FfiRetractionDraftInput,
+    FfiRuntimeChangeKind, FfiRuntimeInfoRecord, FfiSearchPageRecord, FfiSearchResultRecord,
+    FfiShutdownRecord, FfiStorageStatusRecord, FfiSubscriptionHandle, FfiTodayPageRecord,
+    FfiTodayProjectionUpdate, FfiTodayRefreshRecord, FfiTodaySyncRecord, TeraAppError,
+    TeraHostSigner, TeraRuntimeObserver, add_schemas, decode_id,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
@@ -475,20 +475,55 @@ impl TeraRuntime {
         viewer_time_zone: String,
     ) -> Result<FfiMeRecord, TeraAppError> {
         let context = self.local_network(context)?;
-        let public_key = self
-            .inner
-            .authenticated_store_public_key_hex()
-            .ok_or_else(|| {
-                TeraAppError::failure(
-                    "identity_unavailable",
-                    "identity",
-                    true,
-                    &["unlock_identity"],
-                    "The active identity is unavailable.",
-                )
-            })?;
+        let public_key = self.supporting_author()?;
         self.inner
             .phase1_me(&context, &public_key, as_of_unix_s, &viewer_time_zone)
+            .await
+            .map(Into::into)
+            .map_err(Into::into)
+    }
+
+    pub async fn phase1_search_page(
+        &self,
+        context: FfiLocalNetworkRecord,
+        query: String,
+        limit: u16,
+        as_of_unix_s: Option<u64>,
+        cursor: Option<String>,
+        viewer_time_zone: Option<String>,
+    ) -> Result<FfiSearchPageRecord, TeraAppError> {
+        let context = self.local_network(context)?;
+        let request = TodayPageRequest {
+            limit,
+            as_of: as_of_unix_s,
+            cursor,
+            viewer_time_zone,
+        };
+        self.inner
+            .phase1_search_page(&context, &query, request)
+            .await
+            .map(Into::into)
+            .map_err(Into::into)
+    }
+
+    pub async fn phase1_me_page(
+        &self,
+        context: FfiLocalNetworkRecord,
+        limit: u16,
+        as_of_unix_s: Option<u64>,
+        cursor: Option<String>,
+        viewer_time_zone: Option<String>,
+    ) -> Result<FfiMePageRecord, TeraAppError> {
+        let context = self.local_network(context)?;
+        let public_key = self.supporting_author()?;
+        let request = TodayPageRequest {
+            limit,
+            as_of: as_of_unix_s,
+            cursor,
+            viewer_time_zone,
+        };
+        self.inner
+            .phase1_me_page(&context, &public_key, request)
             .await
             .map(Into::into)
             .map_err(Into::into)
@@ -1217,6 +1252,20 @@ impl TeraRuntime {
 }
 
 impl TeraRuntime {
+    fn supporting_author(&self) -> Result<String, TeraAppError> {
+        self.inner
+            .authenticated_store_public_key_hex()
+            .ok_or_else(|| {
+                TeraAppError::failure(
+                    "identity_unavailable",
+                    "identity",
+                    true,
+                    &["unlock_identity"],
+                    "The active identity is unavailable.",
+                )
+            })
+    }
+
     fn local_network(
         &self,
         context: FfiLocalNetworkRecord,

@@ -37,17 +37,17 @@ internal object UnavailableSigner : TeraHostSigner {
         error("Binding smoke must never request a signature")
 }
 
-internal class SmokeFixture : AutoCloseable {
+internal class SmokeFixture(private val publicKey: String = PUBLIC_KEY) : AutoCloseable {
     val root: Path = Files.createTempDirectory(
         Files.createDirectories(Path.of(System.getProperty("tera.smoke.data"))), "binding-",
     )
-    val owner: Path = Files.createDirectories(root.resolve("radroots/users").resolve(PUBLIC_KEY))
+    val owner: Path = Files.createDirectories(root.resolve("radroots/users").resolve(publicKey))
     val bytes = byteArrayOf(137.toByte(), 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 2, 0, 0, 0, 2)
     val original: Path = root.resolve("original.png").also { Files.write(it, bytes) }
     val sha256: String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
     suspend fun runtime(protectedData: ProtectedDataAvailability = ProtectedDataAvailability.AVAILABLE): TeraRuntime =
-        TeraRuntime.withHostSigner(root.toString(), PUBLIC_KEY, GENERATION, UNIX_MS, protectedData, UnavailableSigner)
+        TeraRuntime.withHostSigner(root.toString(), publicKey, GENERATION, UNIX_MS, protectedData, UnavailableSigner)
             .also { runtime ->
                 runtime.configureBlossom(
                     FfiBlossomHostKind.SIMULATOR, FfiBlossomEndpointAuthority.LOOPBACK_DEVELOPMENT,

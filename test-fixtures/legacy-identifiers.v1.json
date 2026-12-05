@@ -3131,6 +3131,10 @@
           "count": 24
         },
         {
+          "path": "TeraTests/TeraSearchFFICompatibilityTests.swift",
+          "count": 1
+        },
+        {
           "path": "TeraUITests/TeraRootShellUITests.swift",
           "count": 3
         },
@@ -5849,6 +5853,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_support_tests.rs",
+          "count": 2
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_viewer_calendar_tests.rs",
           "count": 1
         },
@@ -6104,6 +6112,10 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_build_tests.rs",
           "count": 1
         },
         {
@@ -7164,7 +7176,11 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_page_budget.rs",
-          "count": 12
+          "count": 13
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_page_threads.rs",
+          "count": 2
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_paging.rs",
@@ -7200,6 +7216,18 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_sidecar_tests.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_support.rs",
+          "count": 3
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_support_query.rs",
+          "count": 3
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_support_tests.rs",
           "count": 1
         },
         {

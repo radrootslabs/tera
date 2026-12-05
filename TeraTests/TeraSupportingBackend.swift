@@ -48,34 +48,27 @@ actor SupportingBackend: TeraRuntimeBackend {
         throw unsupported()
     }
 
-    func search(
-      context: TeraLocalNetwork,
-      query: String,
-      limit _: UInt16,
-      asOfUnixSeconds _: UInt64
-    ) async throws -> [TeraSearchResult] {
-        request = SearchRequest(contextID: context.id, query: query)
+    func search(query: String, request page: TeraTodayPageRequest) async throws -> TeraSearchPage {
+        request = SearchRequest(contextID: page.context.id, query: query)
         if searchDelayNanoseconds > 0 {
             try await Task.sleep(nanoseconds: searchDelayNanoseconds)
         }
         let card = Self.card()
         let profile = Self.profile()
-        return [
+        return TeraSearchPage(results: [
           TeraSearchResult(type: .card, id: "card", card: card, profile: nil),
           TeraSearchResult(type: .card, id: "card", card: card, profile: nil),
           TeraSearchResult(type: .profile, id: "profile", card: nil, profile: profile),
-        ]
+        ], nextCursor: nil)
     }
 
-    func me(
-      context _: TeraLocalNetwork,
-      asOfUnixSeconds _: UInt64
-    ) -> TeraMeSnapshot {
-        TeraMeSnapshot(
+    func me(request _: TeraTodayPageRequest) -> TeraMePage {
+        let snapshot = TeraMeSnapshot(
           publicKey: String(repeating: "a", count: 64),
           profile: Self.profile(),
           cards: [Self.card()]
         )
+        return TeraMePage(snapshot: snapshot, nextCursor: nil)
     }
 
     func mobileSettings() -> TeraMobileSettings {

@@ -68,6 +68,7 @@ pub(super) async fn page(
     card: &ClassifiedCard,
     after: Option<CardId>,
     limit: u16,
+    state: &mut TodayProjectionState,
     budget: &mut page_budget::Budget,
 ) -> Result<(Vec<ThreadEntry>, Option<CardId>), TodayError> {
     let mut streams = vec![Stream::new(&card.source_event_id, after)];
@@ -79,7 +80,14 @@ pub(super) async fn page(
     let mut items: Vec<ThreadEntry> = Vec::new();
     loop {
         for stream in &mut streams {
-            stream.fill(runtime, scope, budget).await?;
+            match stream.fill(runtime, scope, budget).await {
+                Err(TodayError::Storage(radroots_storage::Error::SpaceInsufficient))
+                    if !items.is_empty() =>
+                {
+                    return continue_after(items);
+                }
+                result => result?,
+            }
         }
         let selected = streams
             .iter()
@@ -93,9 +101,7 @@ pub(super) async fn page(
             return Ok((items, None));
         };
         if items.len() == usize::from(limit) {
-            let last = CardId::parse(&items.last().ok_or(TodayError::CorruptProjection)?.event_id)
-                .map_err(|_| TodayError::CorruptProjection)?;
-            return Ok((items, Some(last)));
+            return continue_after(items);
         }
         let entry = streams[selected].head.take().expect("selected head");
         if items
@@ -104,8 +110,32 @@ pub(super) async fn page(
         {
             return Err(TodayError::CorruptProjection);
         }
+        let joined = async {
+            page_hydration::profile(runtime, scope, &entry.author_pubkey, state, budget).await?;
+            if let Some(profile) = state.profiles.get(&entry.author_pubkey) {
+                budget.charge_joined_value(profile)?;
+            }
+            Ok::<_, TodayError>(())
+        }
+        .await;
+        match joined {
+            Err(TodayError::Storage(radroots_storage::Error::SpaceInsufficient))
+                if !items.is_empty() =>
+            {
+                return continue_after(items);
+            }
+            result => result?,
+        }
         items.push(entry);
     }
+}
+
+fn continue_after(
+    items: Vec<ThreadEntry>,
+) -> Result<(Vec<ThreadEntry>, Option<CardId>), TodayError> {
+    let last = CardId::parse(&items.last().ok_or(TodayError::CorruptProjection)?.event_id)
+        .map_err(|_| TodayError::CorruptProjection)?;
+    Ok((items, Some(last)))
 }
 
 pub(super) async fn validate_after(

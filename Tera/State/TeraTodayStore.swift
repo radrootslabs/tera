@@ -344,8 +344,10 @@ extension TeraTodayStore {
         invalidatePresentation(for: selectedContext)
     }
 
-    func currentCard(id: String) -> TeraTodayCard? {
-      cards.first { $0.id == id }
+    func threadPage(cardID: String, context: TeraLocalNetwork, cursor: String) async throws -> TeraThreadPage? {
+        try await TeraTodayReconciler.threadPage(client: runtimeClient, cardID: cardID, context: context, cursor: cursor) {
+            (requestGeneration, selectedContext == context ? currentCard(id: cardID) : nil)
+        }
     }
 
     var selectedContext: TeraLocalNetwork? {

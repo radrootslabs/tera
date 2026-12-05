@@ -25,7 +25,6 @@ impl TeraRuntime {
         if as_of == 0 || card_ids.len() > usize::from(TODAY_PAGE_LIMIT_MAX) {
             return Err(TodayError::InvalidRequest);
         }
-        let query_scope = paging_scope::query_scope(context, self.store_public_key)?;
         let calendar = super::super::ViewerCalendarContext::new(as_of, viewer_time_zone)?;
         let selected = card_ids
             .iter()
@@ -34,16 +33,35 @@ impl TeraRuntime {
         if selected.len() != card_ids.len() {
             return Err(TodayError::InvalidRequest);
         }
-        let (_projection, state) = self.calendar_state_for_read(context, as_of, true).await?;
-        if state.query_scope != Some(query_scope)
-            || state.visibility_digest.is_none()
-            || expected_generation.is_some_and(|value| value != state.content_generation)
-        {
+        let mut budget = page_budget::Budget::default();
+        let mut guard = self.today_projection_lock.lock().await;
+        let mut scope =
+            page_scope::Scope::load_matching_context(self, context, calendar.clone(), &mut budget)
+                .await?;
+        if scope.is_none() {
+            drop(guard);
+            self.phase1_refresh_today(context, as_of, TodayProjectionUpdate::Rebuild)
+                .await
+                .map_err(read_scope::current_repair_error)?;
+            guard = self.today_projection_lock.lock().await;
+            scope = page_scope::Scope::load(self, context, calendar.clone(), &mut budget).await?;
+        }
+        let scope = scope.ok_or(CursorError::Stale)?;
+        if expected_generation.is_some_and(|value| value != scope.cursor.projection_generation) {
             return Err(CursorError::Stale.into());
         }
+        let mut finish = budget.reserve_scope()?;
+        let query = support_query::Query {
+            runtime: self,
+            context,
+            scope: &scope,
+        };
+        let items = query.current_cards(selected, &mut budget).await?;
+        scope.check_current(self, context, &mut finish).await?;
+        drop(guard);
         Ok(TodayReconciliation {
-            projection_generation: state.content_generation,
-            items: selected_ranked_cards(&state, context, &calendar, Some(&selected))?,
+            projection_generation: scope.cursor.projection_generation,
+            items,
             calendar,
         })
     }

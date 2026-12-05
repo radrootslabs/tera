@@ -3,6 +3,26 @@ import XCTest
 
 @MainActor
 final class TeraTodayReconciliationTests: XCTestCase {
+  func testSuspendedReplyPageCannotReturnAfterVisibilityInvalidation() async throws {
+    let backend = try TeraScopeBackend()
+    let client = try await TeraScopeFixtures.client(backend)
+    let store = TeraTodayStore(runtimeClient: client)
+    store.configure(snapshot: TeraScopeFixtures.snapshot())
+    await store.reload(refreshProjection: false)
+    let context = try XCTUnwrap(store.selectedContext)
+    let card = try XCTUnwrap(store.cards.first)
+    await backend.setThreadPage(TeraThreadPage(cardID: card.id, items: [], nextCursor: "more-replies"))
+    let paused = await backend.pause(.thread)
+    let read = Task { try await store.threadPage(cardID: card.id, context: context, cursor: "replies") }
+    await paused.entered.wait()
+    store.invalidateVisibility()
+    await paused.resume.open()
+    let result = try await read.value
+    XCTAssertNil(result)
+    XCTAssertNil(store.currentCard(id: card.id))
+    _ = try await client.stop()
+  }
+
   func testDraftStormRetainsLoadedOrderAndUnchangedCursor() async throws {
     let backend = try TeraScopeBackend()
     let (client, store) = try await makeStore(backend)

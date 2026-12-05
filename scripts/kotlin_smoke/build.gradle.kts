@@ -36,6 +36,7 @@ tasks.test {
     maxParallelForks = 1
     systemProperty("jna.library.path", providers.environmentVariable("TERA_KOTLIN_NATIVE_DIR").get())
     systemProperty("tera.smoke.data", externalRoot.resolve("test_data").absolutePath)
+    systemProperty("tera.smoke.supportingFixture", projectDir.resolve("../../test-fixtures/supporting_reads_v1").canonicalPath)
     testLogging { events("passed", "failed", "skipped") }
     // A smoke run must execute the native boundary even when compilation is cached.
     outputs.upToDateWhen { false }

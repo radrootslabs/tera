@@ -172,6 +172,9 @@ targets:
       - path: test-fixtures/legacy_upgrade_v1
         type: folder
         buildPhase: resources
+      - path: test-fixtures/supporting_reads_v1
+        type: folder
+        buildPhase: resources
       - path: TeraTests/TeraClockTests.swift
       - path: TeraTests/TeraCalendarFFICompatibilityTests.swift
       - path: TeraTests/TeraSearchFFICompatibilityTests.swift

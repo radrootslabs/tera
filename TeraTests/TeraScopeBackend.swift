@@ -6,7 +6,7 @@ actor TeraScopeBackend: TeraRuntimeBackend {
   let restoreStorage = RestoreTestStorage()
   let recoveryScheduleStorage = NativeRecoveryScheduleTestStorage()
   var nativeRepairValues: [String: TeraNativeRecoveryStatus] = [:]
-  enum Call: Hashable { case snapshot, schemas, drafts, save, composer, composerLoad, composerList, legacyPage, draftStatus, probe, page, reconcile, refresh, search, me, subscribe, media, invalidate, cacheCleanup }
+  enum Call: Hashable { case snapshot, schemas, drafts, save, composer, composerLoad, composerList, legacyPage, draftStatus, probe, page, reconcile, refresh, search, me, thread, subscribe, media, invalidate, cacheCleanup }
   struct Pending {
     let pause: ResourceTestPause
     let failure: TeraRuntimeFailure?
@@ -22,12 +22,17 @@ actor TeraScopeBackend: TeraRuntimeBackend {
   private var receivers: [@Sendable (TeraRuntimeChange) async -> Void] = []
   private(set) var tokens: [ResourceTestToken] = []
   private(set) var lastMeContext: TeraLocalNetwork?
+  private(set) var lastSearchPageRequest: TeraTodayPageRequest?
+  private(set) var lastMePageRequest: TeraTodayPageRequest?
   private var drafts: [TeraDraftStatus] = [TeraScopeFixtures.draft("old")]
   private var media: TeraVerifiedMediaArtifact
   private var pages: [String: TeraTodayPage] = [:]
   private var meCards = [TeraScopeFixtures.card("old")]
   private var meProfile: TeraProfileSummary?
   private var searchResults: [TeraSearchResult]?
+  private var searchCursor: String?
+  private var meCursor: String?
+  private var suppliedThreadPage: TeraThreadPage?
   private var cacheCleanupResult = TeraMediaCacheCleanup(invalidatedEntries: 2, retainedCandidates: 1, remainingEntries: 3)
   private var revision: UInt64 = 0
   private var syncReceipt: TeraTodaySyncReceipt?
@@ -94,12 +99,18 @@ actor TeraScopeBackend: TeraRuntimeBackend {
     meProfile = value
   }
 
-  func setMeCards(_ values: [TeraTodayCard]) {
+  func setMeCards(_ values: [TeraTodayCard], nextCursor: String? = nil) {
     meCards = values
+    meCursor = nextCursor
   }
 
-  func setSearchResults(_ values: [TeraSearchResult]) {
+  func setSearchResults(_ values: [TeraSearchResult], nextCursor: String? = nil) {
     searchResults = values
+    searchCursor = nextCursor
+  }
+
+  func setThreadPage(_ value: TeraThreadPage) {
+    suppliedThreadPage = value
   }
 
   func setReconciliation(_ cards: [TeraTodayCard], generation: UInt64) {
@@ -232,21 +243,6 @@ actor TeraScopeBackend: TeraRuntimeBackend {
     return result
   }
 
-  func search(
-    context _: TeraLocalNetwork, query: String, limit _: UInt16, asOfUnixSeconds _: UInt64
-  ) async throws -> [TeraSearchResult] {
-    let result = searchResults ?? [TeraSearchResult(type: .card, id: query, card: TeraScopeFixtures.card(query), profile: nil)]
-    try await wait(.search)
-    return result
-  }
-
-  func me(context: TeraLocalNetwork, asOfUnixSeconds _: UInt64) async throws -> TeraMeSnapshot {
-    lastMeContext = context
-    let result = TeraMeSnapshot(publicKey: value.identity.publicKeyHex, profile: meProfile, cards: meCards)
-    try await wait(.me)
-    return result
-  }
-
   func retrieveMedia(context _: TeraLocalNetwork, reference _: TeraMediaReference) async throws -> TeraVerifiedMediaArtifact {
     let result = media
     try await wait(.media)
@@ -298,6 +294,32 @@ actor TeraScopeBackend: TeraRuntimeBackend {
 }
 
 extension TeraScopeBackend {
+  func search(query: String, request: TeraTodayPageRequest) async throws -> TeraSearchPage {
+    lastSearchPageRequest = request
+    let results = searchResults ?? [TeraSearchResult(type: .card, id: query, card: TeraScopeFixtures.card(query), profile: nil)]
+    let page = TeraSearchPage(results: results, nextCursor: searchCursor)
+    try await wait(.search)
+    return page
+  }
+
+  func me(request: TeraTodayPageRequest) async throws -> TeraMePage {
+    lastMeContext = request.context
+    lastMePageRequest = request
+    let snapshot = TeraMeSnapshot(publicKey: value.identity.publicKeyHex, profile: meProfile, cards: meCards)
+    let page = TeraMePage(snapshot: snapshot, nextCursor: meCursor)
+    try await wait(.me)
+    return page
+  }
+
+  func threadPage(context _: TeraLocalNetwork, limit _: UInt16, cursor _: String) async throws -> TeraThreadPage {
+    let page = suppliedThreadPage
+    try await wait(.thread)
+    guard let page else {
+      throw TeraRuntimeFailure.local(operation: "thread", code: "fixture_missing", safeMessage: "Thread fixture unavailable.")
+    }
+    return page
+  }
+
   func setCacheCleanupResult(_ value: TeraMediaCacheCleanup) {
     cacheCleanupResult = value
   }

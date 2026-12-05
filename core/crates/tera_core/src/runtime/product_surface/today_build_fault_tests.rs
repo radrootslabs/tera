@@ -93,7 +93,7 @@ async fn every_batch_and_promotion_refusal_reopens_to_exact_complete_rows() {
             let (reopened, _) = counted(&root).await;
             let built = complete(build(&reopened).await.unwrap());
             assert_eq!(built.cards, 130);
-            assert_eq!(built.document_rows().unwrap(), 262);
+            assert_eq!(built.document_rows().unwrap(), 392);
             let active = ProjectionStore::status(
                 reopened.client.storage().unwrap(),
                 ProjectionId::parse(progress::ID).unwrap(),
@@ -102,7 +102,7 @@ async fn every_batch_and_promotion_refusal_reopens_to_exact_complete_rows() {
             .unwrap()
             .unwrap();
             assert_eq!(active.generation(), built.generation);
-            assert_eq!(active.checkpoint().unwrap().projected_rows(), 262);
+            assert_eq!(active.checkpoint().unwrap().projected_rows(), 392);
             reopened.shutdown().await.unwrap();
         }
     }

@@ -237,6 +237,14 @@ pub struct SearchResult {
     pub profile: Option<ProfileSummary>,
 }
 
+/// One bounded search attempt. A cursor may accompany an empty result list.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchPage {
+    pub results: Vec<SearchResult>,
+    pub next_cursor: Option<String>,
+}
+
 /// Active identity attribution and its current visible Phase 1 cards.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -244,6 +252,14 @@ pub struct MeSnapshot {
     pub public_key: String,
     pub profile: Option<ProfileSummary>,
     pub cards: Vec<TodayCard>,
+}
+
+/// Profile attribution and a bounded window of the active author's history.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MePage {
+    pub snapshot: MeSnapshot,
+    pub next_cursor: Option<String>,
 }
 
 #[cfg(test)]

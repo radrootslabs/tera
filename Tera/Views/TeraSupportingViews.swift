@@ -53,7 +53,21 @@ struct TeraSearchSheet: View {
   }
 
   private var resultList: some View {
-    List(store.results) { result in
+    List {
+      ForEach(store.results) { result in
+        resultRow(result)
+      }
+      if store.nextCursor != nil {
+        Button("Continue search") { Task { await store.loadNextPage() } }
+          .accessibilityIdentifier("tera.search.next")
+      }
+    }
+    .listStyle(.plain)
+    .accessibilityIdentifier("radroots.search.results")
+  }
+
+  @ViewBuilder
+  private func resultRow(_ result: TeraSearchResult) -> some View {
       switch (result.card, result.profile) {
       case let (card?, _):
         NavigationLink {
@@ -80,9 +94,6 @@ struct TeraSearchSheet: View {
       default:
         EmptyView()
       }
-    }
-    .listStyle(.plain)
-    .accessibilityIdentifier("radroots.search.results")
   }
 
   private var query: Binding<String> {
@@ -187,7 +198,7 @@ struct TeraMeSheet: View {
       }
 
       Section("My posts") {
-        if store.snapshot?.cards.isEmpty != false {
+        if store.snapshot?.cards.isEmpty != false, store.nextCursor == nil {
           Text("No current posts in this local network.")
             .foregroundStyle(.secondary)
         }
@@ -200,6 +211,10 @@ struct TeraMeSheet: View {
           } label: {
             TeraTodayCardView(card: card, context: context, mediaStore: mediaStore)
           }
+        }
+        if store.nextCursor != nil {
+          Button("More posts") { Task { await store.loadNextPage() } }
+            .accessibilityIdentifier("tera.me.next")
         }
       }
 

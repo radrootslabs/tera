@@ -30,7 +30,11 @@ class KotlinSmokeTests(unittest.TestCase):
         self.root = Path(temporary.name).resolve()
         self.path = self.root / "TEST-smoke.xml"
         self.suite = ET.Element(
-            "testsuite", tests="19", failures="0", errors="0", skipped="0"
+            "testsuite",
+            tests=str(len(smoke.EXPECTED_CASES)),
+            failures="0",
+            errors="0",
+            skipped="0",
         )
         for identity in sorted(smoke.EXPECTED_CASES):
             name, case = identity.split("/")
@@ -42,7 +46,8 @@ class KotlinSmokeTests(unittest.TestCase):
     def test_only_complete_executed_inventory_is_green(self) -> None:
         self.write()
         result = smoke.test_results(self.root)
-        self.assertEqual(result["passed"], 19)
+        self.assertEqual(result["passed"], len(smoke.EXPECTED_CASES))
+        self.assertEqual(result["cases"], sorted(smoke.EXPECTED_CASES))
         self.assertEqual((result["failed"], result["skipped"]), (0, 0))
 
     def test_empty_and_missing_results_cannot_pass(self) -> None:
@@ -73,12 +78,12 @@ class KotlinSmokeTests(unittest.TestCase):
         cases = self.suite.findall("testcase")
         cases[-1].attrib = cases[0].attrib.copy()
         self.write()
-        with self.assertRaises(source.ProvenanceError):
+        with self.assertRaisesRegex(source.ProvenanceError, "inventory is incomplete"):
             smoke.test_results(self.root)
         self.suite.remove(cases[-1])
-        self.suite.set("tests", "15")
+        self.suite.set("tests", str(len(cases) - 1))
         self.write()
-        with self.assertRaises(source.ProvenanceError):
+        with self.assertRaisesRegex(source.ProvenanceError, "inventory is incomplete"):
             smoke.test_results(self.root)
 
     def test_result_symlinks_are_rejected(self) -> None:

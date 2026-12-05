@@ -113,6 +113,15 @@ mod row_state;
 mod rows;
 #[path = "today_sidecar.rs"]
 mod sidecar;
+#[path = "today_support.rs"]
+mod support;
+#[path = "today_support_cursor.rs"]
+mod support_cursor;
+#[path = "today_support_query.rs"]
+mod support_query;
+#[cfg(test)]
+#[path = "today_support_tests.rs"]
+mod support_tests;
 pub use paging::TodayPageRequest;
 
 #[path = "today_reconciliation.rs"]
@@ -357,120 +366,6 @@ impl TeraRuntime {
             )
             .await?;
         Ok(ingest_receipt(receipt, projection))
-    }
-
-    /// Searches the current local projection using Today visibility and context rules.
-    pub async fn phase1_search(
-        &self,
-        context: &LocalNetwork,
-        query: &str,
-        limit: u16,
-        as_of: u64,
-        viewer_time_zone: &str,
-    ) -> Result<Vec<SearchResult>, TodayError> {
-        let _command = self.lifecycle.enter()?;
-        context
-            .validate_query_context()
-            .map_err(|_| TodayError::InvalidRequest)?;
-        if limit == 0
-            || limit > TODAY_SEARCH_LIMIT_MAX
-            || as_of == 0
-            || query.len() > TODAY_SEARCH_RAW_BYTES_MAX
-        {
-            return Err(TodayError::InvalidRequest);
-        }
-        let calendar = super::ViewerCalendarContext::new(as_of, viewer_time_zone)?;
-        let needle = query.trim().to_lowercase();
-        if needle.is_empty()
-            || needle.len() > TODAY_SEARCH_NORMALIZED_BYTES_MAX
-            || query.chars().any(char::is_control)
-        {
-            return Err(TodayError::InvalidRequest);
-        }
-        let (_projection, state) = self.calendar_state_for_read(context, as_of, false).await?;
-        let cards = ranked_cards(&state, context, &calendar)?;
-        let mut results = Vec::new();
-        for card in cards {
-            let searchable = format!(
-                "{} {} {} {}",
-                card.card.title.as_deref().unwrap_or(""),
-                card.card.content,
-                card.card.author_pubkey,
-                card.author_profile
-                    .as_ref()
-                    .and_then(|profile| profile.display_name.as_deref().or(profile.name.as_deref()))
-                    .unwrap_or("")
-            )
-            .to_lowercase();
-            if searchable.contains(&needle) {
-                results.push(SearchResult {
-                    result_type: SearchResultType::Card,
-                    stable_id: card.card.card_id.to_hex(),
-                    card: Some(card),
-                    profile: None,
-                });
-                if results.len() == usize::from(limit) {
-                    return Ok(results);
-                }
-            }
-        }
-        for profile in state.profiles.values() {
-            let searchable = format!(
-                "{} {} {} {} {}",
-                profile.name.as_deref().unwrap_or(""),
-                profile.display_name.as_deref().unwrap_or(""),
-                profile.about.as_deref().unwrap_or(""),
-                profile.website.as_deref().unwrap_or(""),
-                profile.lightning_address.as_deref().unwrap_or("")
-            )
-            .to_lowercase();
-            if searchable.contains(&needle) {
-                results.push(SearchResult {
-                    result_type: SearchResultType::Profile,
-                    stable_id: profile.author_pubkey.clone(),
-                    card: None,
-                    profile: Some(profile.clone()),
-                });
-                if results.len() == usize::from(limit) {
-                    break;
-                }
-            }
-        }
-        Ok(results)
-    }
-
-    /// Returns current active-identity attribution and visible Phase 1 content.
-    pub async fn phase1_me(
-        &self,
-        context: &LocalNetwork,
-        public_key: &str,
-        as_of: u64,
-        viewer_time_zone: &str,
-    ) -> Result<MeSnapshot, TodayError> {
-        let _command = self.lifecycle.enter()?;
-        context
-            .validate_query_context()
-            .map_err(|_| TodayError::InvalidRequest)?;
-        let calendar = super::ViewerCalendarContext::new(as_of, viewer_time_zone)?;
-        if !valid_public_key(public_key) || as_of == 0 {
-            return Err(TodayError::InvalidRequest);
-        }
-        if self
-            .authenticated_store_public_key_hex()
-            .is_some_and(|store_key| store_key != public_key)
-        {
-            return Err(TodayError::InvalidRequest);
-        }
-        let (_projection, state) = self.calendar_state_for_read(context, as_of, false).await?;
-        let cards = ranked_cards(&state, context, &calendar)?
-            .into_iter()
-            .filter(|card| card.card.author_pubkey == public_key)
-            .collect();
-        Ok(MeSnapshot {
-            public_key: public_key.to_owned(),
-            profile: state.profiles.get(public_key).cloned(),
-            cards,
-        })
     }
 
     /// Starts one typed retrieval for every occurrence of the exact structural
@@ -1190,32 +1085,29 @@ fn ranked_cards(
     context: &LocalNetwork,
     calendar: &super::ViewerCalendarContext,
 ) -> Result<Vec<TodayCard>, TodayError> {
-    selected_ranked_cards(state, context, calendar, None)
-}
-
-fn selected_ranked_cards(
-    state: &TodayProjectionState,
-    context: &LocalNetwork,
-    calendar: &super::ViewerCalendarContext,
-    selected: Option<&std::collections::BTreeSet<CardId>>,
-) -> Result<Vec<TodayCard>, TodayError> {
+    let mut threads = BTreeMap::<&str, Vec<(usize, &ThreadEntry)>>::new();
+    for (position, entry) in state.thread.iter().enumerate() {
+        threads
+            .entry(&entry.reference.root)
+            .or_default()
+            .push((position, entry));
+    }
     let mut cards = Vec::new();
     for projected in &state.cards {
-        if selected.is_some_and(|ids| !ids.contains(&projected.card.card_id)) {
-            continue;
-        }
         let Some(card) = page_hydration::ranked_card(projected, context, calendar)? else {
             continue;
         };
-        let roots = [
-            card.source_event_id.as_str(),
-            card.source_address.as_deref().unwrap_or(""),
-        ];
-        let card_thread = state
-            .thread
-            .iter()
-            .filter(|entry| roots.contains(&entry.reference.root.as_str()))
-            .cloned()
+        let source = card.source_event_id.as_str();
+        let mut entries: Vec<_> = threads.get(source).into_iter().flatten().copied().collect();
+        if let Some(address) = card.source_address.as_deref()
+            && address != source
+        {
+            entries.extend(threads.get(address).into_iter().flatten().copied());
+            entries.sort_unstable_by_key(|(position, _)| *position);
+        }
+        let card_thread = entries
+            .into_iter()
+            .map(|(_, entry)| entry.clone())
             .collect();
         cards.push(TodayCard {
             author_profile: state.profiles.get(&card.author_pubkey).cloned(),

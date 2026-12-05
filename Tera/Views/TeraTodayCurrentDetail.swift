@@ -16,7 +16,11 @@ struct TeraTodayCurrentDetail: View {
       TeraTodayDetailView(
         card: card, context: context, mediaStore: mediaStore,
         canRevise: canRevise && card.localOperationID != nil, canRetract: canRetract,
-        revise: revise, retract: retract
+        revise: revise, retract: retract,
+        loadReplies: { cursor in
+          guard let context else { return nil }
+          return try await store.threadPage(cardID: cardID, context: context, cursor: cursor)
+        }
       )
       .environment(\.timeZone, store.viewerCalendar?.timeZone ?? .current)
     } else {

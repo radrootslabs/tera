@@ -19,11 +19,11 @@ use tera_core::runtime::{
     info::{AppInfo, RuntimeBuildInfo, RuntimeInfo},
     product_surface::{
         AddCommandType, CardLifecycleState, CreateAsk, CreateEvent, CreateFoodAvailability,
-        CreatePhotoUpdate, CreateUpdate, LocalNetwork, LocalNetworkRelayPolicy, MeSnapshot,
+        CreatePhotoUpdate, CreateUpdate, LocalNetwork, LocalNetworkRelayPolicy, MePage, MeSnapshot,
         MediaReference, Phase1AddCommand, Phase1CancellationPolicy, Phase1DraftEventTiming,
         Phase1DraftFormSnapshot, Phase1DraftKind, Phase1DraftMediaSnapshot,
         Phase1InboundMediaState, Phase1MediaPrerequisite, Phase1MediaStage, Phase1OutboxState,
-        Phase1QueuePolicy, Phase1RelaySatisfaction, Phase1UploadIntent, ProfileSummary,
+        Phase1QueuePolicy, Phase1RelaySatisfaction, Phase1UploadIntent, ProfileSummary, SearchPage,
         SearchResult, SearchResultType, SupportingProfile, ThreadEntry, TodayCard, TodayCardType,
         TodayPage, TodayProjectionUpdate, TodayRefreshReceipt,
     },
@@ -874,6 +874,21 @@ impl From<SearchResult> for FfiSearchResultRecord {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FfiSearchPageRecord {
+    pub results: Vec<FfiSearchResultRecord>,
+    pub next_cursor: Option<String>,
+}
+
+impl From<SearchPage> for FfiSearchPageRecord {
+    fn from(value: SearchPage) -> Self {
+        Self {
+            results: value.results.into_iter().map(Into::into).collect(),
+            next_cursor: value.next_cursor,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FfiMeRecord {
     pub schema_version: u16,
     pub public_key: String,
@@ -889,6 +904,21 @@ impl From<MeSnapshot> for FfiMeRecord {
             public_key: value.public_key,
             profile: value.profile.map(Into::into),
             cards: value.cards.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FfiMePageRecord {
+    pub snapshot: FfiMeRecord,
+    pub next_cursor: Option<String>,
+}
+
+impl From<MePage> for FfiMePageRecord {
+    fn from(value: MePage) -> Self {
+        Self {
+            snapshot: value.snapshot.into(),
+            next_cursor: value.next_cursor,
         }
     }
 }

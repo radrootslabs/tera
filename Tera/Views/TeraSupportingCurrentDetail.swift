@@ -18,7 +18,11 @@ struct TeraSearchCurrentDetail: View {
         TeraTodayDetailView(
           card: card, context: context, mediaStore: mediaStore,
           canRevise: card.authorPublicKey == publicKey && card.localOperationID != nil,
-          canRetract: card.authorPublicKey == publicKey, revise: revise, retract: retract
+          canRetract: card.authorPublicKey == publicKey, revise: revise, retract: retract,
+          loadReplies: { cursor in
+            guard let context else { return nil }
+            return try await store.threadPage(cardID: card.id, context: context, cursor: cursor)
+          }
         )
       } else if let profile = result.profile {
         TeraProfileView(profile: profile, context: context, mediaStore: mediaStore)
@@ -46,7 +50,11 @@ struct TeraMeCurrentDetail: View {
         TeraTodayDetailView(
           card: card, context: context, mediaStore: mediaStore,
           canRevise: card.authorPublicKey == publicKey && card.localOperationID != nil,
-          canRetract: card.authorPublicKey == publicKey, revise: revise, retract: retract
+          canRetract: card.authorPublicKey == publicKey, revise: revise, retract: retract,
+          loadReplies: { cursor in
+            guard let context else { return nil }
+            return try await store.threadPage(cardID: card.id, context: context, cursor: cursor)
+          }
         )
       } else {
         TeraSupportingUnavailableDetail()

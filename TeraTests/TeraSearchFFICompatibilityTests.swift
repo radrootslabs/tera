@@ -3,6 +3,70 @@ import TeraKitBindings
 import XCTest
 
 final class TeraSearchFFICompatibilityTests: XCTestCase {
+  func testInstalledSupportingReadsPageThroughLocalCardsProfilesAndReplies() async throws {
+    let data = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: data) }
+    let (runtime, author) = try await openSupportingReadFixture(at: data)
+    let context = network(authors: [])
+    let first = try await runtime.phase1SearchPage(
+      context: context, query: "garden", limit: 1, asOfUnixS: 1_800_000_000, cursor: nil, viewerTimeZone: "UTC"
+    )
+    let root = try XCTUnwrap(first.results.first?.card)
+    XCTAssertEqual(root.content, "Garden new")
+    let next = try XCTUnwrap(first.nextCursor)
+    do {
+      _ = try await runtime.phase1SearchPage(
+        context: context, query: "different", limit: 1, asOfUnixS: nil, cursor: next, viewerTimeZone: nil
+      )
+      XCTFail("A cursor must remain bound to its matching query")
+    } catch let TeraAppError.Failure(report) {
+      XCTAssertEqual(report.code, "today_cursor_invalid")
+    }
+    let remainder = try await runtime.phase1SearchPage(
+      context: context, query: "Garden", limit: 2, asOfUnixS: nil, cursor: next, viewerTimeZone: nil
+    )
+    XCTAssertEqual(remainder.results.first?.card?.content, "Garden old")
+    XCTAssertEqual(remainder.results.last?.profile?.name, "Garden fixture")
+    XCTAssertNil(remainder.nextCursor)
+
+    let me = try await runtime.phase1MePage(
+      context: context, limit: 1, asOfUnixS: 1_800_000_000, cursor: nil, viewerTimeZone: "UTC"
+    )
+    XCTAssertEqual(me.snapshot.publicKey, author)
+    XCTAssertEqual(me.snapshot.cards.map(\.content), ["Garden new"])
+    let older = try await runtime.phase1MePage(
+      context: context, limit: 1, asOfUnixS: nil, cursor: XCTUnwrap(me.nextCursor), viewerTimeZone: nil
+    )
+    XCTAssertEqual(older.snapshot.cards.map(\.content), ["Garden old"])
+    XCTAssertNil(older.nextCursor)
+
+    XCTAssertEqual(root.thread.count, 8)
+    let replies = try await runtime.phase1TodayThreadPage(
+      context: context, limit: 8, cursor: XCTUnwrap(root.threadNextCursor)
+    )
+    XCTAssertEqual(replies.cardId, root.cardId)
+    XCTAssertEqual(replies.items.count, 2)
+    XCTAssertEqual(Set((root.thread + replies.items).map(\.content)), Set((0 ..< 10).map { "Reply \($0)" }))
+    XCTAssertNil(replies.nextCursor)
+    _ = try await runtime.shutdown()
+  }
+
+  private func openSupportingReadFixture(at data: URL) async throws -> (TeraRuntime, String) {
+    let input = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "supporting_reads_v1", withExtension: nil))
+    let author = try String(contentsOf: input.appendingPathComponent("public-key.txt"), encoding: .utf8)
+      .trimmingCharacters(in: .newlines)
+    let owner = data.appendingPathComponent("radroots/users/\(author)", isDirectory: true)
+    try FileManager.default.createDirectory(at: owner, withIntermediateDirectories: true)
+    for database in ["runtime.sqlite", "private.sqlite"] {
+      try FileManager.default.copyItem(at: input.appendingPathComponent(database), to: owner.appendingPathComponent(database))
+    }
+    let runtime = try await TeraRuntime.open(
+      applicationSupportDirectory: data.path, publicKeyHex: author, sourceGenerationHex: String(repeating: "04", count: 32),
+      sourceGenerationCreatedAtUnixMs: 1_800_000_000_000, protectedData: .available
+    )
+    return (runtime, author)
+  }
+
   func testInstalledContextEnforcesAggregateAdmission() async throws {
     let fixture = try MediaOwnershipFixture()
     defer { fixture.remove() }

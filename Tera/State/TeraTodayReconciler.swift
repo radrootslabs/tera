@@ -14,6 +14,22 @@ enum TeraTodayReconciler {
     return values.filter { identifiers.insert($0.id).inserted }
   }
 
+  @MainActor
+  static func threadPage(
+    client: TeraRuntimeClient, cardID: String, context: TeraLocalNetwork, cursor: String,
+    current: @MainActor () -> (TeraSessionGeneration, TeraTodayCard?)
+  ) async throws -> TeraThreadPage? {
+    let (expected, card) = current()
+    guard let card else { return nil }
+    let page = try await client.threadPage(context: context, cursor: cursor)
+    let (generation, activeCard) = current()
+    guard expected == generation, generation.isActive, !Task.isCancelled,
+          let activeCard, activeCard.sourceEventID == card.sourceEventID,
+          activeCard.threadNextCursor == card.threadNextCursor
+    else { return nil }
+    return page.cardID == cardID ? page : nil
+  }
+
   /// Sequential batches share one generation. No changed snapshot is partially
   /// installed and no newly discovered identity is inserted into a scrolled feed.
   static func read(
@@ -50,4 +66,10 @@ enum TeraTodayReconciler {
 
 enum TeraTodayReconciliationError: Error {
   case changed
+}
+
+extension TeraTodayStore {
+  func currentCard(id: String) -> TeraTodayCard? {
+    cards.first { $0.id == id }
+  }
 }

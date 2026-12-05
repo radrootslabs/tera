@@ -35,6 +35,7 @@ impl Scope {
         budget: &mut page_budget::Budget,
         require_matching_context: bool,
     ) -> Result<Option<Self>, TodayError> {
+        let query_scope = paging_scope::query_scope(context, runtime.store_public_key)?;
         let storage = runtime
             .client
             .storage()
@@ -43,7 +44,6 @@ impl Scope {
             return Ok(None);
         }
         budget.charge(512, 1)?;
-        let query_scope = paging_scope::query_scope(context, runtime.store_public_key)?;
         let source = EventStore::source_token(storage).await?;
         if !runtime.author_visibility_fence.can_collect() {
             return Err(TodayError::RuntimeUnavailable);
@@ -111,16 +111,24 @@ impl Scope {
         {
             return Err(TodayError::CorruptProjection);
         }
-        if header.index_schema != page_index::SCHEMA || header.policy != policy {
+        if !header.has_current_index(runtime.store_public_key.is_some()) || header.policy != policy
+        {
             return Ok(None);
         }
-        if header.index_rows < header.cards
-            || header.index_rows
-                > header
-                    .cards
-                    .checked_mul(4)
-                    .ok_or(TodayError::CorruptProjection)?
-        {
+        if header.active_author.is_some_and(|author| {
+            author.cards > header.cards || (author.has_profile && header.profiles == 0)
+        }) {
+            return Err(TodayError::CorruptProjection);
+        }
+        let min_indexes = header
+            .cards
+            .checked_mul(page_index::RECORDS_MIN_PER_CARD)
+            .ok_or(TodayError::CorruptProjection)?;
+        let max_indexes = header
+            .cards
+            .checked_mul(page_index::RECORDS_MAX_PER_CARD)
+            .ok_or(TodayError::CorruptProjection)?;
+        if !(min_indexes..=max_indexes).contains(&header.index_rows) {
             return Err(TodayError::CorruptProjection);
         }
         if status
@@ -158,8 +166,7 @@ impl Scope {
         }))
     }
 
-    /// Whole-view supporting hydration remains until the separately ordered
-    /// selected-query checkpoint. It never changes canonical source authority.
+    /// Current scoped projection for media custody and visibility checks.
     pub(super) async fn load_state(
         &self,
         runtime: &TeraRuntime,

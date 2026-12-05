@@ -78,38 +78,6 @@ final class TeraGeneratedRuntimeBackend: TeraRuntimeBackend, @unchecked Sendable
     }
   }
 
-  func search(
-    context: TeraLocalNetwork,
-    query: String,
-    limit: UInt16,
-    asOfUnixSeconds: UInt64
-  ) async throws -> [TeraSearchResult] {
-    do {
-      return try await runtime.phase1Search(
-        context: context.generatedValue,
-        query: query,
-        limit: limit,
-        asOfUnixS: asOfUnixSeconds, viewerTimeZone: TimeZone.current.identifier
-      ).map { try $0.appValue() }
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
-  func me(
-    context: TeraLocalNetwork,
-    asOfUnixSeconds: UInt64
-  ) async throws -> TeraMeSnapshot {
-    do {
-      return try await runtime.phase1Me(
-        context: context.generatedValue,
-        asOfUnixS: asOfUnixSeconds, viewerTimeZone: TimeZone.current.identifier
-      ).appValue()
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
   func retrieveMedia(
     context: TeraLocalNetwork,
     reference: TeraMediaReference
@@ -532,69 +500,6 @@ extension FfiMediaVerificationState {
     case .verified: .verified
     case .failed: .failed
     case .unavailable: .unavailable
-    }
-  }
-}
-
-extension FfiProfileRecord {
-  var appValue: TeraProfileSummary {
-    TeraProfileSummary(
-      authorPublicKey: authorPublicKey,
-      name: name,
-      displayName: displayName,
-      about: about,
-      picture: picture?.appValue,
-      banner: banner?.appValue,
-      nip05: nip05,
-      website: website,
-      lightningAddress: lightningAddress
-    )
-  }
-}
-
-extension FfiSearchResultRecord {
-  fileprivate func appValue() throws -> TeraSearchResult {
-    try TeraSearchResult(type: resultType.appValue, id: stableId, card: card?.appValue(), profile: profile?.appValue)
-  }
-}
-
-extension FfiSearchResultType {
-  fileprivate var appValue: TeraSearchResultType {
-    switch self {
-    case .card: .card
-    case .profile: .profile
-    }
-  }
-}
-
-extension FfiMeRecord {
-  fileprivate func appValue() throws -> TeraMeSnapshot {
-    try TeraMeSnapshot(publicKey: publicKey, profile: profile?.appValue, cards: cards.map { try $0.appValue() })
-  }
-}
-
-extension FfiThreadEntryRecord {
-  var appValue: TeraThreadEntry {
-    TeraThreadEntry(
-      id: eventId,
-      authorPublicKey: authorPublicKey,
-      content: content,
-      authoredAtUnixSeconds: authoredAtUnixS,
-      type: profile.appValue,
-      root: root,
-      parentEventID: parentEventId,
-      authorProfile: authorProfile?.appValue
-    )
-  }
-}
-
-extension FfiThreadProfile {
-  fileprivate var appValue: TeraThreadEntryType {
-    switch self {
-    case .profile: .profile
-    case .reply: .reply
-    case .comment: .comment
-    case .deletion: .deletion
     }
   }
 }

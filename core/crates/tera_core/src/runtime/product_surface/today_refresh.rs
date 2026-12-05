@@ -96,32 +96,4 @@ impl TeraRuntime {
             row_state::content_generation(progress.generation, local.revision()?)?;
         Ok(receipt)
     }
-
-    pub(super) async fn calendar_state_for_read(
-        &self,
-        context: &LocalNetwork,
-        as_of: u64,
-        require_matching_context: bool,
-    ) -> Result<(tokio::sync::MutexGuard<'_, ()>, TodayProjectionState), TodayError> {
-        let mut guard = self.today_projection_lock.lock().await;
-        let mut budget = page_budget::Budget::default();
-        let mut scope = if require_matching_context {
-            read_scope::Scope::load_matching_context(self, context, &mut budget).await?
-        } else {
-            read_scope::Scope::load(self, context, &mut budget).await?
-        };
-        if scope.is_none() {
-            drop(guard);
-            self.phase1_refresh_today(context, as_of, TodayProjectionUpdate::Rebuild)
-                .await
-                .map_err(read_scope::current_repair_error)?;
-            guard = self.today_projection_lock.lock().await;
-            scope = read_scope::Scope::load(self, context, &mut budget).await?;
-        }
-        let scope = scope.ok_or(CursorError::Stale)?;
-        let mut finish = budget.reserve_scope()?;
-        let state = scope.load_state(self, context).await?;
-        scope.check_current(self, context, &mut finish).await?;
-        Ok((guard, state))
-    }
 }
