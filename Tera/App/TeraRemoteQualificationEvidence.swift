@@ -46,7 +46,7 @@ struct TeraRemoteQualificationAuthorizationEvidence: Codable, Equatable {
   }
 }
 
-struct TeraRemoteQualificationEvidenceStore {
+struct TeraRemoteQualificationEvidenceStore: Sendable {
   static let evidenceFileName = "authorization-evidence.v1.json"
   static let legacyAuthorizationFileName = "radroots-remote-qualification-bud11.json"
 
@@ -54,13 +54,11 @@ struct TeraRemoteQualificationEvidenceStore {
   let directory: URL
   let evidenceFile: URL
   let legacyAuthorizationFile: URL
-  let fileManager: FileManager
 
   init(
     runID: String,
     temporaryRoot: URL,
-    documentsRoot: URL,
-    fileManager: FileManager = .default
+    documentsRoot: URL
   ) {
     self.runID = runID
     directory = temporaryRoot
@@ -70,11 +68,16 @@ struct TeraRemoteQualificationEvidenceStore {
     legacyAuthorizationFile = documentsRoot.appendingPathComponent(
       Self.legacyAuthorizationFileName
     )
-    self.fileManager = fileManager
   }
 
   static func current(fileManager: FileManager = .default) throws -> Self? {
-    guard let environment = try TeraRemoteQualificationEnvironment.current() else {
+    try forEnvironment(TeraRemoteQualificationEnvironment.current(), fileManager: fileManager)
+  }
+
+  static func forEnvironment(
+    _ environment: TeraRemoteQualificationEnvironment?, fileManager: FileManager = .default
+  ) throws -> Self? {
+    guard let environment else {
       return nil
     }
     guard let documentsRoot = fileManager.urls(
@@ -86,8 +89,7 @@ struct TeraRemoteQualificationEvidenceStore {
     return Self(
       runID: environment.runID,
       temporaryRoot: fileManager.temporaryDirectory,
-      documentsRoot: documentsRoot,
-      fileManager: fileManager
+      documentsRoot: documentsRoot
     )
   }
 
@@ -120,6 +122,7 @@ struct TeraRemoteQualificationEvidenceStore {
     guard data.count <= TeraRemoteQualificationAuthorizationEvidence.maximumEncodedBytes else {
       throw CocoaError(.fileWriteOutOfSpace)
     }
+    let fileManager = FileManager()
     try fileManager.createDirectory(
       at: directory,
       withIntermediateDirectories: true,
@@ -134,24 +137,19 @@ struct TeraRemoteQualificationEvidenceStore {
   }
 
   func cleanup() throws {
-    try removeIfPresent(legacyAuthorizationFile)
-    try removeIfPresent(evidenceFile)
-    if fileManager.fileExists(atPath: directory.path) {
-      try fileManager.removeItem(at: directory)
-    }
-  }
-
-  private func removeIfPresent(_ url: URL) throws {
-    if fileManager.fileExists(atPath: url.path) {
+    let fileManager = FileManager()
+    for url in [legacyAuthorizationFile, evidenceFile, directory] where fileManager.fileExists(atPath: url.path) {
       try fileManager.removeItem(at: url)
     }
   }
 }
 
 enum TeraRemoteQualificationEvidence {
-  static func prepare() throws -> TeraRemoteQualificationEvidenceStore? {
+  static func prepare(
+    qualification: TeraRemoteQualificationEnvironment?
+  ) throws -> TeraRemoteQualificationEvidenceStore? {
     try TeraRemoteQualificationEvidenceStore.cleanupLegacyAuthorization()
-    let store = try TeraRemoteQualificationEvidenceStore.current()
+    let store = try TeraRemoteQualificationEvidenceStore.forEnvironment(qualification)
     try store?.prepare()
     return store
   }

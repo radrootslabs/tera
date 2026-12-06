@@ -143,16 +143,14 @@ actor TeraAddMediaCoordinator: TeraAddMediaHandling {
   }
 
   static func production(
-    bundleIdentifier: String,
-    transfer: any RadrootsBackgroundTransfer
-  ) throws -> Self {
-    let roots = try TeraRemoteQualificationEnvironment.applicationFileRoots(
-      appIdentifier: bundleIdentifier
-    )
+    roots: RadrootsAppleFileRoots,
+    transfer: any RadrootsBackgroundTransfer,
+    qualification: TeraRemoteQualificationEnvironment?
+  ) -> Self {
     let fileAccess = RadrootsAppleFileAccess(roots: roots)
     let picker: any RadrootsMediaPicker
     #if DEBUG
-      if let mediaFile = try TeraRemoteQualificationEnvironment.current()?.mediaFile {
+      if let mediaFile = qualification?.mediaFile {
         picker = TeraRemoteQualificationMediaPicker(
           roots: roots,
           file: mediaFile

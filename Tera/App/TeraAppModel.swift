@@ -8,17 +8,20 @@ final class TeraAppModel: ObservableObject {
 
   @Published private(set) var phase: Phase = .starting
   @Published private(set) var isSavingSettings = false
-  let productStores: TeraProductStores?
-  let diagnosticsStore: TeraDiagnosticsStore
+  @Published private(set) var productStores: TeraProductStores?
+  @Published private(set) var diagnosticsStore: TeraDiagnosticsStore
 
-  private let sessionStore: TeraSessionStore?
-  private let bootstrapFailure: TeraRuntimeFailure?
-  private let lifecycleCoordinator: TeraLifecycleCoordinator
+  private var sessionStore: TeraSessionStore?
+  private var lifecycleCoordinator: TeraLifecycleCoordinator
+  private let startupPreparation: TeraStartupPreparation?
+  private let startupRuntimeClient: TeraRuntimeClient?
   private var generation = TeraSessionGeneration.initial
   private var lifecycleRegistered = false
   private var sessionOperationsInFlight = 0
   private var resumePending = false
   private var isSuspended = false
+  private var isShuttingDown = false
+  private let protectionNotifications = TeraProtectedDataNotifications()
   private var settingsRestart: SettingsRestart?
   private var settingsRestartGeneration: TeraSessionGeneration?
   private var settingsSaveTask: Task<Void, Never>? {
@@ -30,25 +33,17 @@ final class TeraAppModel: ObservableObject {
   init(
     sessionStore: TeraSessionStore? = nil,
     runtimeClient: TeraRuntimeClient? = nil,
-    lifecycleCoordinator requestedLifecycleCoordinator: TeraLifecycleCoordinator? = nil
+    lifecycleCoordinator: TeraLifecycleCoordinator? = nil,
+    productionFileRoots: @escaping TeraProductionFileRoots = TeraRemoteQualificationEnvironment.applicationFileRoots,
+    environment: [String: String] = ProcessInfo.processInfo.environment
   ) {
-    let productionServices = Bundle.main.bundleIdentifier.flatMap {
-      try? TeraLifecycleCoordinator.productionServices(bundleIdentifier: $0)
-    }
-    let lifecycleCoordinator =
-      requestedLifecycleCoordinator
-      ?? productionServices?.coordinator
-      ?? TeraLifecycleCoordinator.disabled()
-    let backgroundTransfer =
-      requestedLifecycleCoordinator == nil
-      ? productionServices?.backgroundTransfer : nil
+    let lifecycleCoordinator = lifecycleCoordinator ?? .disabled()
     self.lifecycleCoordinator = lifecycleCoordinator
     diagnosticsStore = TeraDiagnosticsStore(coordinator: lifecycleCoordinator)
+    startupRuntimeClient = runtimeClient
     #if DEBUG
-      if ProcessInfo.processInfo.environment["TERA_IOS_UI_TEST_SHELL"] == "1" {
-        self.sessionStore = nil
-        productStores = nil
-        bootstrapFailure = nil
+      if environment["TERA_IOS_UI_TEST_SHELL"] == "1" {
+        startupPreparation = nil
         isShellUITest = true
         phase = .running(.shellUITest)
         return
@@ -58,31 +53,9 @@ final class TeraAppModel: ObservableObject {
     if let sessionStore {
       self.sessionStore = sessionStore
       productStores = runtimeClient.map { TeraProductStores(runtimeClient: $0) }
-      bootstrapFailure = nil
+      startupPreparation = nil
     } else {
-      do {
-        let runtimeClient = runtimeClient ?? .production()
-        let sessionStore = try TeraSessionStore.production(
-          runtimeClient: runtimeClient
-        )
-        let mediaCoordinator = try Self.productionMediaCoordinator(
-          transfer: backgroundTransfer
-        )
-        self.sessionStore = sessionStore
-        productStores = TeraProductStores(
-          runtimeClient: runtimeClient,
-          addMedia: mediaCoordinator
-        )
-        bootstrapFailure = nil
-      } catch {
-        self.sessionStore = nil
-        productStores = nil
-        bootstrapFailure = .local(
-          operation: "app.bootstrap",
-          code: "ios.app.configuration_invalid",
-          safeMessage: TeraUserMessages.text(for: error, fallback: .configurationInvalid)
-        )
-      }
+      startupPreparation = TeraStartupPreparation(bundle: .main, fileRoots: productionFileRoots)
     }
   }
 
@@ -91,8 +64,11 @@ final class TeraAppModel: ObservableObject {
   }
 
   func start() async {
+    let requested = generation
+    guard await prepareStartup(), generation == requested else { return }
     await ensureLifecycleRegistration()
     await lifecycleCoordinator.record("ios.lifecycle.start_requested")
+    guard generation == requested, !isSuspended, !Task.isCancelled else { return }
     if case .running = phase, settingsRestart != nil || settingsSaveTask != nil {
       return
     }
@@ -133,22 +109,40 @@ final class TeraAppModel: ObservableObject {
   }
 
   func stop() async {
+    resumePending = false
+    startupPreparation?.cancel()
+    guard sessionStore != nil || isShellUITest else {
+      generation = generation.invalidated()
+      phase = .stopped
+      return
+    }
     await run(name: "stop") { store in await store.stop() }
   }
 
   func updateProtectedDataAvailability(_ available: Bool) async {
-    await sessionStore?.updateProtectedDataAvailability(available)
+    let requested = generation
+    let notification = protectionNotifications.record(available)
+    sessionStore?.protectedData.update(available: available)
+    if !available {
+      lifecycleRegistered = false
+      await protectionNotifications.waitForRetirement()
+    }
+    guard protectionNotifications.notification == notification else { return }
     await lifecycleCoordinator.record(
       available
         ? "ios.lifecycle.protected_data_available"
         : "ios.lifecycle.protected_data_unavailable"
     )
-    if available {
-      await start()
-    } else {
+    guard ownsProtectedDataNotification(notification, generation: requested) else { return }
+    if !available {
       await stop()
-      await start()
+      guard ownsProtectedDataNotification(notification, generation: requested.invalidated()) else { return }
     }
+    await start()
+  }
+
+  private func ownsProtectedDataNotification(_ notification: UUID, generation requested: TeraSessionGeneration) -> Bool {
+    protectionNotifications.notification == notification && generation == requested && !isShuttingDown && !Task.isCancelled
   }
 
   private func run(
@@ -173,12 +167,11 @@ final class TeraAppModel: ObservableObject {
     }
     guard let sessionStore else {
       phase = .failed(
-        bootstrapFailure
-          ?? .local(
-            operation: "app.bootstrap",
-            code: "ios.app.bootstrap_failed",
-            safeMessage: "Tera could not start."
-          )
+        .local(
+          operation: "app.bootstrap",
+          code: "ios.app.bootstrap_failed",
+          safeMessage: "Tera could not start."
+        )
       )
       await lifecycleCoordinator.record(
         "ios.lifecycle.operation_failed",
@@ -202,7 +195,7 @@ final class TeraAppModel: ObservableObject {
     await lifecycleCoordinator.record(
       "ios.lifecycle.operation_completed",
       level: Self.isFailure(result) ? .warning : .info,
-      fields: ["operation": name, "phase": Self.phaseCode(result)]
+      fields: ["operation": name, "phase": result.telemetryCode]
     )
     await finishSessionOperation()
   }
@@ -224,7 +217,7 @@ final class TeraAppModel: ObservableObject {
 
   private func finishSessionOperation() async {
     sessionOperationsInFlight -= 1
-    guard sessionOperationsInFlight == 0, resumePending else { return }
+    guard sessionOperationsInFlight == 0, resumePending, !isShuttingDown else { return }
     resumePending = false
     await resume()
   }
@@ -235,61 +228,42 @@ final class TeraAppModel: ObservableObject {
     }
     return false
   }
-
-  private static func phaseCode(_ phase: Phase) -> String {
-    switch phase {
-    case .starting: "starting"
-    case .identityRequired: "identity_required"
-    case .identityLocked: "identity_locked"
-    case .protectedDataUnavailable: "protected_data_unavailable"
-    case .recoveryRequired: "recovery_required"
-    case .corruptIdentity: "corrupt_identity"
-    case .configurationReconfigurationRequired: "configuration_reconfiguration_required"
-    case .running: "running"
-    case .stopped: "stopped"
-    case .failed: "failed"
-    }
-  }
-
-  private static func productionMediaCoordinator(
-    bundle: Bundle = .main,
-    transfer: (any RadrootsBackgroundTransfer)?
-  ) throws -> TeraAddMediaCoordinator {
-    guard let bundleIdentifier = bundle.bundleIdentifier else {
-      throw TeraConfigurationError.missing("bundle_identifier")
-    }
-    guard let transfer else {
-      throw TeraConfigurationError.missing("background_transfer")
-    }
-    return try TeraAddMediaCoordinator.production(
-      bundleIdentifier: bundleIdentifier,
-      transfer: transfer
-    )
-  }
 }
 
-#if DEBUG
-  extension TeraRuntimeSnapshot {
-    fileprivate static let shellUITest = TeraRuntimeSnapshot(
-      identity: TeraRuntimeIdentity(
-        publicKeyHex: String(repeating: "ab", count: 32),
-        hostSignerConfigured: true
-      ),
-      relay: TeraRelayStatus(
-        profile: "simulator",
-        state: "configured",
-        readAvailability: "unobserved",
-        writeAvailability: "unobserved",
-        relays: []
-      ),
-      blossomConfiguration: nil,
-      blossomEvidence: nil,
-      crateName: "tera_ffi",
-      crateVersion: "0.1.0-alpha",
-      isClosed: false
-    )
+extension TeraAppModel {
+  #if DEBUG
+    var preparedProtectedDataAvailability: Bool? {
+      sessionStore?.protectedData.isAvailable()
+    }
+  #endif
+
+  private func prepareStartup() async -> Bool {
+    guard !isSuspended, !isShuttingDown, !Task.isCancelled else { return false }
+    guard sessionStore == nil, let startupPreparation else { return true }
+    let requested = generation
+    await startupPreparation.resolve { result in
+      guard sessionStore == nil, generation == requested, !isSuspended else { return false }
+      do {
+        let prepared = try result.get()
+        let runtimeClient = startupRuntimeClient ?? .production()
+        sessionStore = try .production(
+          prepared, runtimeClient: runtimeClient, lastProtectedDataAvailability: protectionNotifications.available
+        )
+        lifecycleCoordinator = prepared.lifecycle
+        diagnosticsStore = TeraDiagnosticsStore(coordinator: prepared.lifecycle)
+        productStores = TeraProductStores(runtimeClient: runtimeClient, addMedia: prepared.media)
+        return true
+      } catch {
+        phase = .failed(.local(
+          operation: "app.bootstrap", code: "ios.app.configuration_invalid",
+          safeMessage: TeraUserMessages.text(for: error, fallback: .configurationInvalid)
+        ))
+        return false
+      }
+    }
+    return sessionStore != nil && generation == requested && !Task.isCancelled
   }
-#endif
+}
 
 extension TeraAppModel {
   func applyConfigurationReconfiguration() async {
@@ -330,9 +304,11 @@ extension TeraAppModel {
 
 extension TeraAppModel {
   func resume() async {
+    guard !isShuttingDown else { return }
     isSuspended = false
+    let requested = generation
     await ensureLifecycleRegistration()
-    guard !isSuspended else { return }
+    guard generation == requested, !isSuspended, !isShuttingDown, !Task.isCancelled else { return }
     guard sessionOperationsInFlight == 0 else {
       resumePending = true
       await lifecycleCoordinator.record("ios.lifecycle.resume_coalesced")
@@ -354,6 +330,7 @@ extension TeraAppModel {
 
   func suspend() async {
     isSuspended = true
+    startupPreparation?.cancel()
     resumePending = false
     productStores?.suspend()
     if settingsRestartGeneration != generation {
@@ -365,6 +342,14 @@ extension TeraAppModel {
 
   @discardableResult
   func shutdown() async -> Bool {
+    guard !isShuttingDown else { return false }
+    isShuttingDown = true
+    defer { isShuttingDown = false }
+    resumePending = false
+    generation = generation.invalidated()
+    startupPreparation?.cancel()
+    lifecycleRegistered = false
+    await TeraBackgroundEventRouter.shared.invalidatePendingAttachments()
     await lifecycleCoordinator.record("ios.lifecycle.shutdown_requested", level: .notice)
     await stop()
     await TeraBackgroundEventRouter.shared.detachAndCompletePending()
@@ -375,9 +360,17 @@ extension TeraAppModel {
   }
 
   private func ensureLifecycleRegistration() async {
-    guard !lifecycleRegistered else { return }
-    guard await lifecycleCoordinator.attachBackgroundEvents() else { return }
-    guard !lifecycleRegistered else { return }
+    guard sessionStore != nil, !lifecycleRegistered, !isSuspended, !isShuttingDown,
+          protectionNotifications.available != false else { return }
+    let coordinator = lifecycleCoordinator
+    let requested = generation
+    let protection = protectionNotifications.notification
+    await protectionNotifications.waitForRetirement()
+    let ticket = await TeraBackgroundEventRouter.shared.attachmentTicket()
+    guard generation == requested, protectionNotifications.notification == protection, !Task.isCancelled else { return }
+    guard await coordinator.attachBackgroundEvents(admission: ticket), coordinator === lifecycleCoordinator,
+          generation == requested, protectionNotifications.notification == protection,
+          !lifecycleRegistered, !isSuspended, !Task.isCancelled else { return }
     lifecycleRegistered = true
     await TeraLifecycleBridge.shared.register { @Sendable [weak self] in
       await self?.shutdown() ?? true

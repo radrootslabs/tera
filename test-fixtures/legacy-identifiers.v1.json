@@ -389,6 +389,10 @@
           "count": 3
         },
         {
+          "path": "TeraTests/TeraLifecycleTests.swift",
+          "count": 1
+        },
+        {
           "path": "TeraTests/TeraLocalBackupTests.swift",
           "count": 1
         },
@@ -550,7 +554,7 @@
         },
         {
           "path": "Tera/Runtime/TeraAddMediaCoordinator.swift",
-          "count": 2
+          "count": 3
         },
         {
           "path": "Tera/Runtime/TeraBackupFiles.swift",
@@ -570,7 +574,7 @@
         },
         {
           "path": "Tera/Runtime/TeraLifecycleCoordinator.swift",
-          "count": 1
+          "count": 4
         },
         {
           "path": "Tera/Runtime/TeraLocalBackupHost.swift",
@@ -599,6 +603,10 @@
         {
           "path": "Tera/State/TeraConfigurationStore.swift",
           "count": 1
+        },
+        {
+          "path": "Tera/State/TeraSessionBootstrap.swift",
+          "count": 2
         },
         {
           "path": "Tera/State/TeraSessionStore.swift",
@@ -912,10 +920,6 @@
       "identifier": "RadrootsBackgroundTransfer",
       "category": "shared_apple_api",
       "occurrences": [
-        {
-          "path": "Tera/App/TeraAppModel.swift",
-          "count": 1
-        },
         {
           "path": "Tera/Runtime/TeraAddMediaCoordinator.swift",
           "count": 3
@@ -2030,6 +2034,10 @@
         },
         {
           "path": "Tera/State/TeraIdentityStore.swift",
+          "count": 1
+        },
+        {
+          "path": "Tera/State/TeraSessionBootstrap.swift",
           "count": 1
         },
         {

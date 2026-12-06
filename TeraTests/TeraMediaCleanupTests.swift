@@ -49,7 +49,7 @@ final class TeraMediaCleanupTests: XCTestCase {
     let buffer = TeraDiagnosticsBuffer()
     let coordinator = TeraLifecycleCoordinator(
       telemetry: buffer, buffer: buffer, fileAccess: RadrootsAppleFileAccess(roots: fixture.roots),
-      transfer: BackgroundTransferHarness(), transferIdentifier: "test.tera.cleanup.transfer"
+      background: (BackgroundTransferHarness(), "test.tera.cleanup.transfer")
     )
     async let first = coordinator.attachBackgroundEvents()
     async let second = coordinator.attachBackgroundEvents()
@@ -60,7 +60,169 @@ final class TeraMediaCleanupTests: XCTestCase {
     XCTAssertTrue(fixture.exists(fixture.roots.dataRoot.appendingPathComponent("\(TeraMediaProcessUse.directory)/\(getpid())")))
     await TeraBackgroundEventRouter.shared.detachAndCompletePending()
   }
+}
 
+extension TeraMediaCleanupTests {
+  @MainActor
+  func testRestoredRegistrationWaitsForRetirementBeforeAcquiringTicket() async {
+    let router = TeraBackgroundEventRouter()
+    let retired = await router.attachmentTicket()
+    let retirementEntered = expectation(description: "Protection loss is waiting before the router call")
+    let release = ResourceTestGate()
+    let notifications = TeraProtectedDataNotifications {
+      retirementEntered.fulfill()
+      await release.wait()
+      await router.invalidatePendingAttachments()
+    }
+    let loss = notifications.record(false)
+    await fulfillment(of: [retirementEntered], timeout: 3)
+    let restoration = notifications.record(true)
+    XCTAssertNotEqual(loss, restoration)
+    XCTAssertEqual(notifications.notification, restoration)
+    XCTAssertEqual(notifications.available, true)
+
+    let submitted = expectation(description: "Restored registration requested")
+    let stale = expectation(description: "Restored registration acquired the old ticket")
+    stale.isInverted = true
+    let registration = Task {
+      submitted.fulfill()
+      await notifications.waitForRetirement()
+      let ticket = await router.attachmentTicket()
+      if ticket == retired {
+        stale.fulfill()
+      }
+      return ticket
+    }
+    await fulfillment(of: [submitted], timeout: 3)
+    await fulfillment(of: [stale], timeout: 0.15)
+    await release.open()
+    let current = await registration.value
+    XCTAssertNotEqual(current, retired)
+    let attached = await router.attach(identifier: Self.registrationIdentifier, admission: current) { _, completion in completion() }
+    XCTAssertTrue(attached)
+    let completed = await expectRegistrationCallback("Restored registration still owns its callback", on: router)
+    await fulfillment(of: [completed], timeout: 3)
+    await router.detachAndCompletePending()
+  }
+
+  @MainActor
+  func testRetiredRegistrationCannotDisplaceCurrentInFlightAttachment() async throws {
+    let fixture = try StateFixture()
+    defer { fixture.remove() }
+    let router = TeraBackgroundEventRouter.shared
+    await router.detachAndCompletePending()
+    let retired = await router.attachmentTicket()
+    await router.invalidatePendingAttachments()
+    let current = await router.attachmentTicket()
+    let transfer = BackgroundTransferHarness()
+    let coordinator = backgroundCoordinator(for: fixture, identifier: Self.registrationIdentifier, transfer: transfer)
+    let (entered, release) = await pauseRegistrationCallback("Current attachment entered its queued callback", on: transfer)
+    let completed = await expectRegistrationCallback("Queued callback completed exactly once", on: router)
+    let first = Task { await coordinator.attachBackgroundEvents(admission: current) }
+    await fulfillment(of: [entered], timeout: 3)
+    let refused = await coordinator.attachBackgroundEvents(admission: retired)
+    XCTAssertFalse(refused)
+
+    let joined = expectation(description: "Second waiter returned before the shared result")
+    joined.isInverted = true
+    let second = Task {
+      let result = await coordinator.attachBackgroundEvents(admission: current)
+      if result {
+        joined.fulfill()
+      }
+      return result
+    }
+    await fulfillment(of: [joined], timeout: 0.15)
+    await router.invalidatePendingAttachments()
+    await release.open()
+    let results = await (first.value, second.value)
+
+    XCTAssertFalse(results.0)
+    XCTAssertFalse(results.1)
+    await fulfillment(of: [completed], timeout: 3)
+    let retried = await coordinator.attachBackgroundEvents()
+    XCTAssertTrue(retried)
+    await router.detachAndCompletePending()
+  }
+
+  @MainActor
+  func testProtectionRestorationInstallsCurrentAttachmentBeforeRetiredCallbackReturns() async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let router = TeraBackgroundEventRouter.shared
+    await router.detachAndCompletePending()
+    let retired = await router.attachmentTicket()
+    let transfer = BackgroundTransferHarness()
+    let (entered, release) = await pauseRegistrationCallback("Original attachment entered its queued callback", on: transfer)
+    let lossEntered = expectation(description: "Protection loss retired the original ticket")
+    let releaseLoss = ResourceTestGate()
+    let telemetry = DiagnosticSink { name in
+      guard name == "ios.lifecycle.protected_data_unavailable" else { return }
+      lossEntered.fulfill()
+      await releaseLoss.wait()
+    }
+    let coordinator = backgroundCoordinator(
+      for: fixture.state, identifier: Self.registrationIdentifier, transfer: transfer, telemetry: telemetry
+    )
+    let model = TeraAppModel(
+      sessionStore: fixture.session, runtimeClient: fixture.client, lifecycleCoordinator: coordinator, environment: [:]
+    )
+    let oldCallback = await expectRegistrationCallback("Retired callback completed exactly once", on: router)
+    let startup = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    let loss = Task { await model.updateProtectedDataAvailability(false) }
+    await fulfillment(of: [lossEntered], timeout: 3)
+    let current = await router.attachmentTicket()
+    XCTAssertNotEqual(retired, current)
+    XCTAssertEqual(model.preparedProtectedDataAvailability, false)
+
+    let restored = expectation(description: "Restoration completed while old registration waited")
+    let restoration = Task {
+      await model.updateProtectedDataAvailability(true)
+      restored.fulfill()
+    }
+    await fulfillment(of: [restored], timeout: 3)
+    XCTAssertEqual(model.preparedProtectedDataAvailability, true)
+    let freshCallback = await expectRegistrationCallback("Current attachment completed a fresh callback", on: router)
+    await fulfillment(of: [freshCallback], timeout: 3)
+    await release.open()
+    await releaseLoss.open()
+    await startup.value
+    await loss.value
+    await restoration.value
+    await fulfillment(of: [oldCallback], timeout: 3)
+    guard case .running = model.phase else {
+      await model.shutdown()
+      return XCTFail("Expected the restored session to remain running")
+    }
+    await model.shutdown()
+  }
+
+  private static let registrationIdentifier = "dev.local.tera.test.registration"
+
+  @MainActor
+  private func pauseRegistrationCallback(
+    _ description: String, on transfer: BackgroundTransferHarness
+  ) async -> (XCTestExpectation, ResourceTestGate) {
+    let entered = expectation(description: description)
+    let release = ResourceTestGate()
+    await transfer.onNextBackgroundEvent {
+      entered.fulfill()
+      await release.wait()
+    }
+    return (entered, release)
+  }
+
+  @MainActor
+  private func expectRegistrationCallback(_ description: String, on router: TeraBackgroundEventRouter) async -> XCTestExpectation {
+    let completed = expectation(description: description)
+    completed.assertForOverFulfill = true
+    await router.handle(identifier: Self.registrationIdentifier, completion: TeraCompletionOnce { completed.fulfill() })
+    return completed
+  }
+}
+
+extension TeraMediaCleanupTests {
   func testColdPassCollectsOldOrphansAndScratchButPreservesFreshOpaqueAndLeaseFiles() async throws {
     let fixture = try MediaCleanupFixture()
     defer { fixture.remove() }

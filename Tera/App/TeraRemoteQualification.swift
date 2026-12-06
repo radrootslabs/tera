@@ -120,18 +120,24 @@ struct TeraRemoteQualificationEnvironment: Sendable, Equatable {
     )
   }
 
-  static func applicationFileRoots(appIdentifier: String) throws -> RadrootsAppleFileRoots {
+  static func applicationFileRoots(
+    appIdentifier: String, qualification: Self?
+  ) throws -> RadrootsAppleFileRoots {
     let base = try RadrootsAppleFileRoots.appContainer(appIdentifier: appIdentifier)
     #if DEBUG
-      return try TeraDurableMediaRoots.selectingStaging(in: current()?.isolatedFileRoots(from: base) ?? base)
+      return try TeraDurableMediaRoots.selectingStaging(in: qualification?.isolatedFileRoots(from: base) ?? base)
     #else
       return try TeraDurableMediaRoots.selectingStaging(in: base)
     #endif
   }
 
   static func backgroundTransferIdentifier(appIdentifier: String) throws -> String {
+    try backgroundTransferIdentifier(appIdentifier: appIdentifier, qualification: current())
+  }
+
+  static func backgroundTransferIdentifier(appIdentifier: String, qualification: Self?) -> String {
     #if DEBUG
-      if let qualification = try current() {
+      if let qualification {
         return "\(appIdentifier.lowercased()).\(qualification.backgroundTransferIdentifierSuffix)"
       }
     #endif

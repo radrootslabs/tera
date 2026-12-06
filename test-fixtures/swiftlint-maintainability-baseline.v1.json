@@ -1,21 +1,6 @@
 [
   {
     "violation": {
-      "reason": "Initializer body should span 50 lines or less excluding comments and whitespace: currently spans 52 lines",
-      "ruleIdentifier": "function_body_length",
-      "ruleName": "Function Body Length",
-      "severity": "warning",
-      "ruleDescription": "Function bodies should not span too many lines",
-      "location": {
-        "file": "Tera/App/TeraAppModel.swift",
-        "line": 21,
-        "character": 3
-      }
-    },
-    "text": "  init("
-  },
-  {
-    "violation": {
       "reason": "Class body should span 250 lines or less excluding comments and whitespace: currently spans 307 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",

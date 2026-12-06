@@ -3766,13 +3766,13 @@
         "sha256": "0164f2b369fdcf734f73bd1df2a2f5b2e05b7bbd94c2d3ae75869fff6d876140"
       },
       "test-fixtures/legacy-identifiers.v1.json": {
-        "bytes": 208528,
-        "git_blob": "d64024248ed3fe39bb5c99f28fa423ab8d6623dc",
+        "bytes": 208737,
+        "git_blob": "a0519252005d05da696bf3099f90582d4697a52c",
         "mode": "100644",
-        "sha256": "83cc863909467d89fa7c4cb6b1c56df56770ac11c094c8846b2d4cc682d6c4a8"
+        "sha256": "f5ad618a95b9809007bb303f8dd217794c0f9101c2d5d49e2238410ce2fa9a56"
       }
     },
     "policy": "staged_inputs",
-    "tree": "887e12dd241ebfe631b925be88dc218d77b45086"
+    "tree": "75fb81dbd82b8be0c6d240cfb9030165fff2739a"
   }
 }

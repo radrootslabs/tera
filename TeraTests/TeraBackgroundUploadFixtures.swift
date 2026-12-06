@@ -160,6 +160,7 @@ actor BackgroundTransferHarness: RadrootsBackgroundTransfer {
   private var discoveryPause: ResourceTestPause?
   private var retryPause: ResourceTestPause?
   private var discoveryCallback: (@Sendable () async -> Void)?
+  private var backgroundEventCallback: (@Sendable () async -> Void)?
   private(set) var discoveryCount = 0
   private var values: [RadrootsBackgroundTransferIdentifier: RadrootsBackgroundTransferSnapshot] =
     [:]
@@ -201,6 +202,10 @@ actor BackgroundTransferHarness: RadrootsBackgroundTransfer {
 
   func onDiscovery(_ callback: @escaping @Sendable () async -> Void) {
     discoveryCallback = callback
+  }
+
+  func onNextBackgroundEvent(_ callback: @escaping @Sendable () async -> Void) {
+    backgroundEventCallback = callback
   }
 
   var counts: BackgroundTransferCounts {
@@ -321,6 +326,9 @@ actor BackgroundTransferHarness: RadrootsBackgroundTransfer {
     identifier _: String,
     completionHandler: @escaping @Sendable () -> Void
   ) async {
+    let callback = backgroundEventCallback
+    backgroundEventCallback = nil
+    await callback?()
     completionHandler()
   }
 

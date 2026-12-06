@@ -21,18 +21,44 @@ actor TeraBackgroundEventRouter {
     let timeout: Task<Void, Never>
   }
 
-  private var expectedIdentifier: String?
-  private var handler: Handler?
-  private var pending: [PendingEvent] = []
+  private struct Attachment: Sendable {
+    let generation: UUID
+    let owner: UUID?
+    let call: Handler
+  }
 
-  func attach(identifier: String, handler: @escaping Handler) async {
+  private var expectedIdentifier: String?
+  private var handler: Attachment?
+  private var pending: [PendingEvent] = []
+  private var attachmentGeneration = UUID()
+
+  func attachmentTicket() -> UUID {
+    attachmentGeneration
+  }
+
+  func invalidatePendingAttachments() {
+    attachmentGeneration = UUID()
+  }
+
+  @discardableResult
+  func attach(
+    identifier: String, admission: UUID, mediaRoot: URL? = nil, owner: UUID? = nil, handler: @escaping Handler
+  ) async -> Bool {
+    let current = attachmentGeneration
+    guard admission == current else { return false }
+    if let owner, self.handler?.generation == current, self.handler?.owner == owner {
+      return true
+    }
+    let mediaUse = mediaRoot.flatMap { try? TeraMediaProcessUse.admit(root: $0) }
+    guard mediaRoot == nil || mediaUse != nil else { return false }
+    defer { withExtendedLifetime(mediaUse) {} }
     expectedIdentifier = identifier
-    self.handler = handler
+    self.handler = Attachment(generation: current, owner: owner, call: handler)
     let events = pending
     pending.removeAll(keepingCapacity: true)
     for event in events {
       event.timeout.cancel()
-      guard event.identifier == identifier else {
+      guard attachmentGeneration == current, event.identifier == identifier else {
         event.completion.complete()
         continue
       }
@@ -40,6 +66,7 @@ actor TeraBackgroundEventRouter {
         event.completion.complete()
       }
     }
+    return attachmentGeneration == current
   }
 
   func handle(identifier: String, completion: TeraCompletionOnce) async {
@@ -47,8 +74,8 @@ actor TeraBackgroundEventRouter {
       completion.complete()
       return
     }
-    if let handler {
-      await handler(identifier) {
+    if let handler, handler.generation == attachmentGeneration {
+      await handler.call(identifier) {
         completion.complete()
       }
       return
@@ -79,6 +106,7 @@ actor TeraBackgroundEventRouter {
   }
 
   func detachAndCompletePending() {
+    invalidatePendingAttachments()
     handler = nil
     expectedIdentifier = nil
     let events = pending
@@ -177,45 +205,41 @@ actor TeraLifecycleCoordinator {
   private let telemetry: any RadrootsTelemetry
   private let buffer: TeraDiagnosticsBuffer
   private let fileAccess: RadrootsAppleFileAccess?
-  private let transfer: (any RadrootsBackgroundTransfer)?
-  private let transferIdentifier: String?
-  private var mediaMaintenance: Task<TeraMediaCleanupResult, Never>?
-  private var backgroundEventsAttached = false
+  private let background: (transfer: any RadrootsBackgroundTransfer, identifier: String)?
+  private let startupMaintenance: @Sendable (RadrootsAppleFileRoots) async -> Void
+  private let attachmentOwner = UUID()
+  private var mediaMaintenance: Task<Void, Never>?
+  private var attachmentAttempts: [UUID: Task<Bool, Never>] = [:]
 
   init(
     telemetry: any RadrootsTelemetry,
     buffer: TeraDiagnosticsBuffer,
     fileAccess: RadrootsAppleFileAccess?,
-    transfer: (any RadrootsBackgroundTransfer)?,
-    transferIdentifier: String?
+    background: (transfer: any RadrootsBackgroundTransfer, identifier: String)? = nil,
+    startupMaintenance: @escaping @Sendable (RadrootsAppleFileRoots) async -> Void = {
+      _ = await TeraMediaCleanup.run(roots: $0)
+    }
   ) {
     self.telemetry = TeraSanitizedTelemetry(sink: telemetry)
     self.buffer = buffer
     self.fileAccess = fileAccess
-    self.transfer = transfer
-    self.transferIdentifier = transferIdentifier
-  }
-
-  static func production(bundleIdentifier: String) throws -> TeraLifecycleCoordinator {
-    try productionServices(bundleIdentifier: bundleIdentifier).coordinator
+    self.background = background
+    self.startupMaintenance = startupMaintenance
   }
 
   static func productionServices(
-    bundleIdentifier: String
+    roots: RadrootsAppleFileRoots, qualification: TeraRemoteQualificationEnvironment?
   ) throws -> TeraProductionLifecycleServices {
-    let roots = try TeraRemoteQualificationEnvironment.applicationFileRoots(
-      appIdentifier: bundleIdentifier
-    )
     let fileAccess = RadrootsAppleFileAccess(roots: roots)
     let buffer = TeraDiagnosticsBuffer()
-    let logger = RadrootsAppleLoggerTelemetry(subsystem: bundleIdentifier)
+    let logger = RadrootsAppleLoggerTelemetry(subsystem: roots.appIdentifier)
     let telemetry = RadrootsMultiplexTelemetry([
       logger,
       buffer,
     ])
     let identifier = try RadrootsBackgroundTransferValidation.normalizedIdentifier(
       TeraRemoteQualificationEnvironment.backgroundTransferIdentifier(
-        appIdentifier: bundleIdentifier
+        appIdentifier: roots.appIdentifier, qualification: qualification
       )
     )
     let transfer = try RadrootsAppleBackgroundTransfer(
@@ -226,8 +250,7 @@ actor TeraLifecycleCoordinator {
       telemetry: telemetry,
       buffer: buffer,
       fileAccess: fileAccess,
-      transfer: transfer,
-      transferIdentifier: identifier
+      background: (transfer, identifier)
     )
     return TeraProductionLifecycleServices(
       coordinator: coordinator,
@@ -240,9 +263,7 @@ actor TeraLifecycleCoordinator {
     return TeraLifecycleCoordinator(
       telemetry: buffer,
       buffer: buffer,
-      fileAccess: nil,
-      transfer: nil,
-      transferIdentifier: nil
+      fileAccess: nil
     )
   }
 
@@ -253,42 +274,46 @@ actor TeraLifecycleCoordinator {
     return TeraLifecycleCoordinator(
       telemetry: buffer,
       buffer: buffer,
-      fileAccess: RadrootsAppleFileAccess(roots: roots),
-      transfer: nil,
-      transferIdentifier: nil
+      fileAccess: RadrootsAppleFileAccess(roots: roots)
     )
   }
 
   @discardableResult
-  func attachBackgroundEvents() async -> Bool {
-    guard !backgroundEventsAttached,
-      let transfer,
-      let transferIdentifier,
-      let roots = fileAccess?.roots
-    else {
-      return true
+  func attachBackgroundEvents(admission: UUID? = nil) async -> Bool {
+    guard let background, let roots = fileAccess?.roots else { return true }
+    let router = TeraBackgroundEventRouter.shared
+    let ticket: UUID = if let admission {
+      admission
+    } else {
+      await router.attachmentTicket()
     }
     guard await MainActor.run(body: { UIApplication.shared.isProtectedDataAvailable }) else { return false }
     if mediaMaintenance == nil {
       // Explicit host-owned startup work; concurrent lifecycle callers await the
       // same bounded pass. Cancellation of a waiter does not abandon its fence.
-      mediaMaintenance = Task { await TeraMediaCleanup.run(roots: roots) }
+      mediaMaintenance = Task { await startupMaintenance(roots) }
     }
     _ = await mediaMaintenance?.value
     guard await MainActor.run(body: { UIApplication.shared.isProtectedDataAvailable }) else { return false }
-    guard !backgroundEventsAttached else { return true }
-    guard let mediaUse = try? TeraMediaProcessUse.admit(root: roots.dataRoot) else { return false }
-    defer { withExtendedLifetime(mediaUse) {} }
-    backgroundEventsAttached = true
-    await TeraBackgroundEventRouter.shared.attach(identifier: transferIdentifier) {
-      identifier,
-      completion in
-      await transfer.handleEventsForBackgroundURLSession(
-        identifier: identifier,
-        completionHandler: completion
-      )
+    if let attempt = attachmentAttempts[ticket] {
+      return await attempt.value
     }
-    return true
+    let task = Task {
+      await router.attach(
+        identifier: background.identifier, admission: ticket, mediaRoot: roots.dataRoot, owner: attachmentOwner
+      ) {
+        identifier,
+        completion in
+        await background.transfer.handleEventsForBackgroundURLSession(
+          identifier: identifier,
+          completionHandler: completion
+        )
+      }
+    }
+    attachmentAttempts[ticket] = task
+    let attached = await task.value
+    attachmentAttempts[ticket] = nil
+    return attached
   }
 
   func record(

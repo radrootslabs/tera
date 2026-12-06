@@ -120,7 +120,7 @@ struct TeraMeSheet: View {
 
   var body: some View {
     NavigationStack {
-      Group {
+      List {
         switch store.state {
         case .idle, .loading:
           ProgressView("Loading your profile…")
@@ -133,9 +133,21 @@ struct TeraMeSheet: View {
             Button("Try again") { Task { await store.reload() } }
           }
         default:
-          content
+          profileContent
+        }
+        Section {
+          NavigationLink("Settings") {
+            TeraSettingsView(
+              snapshot: runtimeSnapshot,
+              todayStore: todayStore,
+              addStore: addStore,
+              settingsStore: settingsStore
+            )
+          }
+          .accessibilityIdentifier("radroots.support.settings")
         }
       }
+      .refreshable { await store.reload() }
       .navigationTitle("Me")
       .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
       .teraReadableScrollEdges(dynamicTypeSize.isAccessibilitySize)
@@ -156,8 +168,8 @@ struct TeraMeSheet: View {
     .accessibilityIdentifier("radroots.support.me.sheet")
   }
 
-  private var content: some View {
-    List {
+  @ViewBuilder
+  private var profileContent: some View {
       Section {
         if let profile = store.snapshot?.profile {
           NavigationLink {
@@ -217,20 +229,6 @@ struct TeraMeSheet: View {
             .accessibilityIdentifier("tera.me.next")
         }
       }
-
-      Section {
-        NavigationLink("Settings") {
-          TeraSettingsView(
-            snapshot: runtimeSnapshot,
-            todayStore: todayStore,
-            addStore: addStore,
-            settingsStore: settingsStore
-          )
-        }
-        .accessibilityIdentifier("radroots.support.settings")
-      }
-    }
-    .refreshable { await store.reload() }
   }
 }
 

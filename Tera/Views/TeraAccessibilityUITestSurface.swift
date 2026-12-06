@@ -23,7 +23,16 @@
             }
           }
         } else if let stores = fixture.stores, let snapshot = fixture.snapshot {
-          TeraRootShell(snapshot: snapshot, stores: stores)
+          if scenario == "profile-read-failure" {
+            TeraMeSheet(
+              runtimeSnapshot: snapshot, context: .defaultContext(snapshot: snapshot), store: fixture.unavailableProfile,
+              todayStore: stores.today, addStore: stores.add, settingsStore: stores.settings, mediaStore: stores.media,
+              revise: { _ in }, retract: { _ in }
+            )
+            .environmentObject(stores.visibility)
+          } else {
+            TeraRootShell(snapshot: snapshot, stores: stores)
+          }
         } else {
           Text(fixture.failure ?? "Preparing isolated accessibility fixture")
         }
@@ -51,6 +60,7 @@
     @Published var retried = false
     @Published var hasPreparedSaveError = false
     private let client = TeraRuntimeClient.production()
+    lazy var unavailableProfile = TeraMeStore(runtimeClient: .production())
 
     func start() async {
       guard stores == nil, failure == nil else { return }

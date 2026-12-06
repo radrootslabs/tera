@@ -47,7 +47,8 @@ final class TeraLifecycleTests: XCTestCase {
     )
     XCTAssertEqual(first.value(), 0)
 
-    await router.attach(identifier: "org.radroots.tests.background.transfer") { _, completion in
+    let ticket = await router.attachmentTicket()
+    await router.attach(identifier: "org.radroots.tests.background.transfer", admission: ticket) { _, completion in
       completion()
       completion()
     }
@@ -75,6 +76,63 @@ final class TeraLifecycleTests: XCTestCase {
     XCTAssertEqual(probes.filter { $0.value() == 1 }.count, 4)
     await router.detachAndCompletePending()
     XCTAssertTrue(probes.allSatisfy { $0.value() == 1 })
+  }
+
+  func testRetiredCallbackTicketCannotInstallOrConsumePendingEvents() async {
+    let router = TeraBackgroundEventRouter()
+    let identifier = "dev.local.tera.test.callback"
+    let retiredTicket = await router.attachmentTicket()
+    await router.detachAndCompletePending()
+    let retired = CompletionProbe()
+    let admitted = await router.attach(identifier: identifier, admission: retiredTicket) { _, completion in
+      retired.increment()
+      completion()
+    }
+    XCTAssertFalse(admitted)
+
+    let pending = CompletionProbe()
+    await router.handle(identifier: identifier, completion: TeraCompletionOnce { pending.increment() })
+    XCTAssertEqual(pending.value(), 0)
+    let currentTicket = await router.attachmentTicket()
+    let current = CompletionProbe()
+    let attached = await router.attach(identifier: identifier, admission: currentTicket) { _, completion in
+      current.increment()
+      completion()
+    }
+    XCTAssertTrue(attached)
+    XCTAssertEqual(retired.value(), 0)
+    XCTAssertEqual(current.value(), 1)
+    XCTAssertEqual(pending.value(), 1)
+    await router.detachAndCompletePending()
+  }
+
+  @MainActor
+  func testResumeWaitingForBackgroundMaintenanceCannotRestartAfterShutdown() async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let entered = expectation(description: "Application resume entered background maintenance")
+    let release = ResourceTestGate()
+    let coordinator = backgroundCoordinator(for: fixture.state) {
+      entered.fulfill()
+      await release.wait()
+    }
+    let model = TeraAppModel(
+      sessionStore: fixture.session, runtimeClient: fixture.client, lifecycleCoordinator: coordinator, environment: [:]
+    )
+    let resume = Task { await model.resume() }
+    await fulfillment(of: [entered], timeout: 3)
+    let closed = await model.shutdown()
+    XCTAssertTrue(closed)
+    let marker = fixture.state.roots.dataRoot.appendingPathComponent(TeraMediaProcessUse.directory)
+      .appendingPathComponent(String(getpid()))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+    await release.open()
+    await resume.value
+
+    XCTAssertEqual(model.phase, .stopped)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+    let runtime = await fixture.client.lifecycle()
+    XCTAssertEqual(runtime, .stopped)
   }
 
   func testLifecycleBridgeRunsRegisteredShutdownOnlyOnce() async {
@@ -207,6 +265,125 @@ final class TeraLifecycleTests: XCTestCase {
       isClosed: false
     )
   }
+}
+
+extension TeraLifecycleTests {
+  @MainActor
+  func testCoalescedResumeCannotStartAfterShutdownRetiresTheOldOperation() async throws {
+    let writes = ResourceSettingsWrites()
+    let fixture = try await TeraSessionResourceTests.Fixture(settingsWrites: writes)
+    defer { fixture.state.remove() }
+    let entered = expectation(description: "Successful startup reached telemetry")
+    let release = ResourceTestGate()
+    let completed = CompletionProbe()
+    let telemetry = DiagnosticSink { name in
+      guard name == "ios.lifecycle.operation_completed" else { return }
+      completed.increment()
+      if completed.value() == 1 {
+        entered.fulfill()
+        await release.wait()
+      }
+    }
+    let coordinator = TeraLifecycleCoordinator(telemetry: telemetry, buffer: TeraDiagnosticsBuffer(), fileAccess: nil)
+    let model = TeraAppModel(
+      sessionStore: fixture.session, runtimeClient: fixture.client, lifecycleCoordinator: coordinator, environment: [:]
+    )
+    let first = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    await model.resume()
+    let closed = await model.shutdown()
+    XCTAssertTrue(closed)
+    await release.open()
+    await first.value
+
+    XCTAssertEqual(model.phase, .stopped)
+    let runtime = await fixture.client.lifecycle()
+    XCTAssertEqual(runtime, .stopped)
+    let launches = await writes.launches
+    XCTAssertEqual(launches.count, 1)
+  }
+
+  func testConcurrentBackgroundRegistrationSharesRefusalAndCanRetry() async throws {
+    let state = try StateFixture()
+    defer { state.remove() }
+    let manager = FileManager.default
+    try manager.createDirectory(at: state.roots.dataRoot, withIntermediateDirectories: true)
+    let location = state.roots.dataRoot.appendingPathComponent(TeraMediaProcessUse.directory)
+    try Data("occupied fixture path".utf8).write(to: location)
+
+    let coordinator = backgroundCoordinator(for: state) {}
+    let router = TeraBackgroundEventRouter.shared
+    let ticket = await router.attachmentTicket()
+    async let first = coordinator.attachBackgroundEvents(admission: ticket)
+    async let second = coordinator.attachBackgroundEvents(admission: ticket)
+    let refused = await (first, second)
+    XCTAssertFalse(refused.0)
+    XCTAssertFalse(refused.1)
+
+    try manager.removeItem(at: location)
+    let retried = await coordinator.attachBackgroundEvents(admission: ticket)
+    XCTAssertTrue(retried)
+    XCTAssertTrue(manager.fileExists(atPath: location.appendingPathComponent(String(getpid())).path))
+    await router.detachAndCompletePending()
+  }
+
+  @MainActor
+  func testDelayedProtectedDataNotificationCannotRestartAfterShutdown() async throws {
+    for available in [true, false] {
+      try await assertDelayedNotificationCannotRestart(available)
+    }
+  }
+
+  @MainActor
+  private func assertDelayedNotificationCannotRestart(_ available: Bool) async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let entered = expectation(description: "Protection notification reached telemetry")
+    let release = ResourceTestGate()
+    let expected = available ? "ios.lifecycle.protected_data_available" : "ios.lifecycle.protected_data_unavailable"
+    let telemetry = DiagnosticSink { name in
+      guard name == expected else { return }
+      entered.fulfill()
+      await release.wait()
+    }
+    let coordinator = TeraLifecycleCoordinator(telemetry: telemetry, buffer: TeraDiagnosticsBuffer(), fileAccess: nil)
+    let model = TeraAppModel(
+      sessionStore: fixture.session, runtimeClient: fixture.client, lifecycleCoordinator: coordinator, environment: [:]
+    )
+    await model.start()
+    guard case .running = model.phase else { return XCTFail("Expected the fixture session to run") }
+    let notification = Task { await model.updateProtectedDataAvailability(available) }
+    await fulfillment(of: [entered], timeout: 3)
+    XCTAssertEqual(model.preparedProtectedDataAvailability, available)
+    let closed = await model.shutdown()
+    XCTAssertTrue(closed)
+    await release.open()
+    await notification.value
+
+    XCTAssertEqual(model.phase, .stopped)
+    let runtime = await fixture.client.lifecycle()
+    XCTAssertEqual(runtime, .stopped)
+  }
+}
+
+func backgroundCoordinator(
+  for state: StateFixture,
+  identifier: String = "dev.local.tera.test.lifecycle",
+  transfer: BackgroundTransferHarness = BackgroundTransferHarness(),
+  telemetry: DiagnosticSink? = nil,
+  maintenance: @escaping @Sendable () async -> Void = {}
+) -> TeraLifecycleCoordinator {
+  let buffer = TeraDiagnosticsBuffer()
+  return TeraLifecycleCoordinator(
+    telemetry: {
+      if let telemetry {
+        return telemetry
+      }
+      return buffer
+    }(),
+    buffer: buffer, fileAccess: RadrootsAppleFileAccess(roots: state.roots),
+    background: (transfer, identifier), startupMaintenance: { _ in await maintenance() }
+  )
 }
 
 private final class CompletionProbe: @unchecked Sendable {

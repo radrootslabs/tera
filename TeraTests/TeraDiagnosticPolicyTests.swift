@@ -61,9 +61,16 @@ final class TeraDiagnosticPolicyTests: XCTestCase {
   }
 }
 
-private actor DiagnosticSink: RadrootsTelemetry {
+actor DiagnosticSink: RadrootsTelemetry {
+  private let beforeRecord: (@Sendable (String) async -> Void)?
   var events: [RadrootsTelemetryEvent] = []
-  func record(_ event: RadrootsTelemetryEvent) {
+
+  init(beforeRecord: (@Sendable (String) async -> Void)? = nil) {
+    self.beforeRecord = beforeRecord
+  }
+
+  func record(_ event: RadrootsTelemetryEvent) async {
+    await beforeRecord?(event.name)
     events.append(event)
   }
 }

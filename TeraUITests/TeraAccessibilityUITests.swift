@@ -119,6 +119,25 @@ final class TeraAccessibilityUITests: XCTestCase {
     XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
   }
 
+  func testSupportSettingsRemainReachableWhenProfileReadFails() {
+    let app = launch(scenario: "profile-read-failure")
+    XCTAssertTrue(app.staticTexts["Profile unavailable"].waitForExistence(timeout: 15))
+    let retry = app.buttons["Try again"]
+    scroll(app, to: retry)
+    XCTAssertTrue(retry.isEnabled)
+    retry.tap()
+    XCTAssertTrue(app.staticTexts["Profile unavailable"].waitForExistence(timeout: 5))
+    let settings = app.buttons["Settings"]
+    scroll(app, to: settings)
+    XCTAssertTrue(settings.isHittable)
+    settings.tap()
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+    let contact = app.descendants(matching: .any)["tera.settings.support.contact"]
+    scroll(app, to: contact)
+    XCTAssertTrue(contact.isHittable)
+    XCTAssertGreaterThanOrEqual(contact.frame.height, 44)
+  }
+
   func testSecureIdentityImportScalesAndCanBeDismissedWithoutSubmitting() throws {
     let app = launch(scenario: "identity")
     let open = app.buttons["Import identity"]

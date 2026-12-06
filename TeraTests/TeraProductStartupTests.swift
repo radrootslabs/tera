@@ -1,8 +1,91 @@
+import Dispatch
+import Foundation
 @testable import TeraApp
 import XCTest
 
 @MainActor
 final class TeraProductStartupTests: XCTestCase {
+  func testInjectedAndShellStartupNeverReadProductionFileRoots() async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let probe = ProductionFileRootProbe()
+    let unavailable: TeraProductionFileRoots = { _, _ in
+      probe.record()
+      throw TeraConfigurationError.persistenceFailed
+    }
+
+    let injected = TeraAppModel(
+      sessionStore: fixture.session, runtimeClient: fixture.client, lifecycleCoordinator: .disabled(),
+      productionFileRoots: unavailable, environment: [:]
+    )
+    await injected.start()
+    guard case .running = injected.phase else { return XCTFail("Expected the injected session to start") }
+    XCTAssertNotNil(injected.productStores)
+    await injected.stop()
+
+    let shell = TeraAppModel(productionFileRoots: unavailable, environment: ["TERA_IOS_UI_TEST_SHELL": "1"])
+    await shell.resume()
+    guard case .running = shell.phase else { return XCTFail("Expected the synthetic shell to run") }
+    XCTAssertNil(shell.productStores)
+    XCTAssertEqual(probe.mainThreadObservations, [])
+  }
+
+  func testDelayedProductionRootsLeaveMainActorResponsiveAndShutdownRejectsLateStartup() async throws {
+    let state = try StateFixture()
+    defer { state.remove() }
+    let hold = DispatchSemaphore(value: 0)
+    defer { hold.signal() }
+    let entered = expectation(description: "Production roots provider entered")
+    let probe = ProductionFileRootProbe()
+    let roots = state.roots
+    let model = TeraAppModel(productionFileRoots: { _, _ in
+      probe.record()
+      entered.fulfill()
+      guard hold.wait(timeout: .now() + 5) == .success else { throw TeraConfigurationError.persistenceFailed }
+      return roots
+    }, environment: [:])
+    let diagnostics = model.diagnosticsStore
+    let startup = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    XCTAssertEqual(probe.mainThreadObservations, [false])
+    XCTAssertEqual(model.phase, .starting)
+    XCTAssertNil(model.productStores)
+    let stopped = await model.shutdown()
+    XCTAssertTrue(stopped)
+    hold.signal()
+    await startup.value
+
+    XCTAssertEqual(model.phase, .stopped)
+    XCTAssertNil(model.productStores)
+    XCTAssertTrue(model.diagnosticsStore === diagnostics)
+    XCTAssertEqual(probe.mainThreadObservations, [false])
+  }
+
+  func testCancelledStartupWaiterCannotInstallPreparedProductionServices() async throws {
+    let state = try StateFixture()
+    defer { state.remove() }
+    let hold = DispatchSemaphore(value: 0)
+    defer { hold.signal() }
+    let entered = expectation(description: "Cancellable roots provider entered")
+    let roots = state.roots
+    let model = TeraAppModel(productionFileRoots: { _, _ in
+      entered.fulfill()
+      guard hold.wait(timeout: .now() + 5) == .success else { throw TeraConfigurationError.persistenceFailed }
+      return roots
+    }, environment: [:])
+    let diagnostics = model.diagnosticsStore
+    let startup = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    startup.cancel()
+    hold.signal()
+    await startup.value
+
+    XCTAssertEqual(model.phase, .starting)
+    XCTAssertNil(model.productStores)
+    XCTAssertTrue(model.diagnosticsStore === diagnostics)
+    await model.stop()
+  }
+
   func testLocalAddIsEditableWhileTodayRefreshHasNotReturned() async throws {
     let fixture = try await StartupFixture()
     let refresh = await fixture.backend.pause(.refresh)
@@ -141,6 +224,118 @@ final class TeraProductStartupTests: XCTestCase {
     await newRefresh.resume.open()
     try await fixture.close()
     XCTAssertEqual(fixture.stores.add.drafts.first?.form?.content, "replacement")
+  }
+}
+
+private final class ProductionFileRootProbe: @unchecked Sendable {
+  private let lock = NSLock()
+  private var observations: [Bool] = []
+  private var firstReturned = false
+
+  var mainThreadObservations: [Bool] {
+    lock.withLock { observations }
+  }
+
+  var firstHasReturned: Bool {
+    lock.withLock { firstReturned }
+  }
+
+  @discardableResult
+  func record() -> Int {
+    lock.withLock {
+      observations.append(Thread.isMainThread)
+      return observations.count
+    }
+  }
+
+  func markFirstReturned() {
+    lock.withLock { firstReturned = true }
+  }
+}
+
+extension TeraProductStartupTests {
+  func testSupersedingStartupWaitsForCanceledWorkerAndInstallsOnlyItsOwnServices() async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let roots = fixture.state.roots
+    let hold = DispatchSemaphore(value: 0)
+    defer { hold.signal() }
+    let entered = expectation(description: "First file-root worker entered")
+    let submitted = expectation(description: "Replacement startup requested")
+    submitted.expectedFulfillmentCount = 2
+    let overlap = expectation(description: "Replacement entered before the first provider returned")
+    overlap.isInverted = true
+    let probe = ProductionFileRootProbe()
+    let model = TeraAppModel(runtimeClient: fixture.client, productionFileRoots: { _, _ in
+      if probe.record() == 1 {
+        entered.fulfill()
+        guard hold.wait(timeout: .now() + 5) == .success else { throw TeraConfigurationError.persistenceFailed }
+        probe.markFirstReturned()
+      } else if !probe.firstHasReturned {
+        overlap.fulfill()
+      }
+      return roots
+    }, environment: [:])
+    let initialDiagnostics = model.diagnosticsStore
+    let first = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    await model.stop()
+    let replacements = (0 ..< 2).map { _ in
+      Task {
+        submitted.fulfill()
+        await model.start()
+      }
+    }
+    await fulfillment(of: [submitted], timeout: 3)
+    await fulfillment(of: [overlap], timeout: 0.15)
+    XCTAssertEqual(probe.mainThreadObservations, [false])
+    XCTAssertNil(model.productStores)
+    XCTAssertTrue(model.diagnosticsStore === initialDiagnostics)
+    hold.signal()
+    await first.value
+    for replacement in replacements {
+      await replacement.value
+    }
+
+    XCTAssertEqual(probe.mainThreadObservations, [false, false])
+    XCTAssertNotNil(model.productStores)
+    XCTAssertFalse(model.diagnosticsStore === initialDiagnostics)
+    await model.shutdown()
+  }
+
+  func testDelayedSessionInstallationUsesDeliveredProtectionState() async throws {
+    let fixture = try await TeraSessionResourceTests.Fixture()
+    defer { fixture.state.remove() }
+    let roots = fixture.state.roots
+    let hold = DispatchSemaphore(value: 0)
+    defer { hold.signal() }
+    let entered = expectation(description: "File-root preparation entered")
+    let notificationEntered = expectation(description: "Protection notification reached telemetry")
+    let releaseNotification = ResourceTestGate()
+    let telemetry = DiagnosticSink { name in
+      guard name == "ios.lifecycle.protected_data_unavailable" else { return }
+      notificationEntered.fulfill()
+      await releaseNotification.wait()
+    }
+    let coordinator = TeraLifecycleCoordinator(telemetry: telemetry, buffer: TeraDiagnosticsBuffer(), fileAccess: nil)
+    let model = TeraAppModel(runtimeClient: fixture.client, lifecycleCoordinator: coordinator, productionFileRoots: { _, _ in
+      entered.fulfill()
+      guard hold.wait(timeout: .now() + 5) == .success else { throw TeraConfigurationError.persistenceFailed }
+      return roots
+    }, environment: [:])
+    let startup = Task { await model.start() }
+    await fulfillment(of: [entered], timeout: 3)
+    let notification = Task { await model.updateProtectedDataAvailability(false) }
+    await fulfillment(of: [notificationEntered], timeout: 3)
+    XCTAssertNil(model.preparedProtectedDataAvailability)
+    hold.signal()
+    await startup.value
+
+    XCTAssertNotNil(model.productStores)
+    XCTAssertEqual(model.preparedProtectedDataAvailability, false)
+    await releaseNotification.open()
+    await notification.value
+    await model.shutdown()
   }
 }
 
