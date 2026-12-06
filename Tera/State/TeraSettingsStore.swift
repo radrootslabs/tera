@@ -3,6 +3,7 @@ import Foundation
 @MainActor
 final class TeraSettingsStore: ObservableObject {
     @Published private(set) var settings: TeraMobileSettings?
+    @Published private(set) var settingsReceipt: TeraSettingsSaveReceipt?
     @Published private(set) var profileStatus: TeraProfileStatus?
     @Published private(set) var profileEditor: TeraProfileEditor?
     @Published private(set) var isWorking = false
@@ -27,8 +28,11 @@ final class TeraSettingsStore: ObservableObject {
 
     private let runtimeClient: TeraRuntimeClient
     private var generation = TeraSessionGeneration.initial
+    private var loadGeneration = TeraSessionGeneration.initial
+    private var feedbackBeforeLoadFailure: (message: String?, failureCode: String?)?
     /// Presentation invalidation cannot release an active mutation's admission.
-    private var mutationInProgress = false
+    private enum Mutation { case settings, other }
+    private var mutation: Mutation?
     private var configuration: TeraPresentationConfiguration?
 
     init(runtimeClient: TeraRuntimeClient) {
@@ -36,27 +40,44 @@ final class TeraSettingsStore: ObservableObject {
     }
 
     func load() async {
-        generation = generation.invalidated()
-        let requestedGeneration = generation
-        profileEditor = nil
-        isWorking = true
+        guard generation.isActive, mutation == nil, !Task.isCancelled else { return }
+        loadGeneration = loadGeneration.invalidated()
+        let scope = generation
+        let observation = loadGeneration
+        isWorking = observation.isActive
+        guard isWorking else { return }
         defer {
-            if requestedGeneration == generation {
+            if scope == generation, observation == loadGeneration {
                 isWorking = false
             }
         }
         do {
             let loaded = try await runtimeClient.mobileSettings()
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            apply(loaded)
-            try await refreshProfileEditor(requestedGeneration)
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            message = nil
-            failureCode = nil
+            guard ownsLoad(observation, in: scope), loaded.revision >= (settings?.revision ?? 0) else { return }
+            if loaded.revision == settings?.revision {
+                settings = loaded
+            } else {
+                apply(loaded)
+            }
+            if !hasProfileEdits {
+                try await refreshProfileEditor(scope, observation: observation)
+            }
+            if ownsLoad(observation, in: scope), let feedback = feedbackBeforeLoadFailure {
+                message = feedback.message
+                failureCode = feedback.failureCode
+                feedbackBeforeLoadFailure = nil
+            }
         } catch {
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            guard ownsLoad(observation, in: scope) else { return }
+            if feedbackBeforeLoadFailure == nil {
+                feedbackBeforeLoadFailure = (message, failureCode)
+            }
             record(error)
         }
+    }
+
+    private func ownsLoad(_ observation: TeraSessionGeneration, in scope: TeraSessionGeneration) -> Bool {
+        scope == generation && observation == loadGeneration && !Task.isCancelled
     }
 
     func addRelay() {
@@ -68,8 +89,8 @@ final class TeraSettingsStore: ObservableObject {
     }
 
     func saveSettings() async -> Bool {
-        guard let settings, reserveMutation() else { return false }
-        defer { mutationInProgress = false }
+        guard let settings, reserveMutation(.settings) else { return false }
+        defer { mutation = nil }
         generation = generation.invalidated()
         let requestedGeneration = generation
         isWorking = true
@@ -101,14 +122,9 @@ final class TeraSettingsStore: ObservableObject {
             )
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return false }
             apply(transition.settings)
-            let effects = [
-              transition.runtimeRestartRequired ? "runtime restart" : nil,
-              transition.outboxRequeueRequired ? "outbox requeue" : nil,
-              transition.mediaCacheInvalidationRequired ? "media cache refresh" : nil,
-            ].compactMap(\.self)
-            message = effects.isEmpty
-                ? "Settings saved."
-                : "Settings saved; required changes: \(effects.joined(separator: ", "))."
+            let receipt = TeraSettingsSaveReceipt(transition)
+            settingsReceipt = receipt
+            message = receipt.message
             failureCode = nil
             return transition.runtimeRestartRequired
         } catch {
@@ -118,12 +134,32 @@ final class TeraSettingsStore: ObservableObject {
         }
     }
 
-    func stop() {
+    func suspend() {
+        loadGeneration = loadGeneration.invalidated()
+        guard mutation != .settings else { return }
         generation = generation.invalidated()
         isWorking = false
     }
 
-    func configure(snapshot: TeraRuntimeSnapshot) {
+    func stop() {
+        generation = generation.invalidated()
+        isWorking = false
+        if message == settingsReceipt?.message {
+          message = nil
+        }
+        settingsReceipt = nil
+        feedbackBeforeLoadFailure = nil
+    }
+
+    func configure(snapshot: TeraRuntimeSnapshot, preservingReceipt receipt: TeraSettingsSaveReceipt? = nil) {
+        defer {
+            if let receipt {
+                settingsReceipt = receipt
+                message = receipt.message
+                failureCode = nil
+                feedbackBeforeLoadFailure = nil
+            }
+        }
         let updated = TeraPresentationConfiguration(snapshot: snapshot)
         guard configuration != updated else { return }
         configuration = updated
@@ -150,9 +186,10 @@ final class TeraSettingsStore: ObservableObject {
         profileBot = false
     }
 
-    private func reserveMutation() -> Bool {
-        guard !mutationInProgress, !Task.isCancelled else { return false }
-        mutationInProgress = true
+    private func reserveMutation(_ requested: Mutation = .other) -> Bool {
+        guard mutation == nil, !Task.isCancelled else { return false }
+        mutation = requested
+        feedbackBeforeLoadFailure = nil
         return true
     }
 
@@ -190,7 +227,7 @@ extension TeraSettingsStore {
 
     func reloadProfile() async {
         guard reserveMutation() else { return }
-        defer { mutationInProgress = false }
+        defer { mutation = nil }
         generation = generation.invalidated()
         let requestedGeneration = generation
         isWorking = true
@@ -216,7 +253,7 @@ extension TeraSettingsStore {
 
     func saveProfile() async {
         guard canSaveProfile, let edit = profileEdit(), reserveMutation() else { return }
-        defer { mutationInProgress = false }
+        defer { mutation = nil }
         generation = generation.invalidated()
         let requestedGeneration = generation
         isWorking = true
@@ -259,7 +296,7 @@ extension TeraSettingsStore {
       _ operation: @escaping () async throws -> TeraProfileStatus
     ) async {
         guard reserveMutation() else { return }
-        defer { mutationInProgress = false }
+        defer { mutation = nil }
         generation = generation.invalidated()
         let requestedGeneration = generation
         isWorking = true
@@ -292,9 +329,12 @@ extension TeraSettingsStore {
         profileStatus = status
     }
 
-    private func refreshProfileEditor(_ requestedGeneration: TeraSessionGeneration) async throws {
+    private func refreshProfileEditor(
+      _ requestedGeneration: TeraSessionGeneration, observation: TeraSessionGeneration? = nil
+    ) async throws {
         let editor = try await runtimeClient.profileEditor()
-        guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+        guard requestedGeneration == generation, generation.isActive, !Task.isCancelled,
+              observation == nil || (observation == loadGeneration && !hasProfileEdits) else { return }
         profileEditor = editor
         profileName = editor.name ?? ""
         profileDisplayName = editor.displayName ?? ""
@@ -303,46 +343,27 @@ extension TeraSettingsStore {
         profileBot = editor.bot ?? false
     }
 
+    private var hasProfileEdits: Bool {
+        guard let editor = profileEditor else { return false }
+        return profileName != (editor.name ?? "")
+            || profileDisplayName != (editor.displayName ?? "")
+            || profileAbout != (editor.about ?? "")
+            || profileNip05 != (editor.nip05 ?? "")
+            || profileBot != (editor.bot ?? false)
+    }
+
     private func profileEdit() -> TeraProfileEditInput? {
         guard let editor = profileEditor else { return nil }
-        let name = profileTextChange(profileName, original: editor.name)
-        if editor.baseline.eventID == nil {
-            guard case .set = name else { return nil }
-        }
-        let edit = TeraProfileEditInput(
-          baseline: editor.baseline,
-          name: name,
-          displayName: profileTextChange(profileDisplayName, original: editor.displayName),
-          about: profileTextChange(profileAbout, original: editor.about),
-          nip05: profileTextChange(profileNip05, original: editor.nip05),
-          bot: profileBot == (editor.bot ?? false) ? .keep : .set(profileBot)
-        )
-        return edit.hasChanges ? edit : nil
-    }
-
-    private func profileTextChange(_ value: String, original: String?) -> TeraProfileChange<String> {
-        if value == (original ?? "") {
-          return .keep
-        }
-        let normalized = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return normalized.isEmpty ? .clear : .set(normalized)
-    }
-}
-
-private enum TeraSettingsCapacityInput: Error {
-    case invalid
-    static func convert(megabytes: Int, artifacts: Int) throws -> (UInt64, UInt32) {
-        guard let megabytes = UInt64(exactly: megabytes), let artifacts = UInt32(exactly: artifacts) else { throw invalid }
-        let (bytes, overflow) = megabytes.multipliedReportingOverflow(by: 1_048_576)
-        guard !overflow else { throw Self.invalid }
-        return (bytes, artifacts)
+        return TeraProfileForm(
+          name: profileName, displayName: profileDisplayName, about: profileAbout, nip05: profileNip05, bot: profileBot
+        ).edit(from: editor)
     }
 }
 
 extension TeraSettingsStore {
     func cleanupMediaCache(context: TeraLocalNetwork) async {
         guard reserveMutation() else { return }
-        defer { mutationInProgress = false }
+        defer { mutation = nil }
         generation = generation.invalidated()
         let requestedGeneration = generation
         isWorking = true

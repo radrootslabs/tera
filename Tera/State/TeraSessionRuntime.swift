@@ -7,7 +7,8 @@ extension TeraSessionStore {
     identity: TeraAppIdentity,
     generation requestedGeneration: TeraSessionGeneration,
     forceReconfiguration: Bool,
-    adoptBootstrapSettings: Bool
+    adoptBootstrapSettings: Bool,
+    restartsForSettings: Bool = false
   ) async throws -> TeraSessionPhase {
     guard let publicKeyHex = identity.publicKeyHex,
       let signerGeneration = identity.signerGeneration
@@ -37,12 +38,9 @@ extension TeraSessionStore {
       signer: signer,
       adoptBootstrapSettings: adoptBootstrapSettings
     )
-    let snapshot =
-      if forceReconfiguration {
-        try await runtimeClient.reconfigure(configuration: launchConfiguration)
-      } else {
-        try await runtimeClient.start(configuration: launchConfiguration)
-      }
+    let snapshot = try await launchBackend(
+      launchConfiguration, reconfigure: forceReconfiguration, replaceRunning: restartsForSettings
+    )
     guard generation == requestedGeneration else {
       throw TeraRuntimeClientError.superseded
     }
@@ -59,6 +57,13 @@ extension TeraSessionStore {
       throw TeraRuntimeClientError.superseded
     }
     return .running(snapshot)
+  }
+
+  private func launchBackend(
+    _ configuration: TeraRuntimeLaunchConfiguration, reconfigure: Bool, replaceRunning: Bool
+  ) async throws -> TeraRuntimeSnapshot {
+    guard reconfigure else { return try await runtimeClient.start(configuration: configuration) }
+    return try await runtimeClient.reconfigure(configuration: configuration, replacesRunningBackend: replaceRunning)
   }
 
   private func reconcileIdentity(

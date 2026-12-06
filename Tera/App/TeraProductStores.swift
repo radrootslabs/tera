@@ -53,7 +53,9 @@ final class TeraProductStores {
     startupTask?.cancel()
   }
 
-  func configure(snapshot: TeraRuntimeSnapshot) {
+  func configure(
+    snapshot: TeraRuntimeSnapshot, preservingSettings: (author: String, receipt: TeraSettingsSaveReceipt)? = nil
+  ) {
     let wasStarting = startupTask != nil
     cancelStartup()
     if wasStarting {
@@ -66,7 +68,10 @@ final class TeraProductStores {
     search.configure(context: today.selectedContext)
     me.stop()
     me.configure(context: today.selectedContext)
-    settings.configure(snapshot: snapshot)
+    let receipt = preservingSettings.flatMap { context in
+      context.author == snapshot.identity.publicKeyHex ? context.receipt : nil
+    }
+    settings.configure(snapshot: snapshot, preservingReceipt: receipt)
     media.configure(snapshot: snapshot)
     visibility.configure(snapshot: snapshot)
   }
@@ -106,7 +111,7 @@ final class TeraProductStores {
     add.suspend()
     search.stop()
     me.stop()
-    settings.stop()
+    settings.suspend()
     media.reset()
   }
 

@@ -1,16 +1,24 @@
 import Foundation
 
 extension TeraSessionStore {
-  func applySettingsReconfiguration() async -> TeraSessionPhase {
-    guard !removalInProgress else { return phase }
+  func applySettingsReconfiguration(author: String) async -> TeraSessionPhase {
+    guard !removalInProgress, case let .running(snapshot) = phase,
+          snapshot.identity.publicKeyHex == author else { return phase }
     generation = generation.invalidated()
     let requestedGeneration = generation
     phase = .starting
+    let predecessor = await runtimeClient.lifecycle()
     do {
+      try ensureCurrent(requestedGeneration)
       let identity = try await identityStore.loadAndMigrate()
       try ensureCurrent(requestedGeneration)
-      guard identity.state == .unlocked else {
-        return await start()
+      guard identity.state == .unlocked, identity.publicKeyHex == author else {
+        if case let .running(previousGeneration) = predecessor {
+          _ = try await runtimeClient.stop(ifRunningGeneration: previousGeneration)
+        }
+        try ensureCurrent(requestedGeneration)
+        phase = .stopped
+        return phase
       }
       let configuration = try await configurationStore.load()
         try ensureCurrent(requestedGeneration)
@@ -19,10 +27,16 @@ extension TeraSessionStore {
         identity: identity,
         generation: requestedGeneration.requireActive(),
         forceReconfiguration: true,
-        adoptBootstrapSettings: false
+        adoptBootstrapSettings: false,
+        restartsForSettings: true
       )
     } catch {
-      guard generation == requestedGeneration else { return phase }
+      guard isCurrent(requestedGeneration) else { return phase }
+      // Ordinary retry can reuse only a backend that was already replaced.
+      if case let .running(previousGeneration) = predecessor {
+        _ = try? await runtimeClient.stop(ifRunningGeneration: previousGeneration)
+      }
+      guard isCurrent(requestedGeneration) else { return phase }
       phase = .failed(
         .local(
           operation: "session.settings_reconfiguration",

@@ -2,6 +2,35 @@
 import XCTest
 
 final class TeraRuntimeResourceLifecycleTests: XCTestCase {
+  func testCancelledReplacementDoesNotShutDownOrDispatchBackend() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "30")
+    let writes = ResourceSettingsWrites()
+    let client = TeraRuntimeClient(factory: writes.start)
+    _ = try await client.start(configuration: configuration)
+    let admission = ResourceTestPause()
+    let replacement = Task {
+      await admission.wait()
+      return try await client.reconfigure(configuration: configuration, replacesRunningBackend: true)
+    }
+    await admission.entered.wait()
+    replacement.cancel()
+    await admission.resume.open()
+
+    do {
+      _ = try await replacement.value
+      XCTFail("A cancelled request must not replace the running backend")
+    } catch let TeraRuntimeClientError.startup(failure) {
+      XCTAssertEqual(failure.code, "ios.runtime.cancelled")
+    }
+    let snapshot = try await client.snapshot()
+    XCTAssertEqual(snapshot.identity.publicKeyHex, configuration.publicKeyHex)
+    let launches = await writes.launches
+    let shutdowns = await writes.shutdowns
+    XCTAssertEqual(launches, [configuration])
+    XCTAssertEqual(shutdowns, 0)
+    _ = try await client.stop()
+  }
+
   func testStartupTimeoutClosesLateBackendWithoutResurrection() async throws {
     let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "30")
     let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)

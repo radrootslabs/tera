@@ -113,6 +113,7 @@ targets:
       - path: TeraTests/TeraRuntimeResourceLifecycleTests.swift
       - path: TeraTests/TeraRuntimeShutdownTests.swift
       - path: TeraTests/TeraSessionResourceTests.swift
+      - path: TeraTests/TeraSettingsRestartFailureTests.swift
       - path: TeraTests/TeraStateTestFixtures.swift
       - path: TeraTests/TeraRootShellTests.swift
       - path: TeraTests/TeraStateMigrationTests.swift

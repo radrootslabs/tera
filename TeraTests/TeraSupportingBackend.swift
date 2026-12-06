@@ -12,6 +12,7 @@ actor SupportingBackend: TeraRuntimeBackend {
     private var request: SearchRequest?
     private var closed = false
     private var settings = SupportingBackend.initialSettings()
+    private var settingsReplacementPause: ResourceTestPause?
     private(set) var savedProfile: TeraProfileEditInput?
     private(set) var cancelledProfileRevision: UInt64?
     private var currentProfileStatus: TeraProfileStatus?
@@ -79,35 +80,30 @@ actor SupportingBackend: TeraRuntimeBackend {
         settings
     }
 
+    func pauseSettingsReplacement(_ pause: ResourceTestPause) {
+        settingsReplacementPause = pause
+    }
+
     func replaceMobileSettings(
         input: TeraReplaceSettings
-    ) throws -> TeraSettingsTransition {
+    ) async throws -> TeraSettingsTransition {
         guard input.expectedRevision == settings.revision else {
             throw failure(code: "settings_revision_conflict")
         }
         guard input.relays.allSatisfy({ $0.url.hasPrefix("ws://") || $0.url.hasPrefix("wss://") }) else {
             throw failure(code: "invalid_relay_endpoint")
         }
-        settings = TeraMobileSettings(
-          revision: settings.revision + 1,
-          identity: settings.identity,
-          networkEnvironment: input.networkEnvironment,
-          relays: input.relays,
-          blossomAuthority: input.blossomAuthority,
-          blossomPrimaryOrigin: input.blossomPrimaryOrigin,
-          blossomFallbackOrigins: input.blossomFallbackOrigins,
-          allowCellularDownloads: input.allowCellularDownloads,
-          allowCellularUploads: input.allowCellularUploads,
-          allowBackgroundTransfers: input.allowBackgroundTransfers,
-          mediaCacheBytes: input.mediaCacheBytes,
-          mediaCacheArtifacts: input.mediaCacheArtifacts
-        )
-        return TeraSettingsTransition(
+        settings = settings.replacingFixtureFields(with: input)
+        let transition = TeraSettingsTransition(
           settings: settings,
           runtimeRestartRequired: true,
           outboxRequeueRequired: true,
           mediaCacheInvalidationRequired: true
         )
+        let pause = settingsReplacementPause
+        settingsReplacementPause = nil
+        await pause?.wait()
+        return transition
     }
 
     func profileEditor() -> TeraProfileEditor {
@@ -201,6 +197,25 @@ actor SupportingBackend: TeraRuntimeBackend {
 
     func settingsRevision() -> UInt64 {
         settings.revision
+    }
+}
+
+extension TeraMobileSettings {
+    func replacingFixtureFields(with input: TeraReplaceSettings) -> Self {
+        TeraMobileSettings(
+          revision: revision + 1,
+          identity: identity,
+          networkEnvironment: input.networkEnvironment,
+          relays: input.relays,
+          blossomAuthority: input.blossomAuthority,
+          blossomPrimaryOrigin: input.blossomPrimaryOrigin,
+          blossomFallbackOrigins: input.blossomFallbackOrigins,
+          allowCellularDownloads: input.allowCellularDownloads,
+          allowCellularUploads: input.allowCellularUploads,
+          allowBackgroundTransfers: input.allowBackgroundTransfers,
+          mediaCacheBytes: input.mediaCacheBytes,
+          mediaCacheArtifacts: input.mediaCacheArtifacts
+        )
     }
 }
 

@@ -31,6 +31,78 @@ struct ResourceTestPause: Sendable {
   }
 }
 
+actor ResourceSettingsWrites {
+  private(set) var launches: [TeraRuntimeLaunchConfiguration] = []
+  private(set) var replacements = 0
+  private(set) var shutdowns = 0
+  private var saved: TeraMobileSettings?
+  private var replacementPause: ResourceTestPause?
+  private var launchPause: ResourceTestPause?
+  private var readPause: ResourceTestPause?
+  private var failSettingsReadAfterLaunch = false
+
+  func pauseNextReplacement(_ pause: ResourceTestPause) {
+    replacementPause = pause
+  }
+
+  func pauseNextLaunch(_ pause: ResourceTestPause) {
+    launchPause = pause
+  }
+
+  func pauseNextRead(_ pause: ResourceTestPause) {
+    readPause = pause
+  }
+
+  func failNextLaunchedBackendSettingsRead() {
+    failSettingsReadAfterLaunch = true
+  }
+
+  func start(_ configuration: TeraRuntimeLaunchConfiguration) async -> TeraRuntimeBackendStart {
+    launches.append(configuration)
+    let pause = launchPause
+    launchPause = nil
+    await pause?.wait()
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex, settingsWrites: self)
+    if failSettingsReadAfterLaunch {
+      failSettingsReadAfterLaunch = false
+      await backend.failNextSettingsRead()
+    }
+    return await backend.start()
+  }
+
+  func current(default initial: TeraMobileSettings) async -> TeraMobileSettings {
+    let settings = saved ?? initial
+    let pause = readPause
+    readPause = nil
+    await pause?.wait()
+    return settings
+  }
+
+  func recordShutdown() {
+    shutdowns += 1
+  }
+
+  func replace(_ input: TeraReplaceSettings, initial: TeraMobileSettings) async throws -> TeraSettingsTransition {
+    let previous = saved ?? initial
+    guard previous.revision == input.expectedRevision else {
+      throw TeraRuntimeFailure.local(
+        operation: "test.settings", code: "settings_revision_conflict", safeMessage: "Save is stale."
+      )
+    }
+    let settings = previous.replacingFixtureFields(with: input)
+    let restart = previous.relays != settings.relays
+    saved = settings
+    replacements += 1
+    let pause = replacementPause
+    replacementPause = nil
+    await pause?.wait()
+    return TeraSettingsTransition(
+      settings: settings, runtimeRestartRequired: restart, outboxRequeueRequired: restart,
+      mediaCacheInvalidationRequired: settings.mediaCacheBytes != previous.mediaCacheBytes
+    )
+  }
+}
+
 actor ResourceTestToken: TeraRuntimeSubscriptionToken {
   let cancelled = ResourceTestGate()
   private(set) var cancelCount = 0
@@ -46,9 +118,11 @@ actor ResourceTestBackend: TeraRuntimeBackend {
   let closed = ResourceTestGate()
   private(set) var shutdownCount = 0
   private let value: TeraRuntimeSnapshot
+  private let settingsWrites: ResourceSettingsWrites?
   private var subscriptionPause: ResourceTestPause?
   private var snapshotPause: ResourceTestPause?
   private var settingsPause: ResourceTestPause?
+  private var settingsReadFailure: TeraRuntimeFailure?
   private var profileReadPause: ResourceTestPause?
   private var profilePause: ResourceTestPause?
   private var shutdownPause: ResourceTestPause?
@@ -61,7 +135,8 @@ actor ResourceTestBackend: TeraRuntimeBackend {
   private(set) var identityCommands = 0
   private var receive: (@Sendable (TeraRuntimeChange) async -> Void)?
 
-  init(publicKeyHex: String) {
+  init(publicKeyHex: String, settingsWrites: ResourceSettingsWrites? = nil) {
+    self.settingsWrites = settingsWrites
     value = TeraRuntimeSnapshot(
       identity: TeraRuntimeIdentity(publicKeyHex: publicKeyHex, hostSignerConfigured: true),
       relay: nil, blossomConfiguration: nil, blossomEvidence: nil,
@@ -83,6 +158,12 @@ actor ResourceTestBackend: TeraRuntimeBackend {
 
   func pauseSettings(_ pause: ResourceTestPause) {
     settingsPause = pause
+  }
+
+  func failNextSettingsRead() {
+    settingsReadFailure = .local(
+      operation: "test.settings.read", code: "fixture.settings_read_failed", safeMessage: "Synthetic read failure."
+    )
   }
 
   func pauseShutdown(_ pause: ResourceTestPause) {
@@ -206,28 +287,46 @@ actor ResourceTestBackend: TeraRuntimeBackend {
     }
     let alreadyClosed = shutdownCompleted
     shutdownCompleted = true
+    if !alreadyClosed {
+      await settingsWrites?.recordShutdown()
+    }
     await closed.open()
     return TeraRuntimeShutdownReceipt(state: "closed", alreadyClosed: alreadyClosed)
   }
 
-  func mobileSettings() async -> TeraMobileSettings {
+  func mobileSettings() async throws -> TeraMobileSettings {
+    if let failure = settingsReadFailure {
+      settingsReadFailure = nil
+      throw failure
+    }
     let pause = settingsPause
     settingsPause = nil
+    let settings = await currentSettings()
     await pause?.wait()
-    return settings()
+    return settings
+  }
+
+  func replaceMobileSettings(input: TeraReplaceSettings) async throws -> TeraSettingsTransition {
+    guard let settingsWrites else { throw unsupported() }
+    return try await settingsWrites.replace(input, initial: initialSettings())
   }
 
   func applyIdentityCommand(
     expectedRevision _: UInt64, command _: TeraIdentityCommand
-  ) -> TeraSettingsTransition {
+  ) async -> TeraSettingsTransition {
     identityCommands += 1
-    return TeraSettingsTransition(
-      settings: settings(), runtimeRestartRequired: false,
+    return await TeraSettingsTransition(
+      settings: currentSettings(), runtimeRestartRequired: false,
       outboxRequeueRequired: false, mediaCacheInvalidationRequired: false
     )
   }
 
-  private func settings() -> TeraMobileSettings {
+  private func currentSettings() async -> TeraMobileSettings {
+    let initial = initialSettings()
+    return await settingsWrites?.current(default: initial) ?? initial
+  }
+
+  private func initialSettings() -> TeraMobileSettings {
     TeraMobileSettings(
       revision: 1,
       identity: TeraSettingsIdentityState(

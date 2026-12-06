@@ -6,7 +6,7 @@
     "info_plist_sha256": "b55010dd73b34bf5ad910a888be0ea1ae45f2a5c14329fa6a57059a317bdbd42",
     "privacy_manifest_sha256": "0f2103257ba596fbcaeb1d6a4dffe3ae021e84c010178852c6bf500a8cfb0f19",
     "sbom_sha256": "e27d4e0fda1fd3cdacb8b43eaadcbab2ee17a0c5685b16494a03bdec117d39e7",
-    "xcode_project_sha256": "4c47f075ac96889143a9906dde60ca2caa192f648925498143f5a5a1ef4ac85e"
+    "xcode_project_sha256": "2b3e62a9c9293358af91393886eed28dd6873ecac0c1eda7692f73f1d4e9310f"
   },
   "disposition": "unsigned",
   "platforms": [
@@ -20,10 +20,10 @@
     "authored_app": {
       "files": {
         "Package.swift": {
-          "bytes": 10398,
-          "git_blob": "a76ebeb65586e332953b0a7ad487cd4e1b0204d6",
+          "bytes": 10491,
+          "git_blob": "433537a459a2688ae410fd0a47e414e11c222e7f",
           "mode": "100644",
-          "sha256": "3208d7f6eb28ac0a2e1eb3038928aff140e94b54dcffcdc88a3e351ed65a5cde"
+          "sha256": "78333149185e82d0128c20ef321959408359c91a0d3128d15163529b7b3960c5"
         },
         "Tera/App/App.swift": {
           "bytes": 233,
@@ -44,16 +44,16 @@
           "sha256": "d3f3f0f4a85a90f1eba1f7b7611a7cd3b2e478b65b22a8e159969db7ef077e11"
         },
         "Tera/App/TeraAppModel.swift": {
-          "bytes": 10300,
-          "git_blob": "483c4325279df544f3ded66e62150edea5d7d373",
+          "bytes": 12943,
+          "git_blob": "1bd5cb8ef3da89bf9e0067f44fcc89fb66b0d078",
           "mode": "100644",
-          "sha256": "ec56c0ea16ad8c9e09b92be77a21edce835d2e901676738442b23bcb84997ffb"
+          "sha256": "c2e69859ffb0ec11dea0ea2a92c92a2104df41a0c0c570609d5d7bf23f6a84c7"
         },
         "Tera/App/TeraProductStores.swift": {
-          "bytes": 4301,
-          "git_blob": "3e81e5b5ebebe657d11738cd1413a0518831c044",
+          "bytes": 4562,
+          "git_blob": "d6cc0cbf959758bf1008466e9144c5d2a5791bcc",
           "mode": "100644",
-          "sha256": "edec825374b449ae688d06d87dbda267d54d0b879ca0f16d2ef77e5089581ccd"
+          "sha256": "5f69126ec5f32e2c3add776ed9437b084b974a6e59d999338ff272817c0be6de"
         },
         "Tera/App/TeraProvider.swift": {
           "bytes": 1538,
@@ -668,10 +668,10 @@
           "sha256": "4deb73810ba037afeb90001dabb21fb39e6dd168de43fb9aefd9d8eb18a8e8ec"
         },
         "Tera/Runtime/TeraRuntimeClient.swift": {
-          "bytes": 23244,
-          "git_blob": "843e24be7e9fdf81083bde48317f550f91cc5c3b",
+          "bytes": 23520,
+          "git_blob": "0d087f2dcca5f06d5774bbfaa6bc705bf331c034",
           "mode": "100644",
-          "sha256": "d87248da0845ec5120b52de6dbd2c6453e982f66524df56415a02ca5888f092b"
+          "sha256": "f0207b8e020293fa05f8070a541e1a2c4fe931522578b0a2912ed8ed8b083745"
         },
         "Tera/Runtime/TeraRuntimeClientComposer.swift": {
           "bytes": 1440,
@@ -684,6 +684,12 @@
           "git_blob": "9a3ee010480b5eff9e85c0d3773d16c6c9f84a93",
           "mode": "100644",
           "sha256": "7be831c7ea8792c91fe1325de2b866ec1d42a1ed7af61ebf3f29a4f72fd42f60"
+        },
+        "Tera/Runtime/TeraRuntimeClientSettings.swift": {
+          "bytes": 800,
+          "git_blob": "6ea4ccceaa2fcf0c1a602d49800362248b57d09e",
+          "mode": "100644",
+          "sha256": "9626a815a59d45ef9d80d4e39a6fadcbcbe3f38b8b870ea7441f1b592939e34e"
         },
         "Tera/Runtime/TeraRuntimeClientSubmission.swift": {
           "bytes": 5196,
@@ -950,16 +956,16 @@
           "sha256": "4a747132827fda7dcdcfbb791e69d37763b31a65e197bfab4f421dfac724db24"
         },
         "Tera/State/TeraSessionRemoval.swift": {
-          "bytes": 4289,
-          "git_blob": "9ad8152beb62340e445cd0f582483b9b28876e88",
+          "bytes": 5074,
+          "git_blob": "2f8d9bc55d36bec34e62c9f67b53ec09520c4eaf",
           "mode": "100644",
-          "sha256": "b875f3eb6bb19392d8c7a3edbc771c4f20fcef58ceb6a92e25ef271f96217ae3"
+          "sha256": "3e83bc71b8462184daae655746b5f695d6fe29a6e834708b351be4ba9aac2662"
         },
         "Tera/State/TeraSessionRuntime.swift": {
-          "bytes": 5390,
-          "git_blob": "b91c488ac3384337f1d00b5edf0943c87d03aef1",
+          "bytes": 5734,
+          "git_blob": "0522f4718efcb999de93ae1d55b69db0d8799ebc",
           "mode": "100644",
-          "sha256": "e0cd3ac474fbf64935f3d76d3a0bb3d3e99ee4d1b869e51ef6363af48aea178a"
+          "sha256": "c4847507220de6fc542fe6baf6282010e63c9194dca33e9370b4e1984eb41280"
         },
         "Tera/State/TeraSessionStore.swift": {
           "bytes": 8401,
@@ -967,11 +973,17 @@
           "mode": "100644",
           "sha256": "b9451df2c4ae8848e04eb97cc2c705674305d52e0c78e426383ee89fdf0fc330"
         },
-        "Tera/State/TeraSettingsStore.swift": {
-          "bytes": 15027,
-          "git_blob": "a7bb0086f870376a4f4faff00d39f5572a225276",
+        "Tera/State/TeraSettingsModels.swift": {
+          "bytes": 2059,
+          "git_blob": "96f04b3067990e381b5d5aced8455842c8e78beb",
           "mode": "100644",
-          "sha256": "09a057ada9f22fcf25d24bf51625d15f00ed88e1eec453ba04bfadfbdce6b872"
+          "sha256": "6c4529a19e174133945ead18faa4edebf3388d609f1f95452fa694588c0044df"
+        },
+        "Tera/State/TeraSettingsStore.swift": {
+          "bytes": 15641,
+          "git_blob": "595d92d8354a3d577d5bdb675df37c1606b04b10",
+          "mode": "100644",
+          "sha256": "baa0131afcd59fc7d9fdc8da19d5051b1f3f5ac0711a7ec082e180c3c5753ebf"
         },
         "Tera/State/TeraStoreObservation.swift": {
           "bytes": 5421,
@@ -1190,10 +1202,10 @@
           "sha256": "a649f280d4bebaa7ebc93004f0f6454178b838088fd0813ea95b0ed0ae20c466"
         },
         "Tera/Views/TeraStorageSettingsSection.swift": {
-          "bytes": 1961,
-          "git_blob": "7729e4a026fbc38f9d773f3a33005658d602b013",
+          "bytes": 2127,
+          "git_blob": "95dd7767ecb0255978c253aff08c77245974540d",
           "mode": "100644",
-          "sha256": "706f61266e4d510b020e0621d6bb012ccf03e014dc783716a23a05a1989d1dc3"
+          "sha256": "47b6234962ff9d5f1fd062312b6cc1a8b6446ab6b0d759e27f1f94cf5c3e3295"
         },
         "Tera/Views/TeraSubmissionViews.swift": {
           "bytes": 4445,
@@ -1280,14 +1292,14 @@
           "sha256": "0e28b784839be43bf9dd818f1f1bd494cbafd6d9fd021764e09a12b493545d16"
         },
         "project.yml": {
-          "bytes": 10473,
-          "git_blob": "6860ed05d5f5131922d058d739ec18f80ec97684",
+          "bytes": 10535,
+          "git_blob": "3b4789d01ad821c4658ba35045dca61d554084b7",
           "mode": "100644",
-          "sha256": "4b21fd8b7ee735022959f12b0d72b7960dd427d9b23b69567f78e369e4bb39ee"
+          "sha256": "b591603b4296420b0899942f9500a165a7acce15f2b172472735892aebdcb2f9"
         }
       },
       "policy": "staged_inputs",
-      "tree": "8956cd683ec11180dd5216296c83665e7e30a21c"
+      "tree": "397c9e798efdfe819bc775f6470fc6fa3efa5bbb"
     },
     "cargo_lock_sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e",
     "consumer_source_lock_sha256": "3e53fc9bf1e9cf8a7abba9942997a777014ad0fe7a8e415f1ae5aa523fa09de7",

@@ -46,7 +46,7 @@
   },
   {
     "violation": {
-      "reason": "Actor body should span 350 lines or less excluding comments and whitespace: currently spans 624 lines",
+      "reason": "Actor body should span 350 lines or less excluding comments and whitespace: currently spans 622 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",
       "severity": "error",
@@ -76,14 +76,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 400 lines or less: currently contains 692",
+      "reason": "File should contain 400 lines or less: currently contains 688",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
       "severity": "warning",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "Tera/Runtime/TeraRuntimeClient.swift",
-        "line": 692,
+        "line": 688,
         "character": 1
       }
     },

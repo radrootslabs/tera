@@ -4,8 +4,10 @@ import RadrootsKit
 @MainActor
 final class TeraAppModel: ObservableObject {
   typealias Phase = TeraSessionPhase
+  private typealias SettingsRestart = (author: String, receipt: TeraSettingsSaveReceipt)
 
   @Published private(set) var phase: Phase = .starting
+  @Published private(set) var isSavingSettings = false
   let productStores: TeraProductStores?
   let diagnosticsStore: TeraDiagnosticsStore
 
@@ -16,6 +18,13 @@ final class TeraAppModel: ObservableObject {
   private var lifecycleRegistered = false
   private var sessionOperationsInFlight = 0
   private var resumePending = false
+  private var isSuspended = false
+  private var settingsRestart: SettingsRestart?
+  private var settingsRestartGeneration: TeraSessionGeneration?
+  private var settingsSaveTask: Task<Void, Never>? {
+    didSet { isSavingSettings = settingsSaveTask != nil }
+  }
+
   private let isShellUITest: Bool
 
   init(
@@ -77,10 +86,18 @@ final class TeraAppModel: ObservableObject {
     }
   }
 
+  deinit {
+    settingsSaveTask?.cancel()
+  }
+
   func start() async {
     await ensureLifecycleRegistration()
     await lifecycleCoordinator.record("ios.lifecycle.start_requested")
-    await run(name: "start", showsStarting: true) { store in await store.start() }
+    if case .running = phase, settingsRestart != nil || settingsSaveTask != nil {
+      return
+    }
+    guard settingsRestart == nil || (!isSuspended && sessionOperationsInFlight == 0) else { return }
+    await run(name: "start", showsStarting: true, preservingSettings: settingsRestart) { store in await store.start() }
   }
 
   func retry() async {
@@ -100,7 +117,6 @@ final class TeraAppModel: ObservableObject {
   }
 
   func lockIdentity() async {
-    stopPresentationWork()
     await run(name: "identity_lock") { store in await store.lockIdentity() }
   }
 
@@ -116,46 +132,8 @@ final class TeraAppModel: ObservableObject {
     }
   }
 
-  func applyConfigurationReconfiguration() async {
-    await run(name: "configuration_reconfigure", showsStarting: true) { store in
-      await store.applyConfigurationReconfiguration()
-    }
-  }
-
-  func applySettingsReconfiguration() async {
-    stopPresentationWork()
-    await run(name: "settings_reconfigure", showsStarting: true) { store in
-      await store.applySettingsReconfiguration()
-    }
-  }
-
   func stop() async {
-    stopPresentationWork()
     await run(name: "stop") { store in await store.stop() }
-  }
-
-  func resume() async {
-    await ensureLifecycleRegistration()
-    guard sessionOperationsInFlight == 0 else {
-      resumePending = true
-      await lifecycleCoordinator.record("ios.lifecycle.resume_coalesced")
-      return
-    }
-    resumePending = false
-    if case .running = phase {
-      await productStores?.resume()
-      await lifecycleCoordinator.record("ios.lifecycle.active")
-    } else {
-      await start()
-    }
-  }
-
-  func suspend() async {
-    generation = generation.invalidated()
-    resumePending = false
-    productStores?.suspend()
-    await sessionStore?.suspend()
-    await lifecycleCoordinator.record("ios.lifecycle.background")
   }
 
   func updateProtectedDataAvailability(_ available: Bool) async {
@@ -177,13 +155,19 @@ final class TeraAppModel: ObservableObject {
     name: String,
     showsStarting: Bool = false,
     retainsCompletedEffect: Bool = false,
+    preservingSettings: SettingsRestart? = nil,
     _ operation: @escaping @Sendable (TeraSessionStore) async -> Phase
   ) async {
     guard !isShellUITest else { return }
-    stopPresentationWork()
+    if preservingSettings == nil {
+      settingsRestart = nil
+      settingsSaveTask?.cancel()
+    }
+    productStores?.stop()
     sessionOperationsInFlight += 1
     generation = generation.invalidated()
     let requestedGeneration = generation
+    settingsRestartGeneration = preservingSettings == nil ? nil : requestedGeneration
     if showsStarting {
       phase = .starting
     }
@@ -205,19 +189,16 @@ final class TeraAppModel: ObservableObject {
       return
     }
     let result = await operation(sessionStore)
+    if generation == requestedGeneration {
+      settingsRestartGeneration = nil
+    }
     guard generation == requestedGeneration, generation.isActive,
           retainsCompletedEffect || !Task.isCancelled
     else {
       await finishSessionOperation()
       return
     }
-    if case let .running(snapshot) = result {
-      productStores?.configure(snapshot: snapshot)
-    }
-    phase = result
-    if case .running = result {
-      productStores?.start()
-    }
+    await presentSession(result, store: sessionStore, preservingSettings: preservingSettings)
     await lifecycleCoordinator.record(
       "ios.lifecycle.operation_completed",
       level: Self.isFailure(result) ? .warning : .info,
@@ -226,15 +207,26 @@ final class TeraAppModel: ObservableObject {
     await finishSessionOperation()
   }
 
+  private func presentSession(
+    _ result: Phase, store: TeraSessionStore, preservingSettings: SettingsRestart?
+  ) async {
+    if case let .running(snapshot) = result {
+      productStores?.configure(snapshot: snapshot, preservingSettings: preservingSettings)
+    }
+    phase = result
+    settingsRestart = Self.isFailure(result) ? settingsRestart : nil
+    if isSuspended {
+      await store.suspend()
+    } else if case .running = result {
+      productStores?.start()
+    }
+  }
+
   private func finishSessionOperation() async {
     sessionOperationsInFlight -= 1
     guard sessionOperationsInFlight == 0, resumePending else { return }
     resumePending = false
     await resume()
-  }
-
-  private func stopPresentationWork() {
-    productStores?.stop()
   }
 
   private static func isFailure(_ phase: Phase) -> Bool {
@@ -300,6 +292,77 @@ final class TeraAppModel: ObservableObject {
 #endif
 
 extension TeraAppModel {
+  func applyConfigurationReconfiguration() async {
+    await run(name: "configuration_reconfigure", showsStarting: true) { store in
+      await store.applyConfigurationReconfiguration()
+    }
+  }
+
+  func saveSettings() {
+    guard !isSuspended, sessionOperationsInFlight == 0, settingsRestart == nil,
+          let settings = productStores?.settings,
+          case let .running(snapshot) = phase, generation.isActive else { return }
+    let author = snapshot.identity.publicKeyHex
+    runSettingsWork { model in
+      guard !model.isSuspended, await settings.saveSettings(), !Task.isCancelled,
+            let receipt = settings.settingsReceipt else { return }
+      model.settingsRestart = (author, receipt)
+      await model.applyPendingSettingsRestart()
+    }
+  }
+
+  private func runSettingsWork(_ operation: @escaping @MainActor (TeraAppModel) async -> Void) {
+    guard settingsSaveTask == nil else { return }
+    settingsSaveTask = Task { [weak self] in
+      defer { self?.settingsSaveTask = nil }
+      guard let self, !Task.isCancelled else { return }
+      await operation(self)
+    }
+  }
+
+  private func applyPendingSettingsRestart() async {
+    guard !isSuspended, let restart = settingsRestart, case .running = phase else { return }
+    await run(name: "settings_reconfigure", showsStarting: true, preservingSettings: restart) { store in
+      await store.applySettingsReconfiguration(author: restart.author)
+    }
+  }
+}
+
+extension TeraAppModel {
+  func resume() async {
+    isSuspended = false
+    await ensureLifecycleRegistration()
+    guard !isSuspended else { return }
+    guard sessionOperationsInFlight == 0 else {
+      resumePending = true
+      await lifecycleCoordinator.record("ios.lifecycle.resume_coalesced")
+      return
+    }
+    resumePending = false
+    if case .running = phase {
+      if settingsRestart != nil {
+        await settingsSaveTask?.value
+        runSettingsWork { await $0.applyPendingSettingsRestart() }
+      } else {
+        await productStores?.resume()
+      }
+      await lifecycleCoordinator.record("ios.lifecycle.active")
+    } else {
+      await start()
+    }
+  }
+
+  func suspend() async {
+    isSuspended = true
+    resumePending = false
+    productStores?.suspend()
+    if settingsRestartGeneration != generation {
+      generation = generation.invalidated()
+      await sessionStore?.suspend()
+    }
+    await lifecycleCoordinator.record("ios.lifecycle.background")
+  }
+
   @discardableResult
   func shutdown() async -> Bool {
     await lifecycleCoordinator.record("ios.lifecycle.shutdown_requested", level: .notice)

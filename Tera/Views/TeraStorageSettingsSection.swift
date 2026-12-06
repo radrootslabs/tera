@@ -29,15 +29,16 @@ struct TeraStorageSettingsSection: View {
           .font(.caption)
           .foregroundStyle(.secondary)
         Button("Save network and storage settings") {
-          Task {
-            if await settingsStore.saveSettings() {
-              await appModel.applySettingsReconfiguration()
-            }
-          }
+          appModel.saveSettings()
         }
-        .disabled(settingsStore.isWorking)
+        .disabled(settingsStore.isWorking || appModel.isSavingSettings)
         .accessibilityIdentifier("radroots.settings.save")
-        if let message = settingsStore.message {
+        if let receipt = settingsStore.settingsReceipt {
+          Text(receipt.message)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("tera.settings.save.receipt")
+        }
+        if let message = settingsStore.message, message != settingsStore.settingsReceipt?.message {
           Text(message).foregroundStyle(.secondary)
         }
         if let failureCode = settingsStore.failureCode {

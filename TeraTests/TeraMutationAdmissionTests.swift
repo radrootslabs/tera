@@ -159,6 +159,157 @@ final class TeraMutationAdmissionTests: XCTestCase {
 
 extension TeraMutationAdmissionTests {
   @MainActor
+  func testSettingsReloadPreservesAdmittedSaveAndRestartReceipt() async throws {
+    let backend = SupportingBackend()
+    let client = try await TeraSupportingStoreTests.startedClient(backend)
+    let store = TeraSettingsStore(runtimeClient: client)
+    await store.load()
+    store.mediaCacheMegabytes = 512
+    let pause = ResourceTestPause()
+    await backend.pauseSettingsReplacement(pause)
+
+    let save = Task { await store.saveSettings() }
+    await entered(pause)
+    await store.load()
+    XCTAssertTrue(store.isWorking)
+    await pause.resume.open()
+
+    let restartRequired = await save.value
+    XCTAssertTrue(restartRequired)
+    XCTAssertEqual(store.settings?.revision, 2)
+    XCTAssertEqual(store.mediaCacheMegabytes, 512)
+    let receipt = "Settings saved; required changes: runtime restart, outbox requeue, media cache refresh."
+    XCTAssertEqual(store.message, receipt)
+    await store.load()
+    XCTAssertEqual(store.message, receipt)
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  func testPassiveSettingsReadAndLateSaveStayFenced() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
+    let writes = ResourceSettingsWrites()
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex, settingsWrites: writes)
+    let client = TeraRuntimeClient { _ in await backend.start() }
+    let initial = try await client.start(configuration: configuration)
+    let store = TeraSettingsStore(runtimeClient: client)
+    store.configure(snapshot: initial)
+    await store.load()
+
+    let staleRead = ResourceTestPause()
+    await backend.pauseSettings(staleRead)
+    let read = Task { await store.load() }
+    await entered(staleRead)
+    store.relays = [TeraRelayPreference(url: "ws://127.0.0.1:7448", access: .readWrite)]
+    let needsRestart = await store.saveSettings()
+    XCTAssertTrue(needsRestart)
+    await staleRead.resume.open()
+    await read.value
+    XCTAssertEqual(store.settings?.revision, 2)
+    XCTAssertEqual(store.relays.first?.url, "ws://127.0.0.1:7448")
+    XCTAssertEqual(store.settingsReceipt?.revision, 2)
+
+    let replacement = ResourceTestPause()
+    await writes.pauseNextReplacement(replacement)
+    store.relays = [TeraRelayPreference(url: "ws://127.0.0.1:7449", access: .readWrite)]
+    let save = Task { await store.saveSettings() }
+    await entered(replacement)
+    let other = ResourceTestBackend(publicKeyHex: String(repeating: "d", count: 64))
+    await store.configure(snapshot: other.start().snapshot)
+    await replacement.resume.open()
+    let staleRestart = await save.value
+    XCTAssertFalse(staleRestart)
+    XCTAssertNil(store.settingsReceipt)
+    XCTAssertNil(store.settings)
+    let replacements = await writes.replacements
+    XCTAssertEqual(replacements, 2)
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  func testProfileCompletionSurvivesPassiveSettingsReload() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)
+    let client = TeraRuntimeClient { _ in await backend.start() }
+    _ = try await client.start(configuration: configuration)
+    let store = TeraSettingsStore(runtimeClient: client)
+    await store.load()
+    store.profileName = "Farm profile"
+    let pause = ResourceTestPause()
+    await backend.pauseProfile(pause)
+    let save = Task { await store.saveProfile() }
+    await entered(pause)
+    await store.load()
+    await pause.resume.open()
+    await save.value
+    let status = try XCTUnwrap(store.profileStatus)
+    await store.load()
+    XCTAssertEqual(store.profileStatus, status)
+    XCTAssertEqual(store.profileName, "Farm profile")
+    XCTAssertEqual(store.message, "Profile update saved to the durable outbox.")
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  func testFailedPassiveSettingsReadRestoresProfileReceiptAfterRetry() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)
+    let client = TeraRuntimeClient { _ in await backend.start() }
+    _ = try await client.start(configuration: configuration)
+    let store = TeraSettingsStore(runtimeClient: client)
+    await store.load()
+    let baseline = try XCTUnwrap(store.profileEditor?.baseline)
+    store.profileName = "Farm profile"
+    await store.saveProfile()
+    let status = try XCTUnwrap(store.profileStatus)
+    let receipt = try XCTUnwrap(store.message)
+    XCTAssertEqual(receipt, "Profile update saved to the durable outbox.")
+
+    for _ in 0 ..< 2 {
+      await backend.failNextSettingsRead()
+      await store.load()
+      XCTAssertEqual(store.failureCode, "fixture.settings_read_failed")
+      XCTAssertNotEqual(store.message, receipt)
+      XCTAssertEqual(store.profileEditor?.baseline, baseline)
+    }
+    await store.load()
+    XCTAssertNil(store.failureCode)
+    XCTAssertEqual(store.message, receipt)
+    XCTAssertEqual(store.profileStatus, status)
+    XCTAssertEqual(store.profileEditor?.baseline, baseline)
+    XCTAssertEqual(store.profileName, "Farm profile")
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  func testSupersededPassiveProfileReadPreservesAdmittedEditor() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)
+    let client = TeraRuntimeClient { _ in await backend.start() }
+    _ = try await client.start(configuration: configuration)
+    let store = TeraSettingsStore(runtimeClient: client)
+    await store.load()
+    let editor = try XCTUnwrap(store.profileEditor)
+
+    let pause = ResourceTestPause()
+    await backend.pauseProfileRead(pause)
+    let staleLoad = Task { await store.load() }
+    await entered(pause)
+    XCTAssertEqual(store.profileEditor, editor)
+    await backend.failNextSettingsRead()
+    await store.load()
+    staleLoad.cancel()
+    await pause.resume.open()
+    await staleLoad.value
+
+    XCTAssertEqual(store.failureCode, "fixture.settings_read_failed")
+    XCTAssertEqual(store.profileEditor, editor)
+    store.profileName = "Still based on the admitted editor"
+    XCTAssertTrue(store.canSaveProfile)
+    _ = try await client.stop()
+  }
+
+  @MainActor
   func testProfileAdmissionSurvivesStopUntilTheAdmittedCallReturns() async throws {
     let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
     let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)

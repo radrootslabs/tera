@@ -16,6 +16,7 @@ actor TeraRuntimeClient {
 
   private struct ActiveOperation: Sendable {
     let identity: TeraRuntimeOperationIdentity
+    let survivesSuspension: Bool
     let cancel: @Sendable () -> Void
     let drain: @Sendable () async throws -> Void
   }
@@ -54,24 +55,31 @@ actor TeraRuntimeClient {
   }
 
   func reconfigure(
-    configuration requestedConfiguration: TeraRuntimeLaunchConfiguration
+    configuration requestedConfiguration: TeraRuntimeLaunchConfiguration,
+    replacesRunningBackend: Bool = false
   ) async throws -> TeraRuntimeSnapshot {
-    try await start(configuration: requestedConfiguration, kind: .reconfiguration)
+    try await start(
+      configuration: requestedConfiguration, kind: .reconfiguration, replacesRunningBackend: replacesRunningBackend
+    )
   }
 
   private func start(
     configuration requestedConfiguration: TeraRuntimeLaunchConfiguration,
-    kind: TeraRuntimeOperationKind
+    kind: TeraRuntimeOperationKind,
+    replacesRunningBackend: Bool = false
   ) async throws -> TeraRuntimeSnapshot {
+    try ensureStartupRequestActive(kind)
     if let shutdownOperation {
       _ = try await finishShutdown(shutdownOperation)
+      try ensureStartupRequestActive(kind)
     }
 
     if retryShutdownWork != nil || !abandonedStartups.isEmpty {
       _ = try await finishShutdown(beginShutdown())
+      try ensureStartupRequestActive(kind)
     }
 
-    if backend != nil,
+    if !replacesRunningBackend, backend != nil,
        configuration == requestedConfiguration,
        case .running = lifecycleState
     {
@@ -87,6 +95,7 @@ actor TeraRuntimeClient {
     if startupOperation != nil || backend != nil {
       let operation = beginShutdown()
       _ = try await finishShutdown(operation)
+      try ensureStartupRequestActive(kind)
     }
 
     generation = try generation.next()
@@ -105,6 +114,12 @@ actor TeraRuntimeClient {
     )
     startupOperation = operation
     return try await finishStartup(operation)
+  }
+
+  private func ensureStartupRequestActive(_ kind: TeraRuntimeOperationKind) throws {
+    guard !Task.isCancelled else {
+      throw TeraRuntimeClientError.startup(Self.cancellationFailure(identity: nextIdentity(kind: kind)))
+    }
   }
 
   func retry(
@@ -249,32 +264,6 @@ actor TeraRuntimeClient {
     }
   }
 
-  func mobileSettings() async throws -> TeraMobileSettings {
-    try await supportOperation("runtime.settings.read") { backend in
-      try await backend.mobileSettings()
-    }
-  }
-
-  func replaceMobileSettings(
-    input: TeraReplaceSettings
-  ) async throws -> TeraSettingsTransition {
-    try await supportOperation("runtime.settings.replace") { backend in
-      try await backend.replaceMobileSettings(input: input)
-    }
-  }
-
-  func applyIdentityCommand(
-    expectedRevision: UInt64,
-    command: TeraIdentityCommand
-  ) async throws -> TeraSettingsTransition {
-    try await supportOperation("runtime.settings.identity") { backend in
-      try await backend.applyIdentityCommand(
-        expectedRevision: expectedRevision,
-        command: command
-      )
-    }
-  }
-
   func advanceDraft(id: String, expectedRevision: UInt64) async throws -> TeraDraftStatus {
     try await addOperation("runtime.add.advance") { backend in
       try await backend.advanceDraft(id: id, expectedRevision: expectedRevision)
@@ -372,7 +361,7 @@ actor TeraRuntimeClient {
   }
 
   func suspend() {
-    for operation in activeOperations.values {
+    for operation in activeOperations.values where !operation.survivesSuspension {
       operation.cancel()
     }
 
@@ -394,7 +383,10 @@ actor TeraRuntimeClient {
     }
   }
 
-  func stop() async throws -> TeraRuntimeShutdownReceipt {
+  func stop(ifRunningGeneration expected: TeraSessionGeneration? = nil) async throws -> TeraRuntimeShutdownReceipt {
+    if let expected, Task.isCancelled || lifecycleState != .running(generation: expected) {
+      return .alreadyStopped
+    }
     if let shutdownOperation {
       return try await finishShutdown(shutdownOperation)
     }
@@ -477,6 +469,7 @@ actor TeraRuntimeClient {
   ) {
     activeOperations[identity.sequence] = ActiveOperation(
       identity: identity,
+      survivesSuspension: false,
       cancel: { task.cancel() },
       drain: { try await task.finishAbandonment() }
     )
@@ -547,6 +540,7 @@ actor TeraRuntimeClient {
   func runtimeOperation<T: Sendable>(
     _ operation: String,
     submission: Bool = false,
+    survivesSuspension: Bool = false,
     _ body: @escaping @Sendable (any TeraRuntimeBackend) async throws -> T
   ) async throws -> T {
     guard let backend, case .running = lifecycleState else {
@@ -579,6 +573,7 @@ actor TeraRuntimeClient {
     )
     activeOperations[identity.sequence] = ActiveOperation(
       identity: identity,
+      survivesSuspension: survivesSuspension,
       cancel: { task.cancel() },
       drain: { _ = await task.settle() }
     )
@@ -601,10 +596,11 @@ actor TeraRuntimeClient {
 
   func supportOperation<T: Sendable>(
     _ operation: String,
+    survivesSuspension: Bool = false,
     _ body: @escaping @Sendable (any TeraRuntimeBackend) async throws -> T
   ) async throws -> T {
     do {
-      return try await runtimeOperation(operation, body)
+      return try await runtimeOperation(operation, survivesSuspension: survivesSuspension, body)
     } catch let error as TeraRuntimeClientError {
       throw error
     } catch {
@@ -652,7 +648,7 @@ actor TeraRuntimeClient {
       return .success(())
     }
     activeOperations[identity.sequence] = ActiveOperation(
-      identity: identity, cancel: { task.cancel() }, drain: { _ = await task.settle() }
+      identity: identity, survivesSuspension: false, cancel: { task.cancel() }, drain: { _ = await task.settle() }
     )
   }
 
