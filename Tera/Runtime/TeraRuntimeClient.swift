@@ -275,38 +275,6 @@ actor TeraRuntimeClient {
     }
   }
 
-  func saveProfileMetadata(input: TeraProfileMetadataInput) async throws
-    -> TeraProfileStatus
-  {
-    try await supportOperation("runtime.profile.save") { backend in
-      try await backend.saveProfileMetadata(input: input)
-    }
-  }
-
-  func profileStatus(operationID: String) async throws -> TeraProfileStatus {
-    try await supportOperation("runtime.profile.status") { backend in
-      try await backend.profileStatus(operationID: operationID)
-    }
-  }
-
-  func advanceProfile(operationID: String) async throws -> TeraProfileStatus {
-    try await supportOperation("runtime.profile.advance") { backend in
-      try await backend.advanceProfile(operationID: operationID)
-    }
-  }
-
-  func cancelProfile(
-    operationID: String,
-    expectedRevision: UInt64
-  ) async throws -> TeraProfileStatus {
-    try await supportOperation("runtime.profile.cancel") { backend in
-      try await backend.cancelProfile(
-        operationID: operationID,
-        expectedRevision: expectedRevision
-      )
-    }
-  }
-
   func advanceDraft(id: String, expectedRevision: UInt64) async throws -> TeraDraftStatus {
     try await addOperation("runtime.add.advance") { backend in
       try await backend.advanceDraft(id: id, expectedRevision: expectedRevision)

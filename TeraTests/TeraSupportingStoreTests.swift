@@ -129,7 +129,7 @@ final class TeraSupportingStoreTests: XCTestCase {
         let client = try await Self.startedClient(backend)
         let store = TeraSettingsStore(runtimeClient: client)
 
-        await store.load(profile: nil)
+        await store.load()
         XCTAssertEqual(store.settings?.identity.identities.count, 1)
         store.networkEnvironment = .physicalDevice
         store.relays = [
@@ -158,7 +158,7 @@ final class TeraSupportingStoreTests: XCTestCase {
         let backend = SupportingBackend()
         let client = try await Self.startedClient(backend)
         let store = TeraSettingsStore(runtimeClient: client)
-        await store.load(profile: nil)
+        await store.load()
         store.relays = [TeraRelayPreference(url: "https://not-a-relay.example", access: .readWrite)]
 
         let restartRequired = await store.saveSettings()
@@ -176,16 +176,39 @@ final class TeraSupportingStoreTests: XCTestCase {
         let backend = SupportingBackend()
         let client = try await Self.startedClient(backend)
         let store = TeraSettingsStore(runtimeClient: client)
-        store.profileName = "moss"
-        store.profileDisplayName = "Moss Farm"
-        store.profileAbout = "Local roots"
-        store.profileNip05 = "moss@example.com"
+        await store.load()
+        XCTAssertTrue(store.profileBot)
+        XCTAssertFalse(store.canSaveProfile)
+        let baseline = store.profileEditor?.baseline
+        store.profileDisplayName = "Moss Market"
 
         await store.saveProfile()
         XCTAssertEqual(store.profileStatus?.state, .queued)
+        let edit = await backend.savedProfile
+        XCTAssertEqual(edit?.baseline, baseline)
+        XCTAssertEqual(edit?.displayName, .set("Moss Market"))
+        XCTAssertEqual(edit?.name, .keep)
+        XCTAssertEqual(edit?.about, .keep)
+        XCTAssertEqual(edit?.nip05, .keep)
+        XCTAssertEqual(edit?.bot, .keep)
         await store.advanceProfile()
         XCTAssertEqual(store.profileStatus?.state, .complete)
         XCTAssertEqual(store.profileStatus?.settlement?.deliverySatisfied, 1)
+        _ = try await client.stop()
+    }
+
+    @MainActor
+    func testErasingExistingProfileTextSendsAnExplicitClear() async throws {
+        let backend = SupportingBackend()
+        let client = try await Self.startedClient(backend)
+        let store = TeraSettingsStore(runtimeClient: client)
+        await store.load()
+        XCTAssertEqual(store.profileAbout, "Local roots")
+        store.profileAbout = ""
+        await store.saveProfile()
+        let edit = await backend.savedProfile
+        XCTAssertEqual(edit?.about, .clear)
+        XCTAssertEqual(edit?.displayName, .keep)
         _ = try await client.stop()
     }
 
@@ -234,6 +257,38 @@ final class TeraSupportingStoreTests: XCTestCase {
           followedAuthors: [],
           generation: 1
         )
+    }
+}
+
+extension TeraSupportingStoreTests {
+    @MainActor
+    func testStaleProfileAdvanceRefreshesRevisionBeforeCancellation() async throws {
+        let backend = SupportingBackend(failProfileAdvanceAfterQueue: true)
+        let client = try await Self.startedClient(backend)
+        let store = TeraSettingsStore(runtimeClient: client)
+        await store.load()
+        store.profileDisplayName = "Before the new head"
+        await store.saveProfile()
+        XCTAssertEqual(store.profileStatus?.revision, 1)
+
+        await store.advanceProfile()
+        XCTAssertEqual(store.failureCode, "profile_baseline_changed")
+        XCTAssertEqual(store.profileStatus?.state, .queued)
+        XCTAssertEqual(store.profileStatus?.revision, 3)
+        XCTAssertNil(store.profileEditor)
+
+        await store.cancelProfile()
+        let cancelledRevision = await backend.cancelledProfileRevision
+        XCTAssertEqual(cancelledRevision, 3)
+        XCTAssertEqual(store.profileStatus?.state, .cancelled)
+
+        await store.reloadProfile()
+        store.profileDisplayName = "After reloading"
+        XCTAssertTrue(store.canSaveProfile)
+        await store.saveProfile()
+        let edit = await backend.savedProfile
+        XCTAssertEqual(edit?.displayName, .set("After reloading"))
+        _ = try await client.stop()
     }
 }
 

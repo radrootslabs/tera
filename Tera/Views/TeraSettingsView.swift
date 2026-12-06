@@ -4,7 +4,6 @@ struct TeraSettingsView: View {
   let snapshot: TeraRuntimeSnapshot
   @ObservedObject var todayStore: TeraTodayStore
   @ObservedObject var addStore: TeraAddStore
-  @ObservedObject var meStore: TeraMeStore
   @ObservedObject var settingsStore: TeraSettingsStore
   @EnvironmentObject private var diagnosticsStore: TeraDiagnosticsStore
   @EnvironmentObject private var appModel: TeraAppModel
@@ -62,22 +61,28 @@ struct TeraSettingsView: View {
           .accessibilityIdentifier("tera.settings.identity.remove")
       }
       Section("Profile") {
-        TextField("Name", text: $settingsStore.profileName)
-          .textInputAutocapitalization(.never)
-          .accessibilityIdentifier("radroots.settings.profile.name")
-        TextField("Display name", text: $settingsStore.profileDisplayName)
-          .accessibilityIdentifier("radroots.settings.profile.display_name")
-        TextField("About", text: $settingsStore.profileAbout, axis: .vertical)
-          .lineLimit(3 ... 8)
-          .accessibilityIdentifier("radroots.settings.profile.about")
-        TextField("NIP-05 identifier", text: $settingsStore.profileNip05)
-          .textInputAutocapitalization(.never)
-          .keyboardType(.emailAddress)
-          .accessibilityIdentifier("radroots.settings.profile.nip05")
-        Toggle("Automated account", isOn: $settingsStore.profileBot)
+        Group {
+          TextField("Name", text: $settingsStore.profileName)
+            .textInputAutocapitalization(.never)
+            .accessibilityIdentifier("radroots.settings.profile.name")
+          TextField("Display name", text: $settingsStore.profileDisplayName)
+            .accessibilityIdentifier("radroots.settings.profile.display_name")
+          TextField("About", text: $settingsStore.profileAbout, axis: .vertical)
+            .lineLimit(3 ... 8)
+            .accessibilityIdentifier("radroots.settings.profile.about")
+          TextField("NIP-05 identifier", text: $settingsStore.profileNip05)
+            .textInputAutocapitalization(.never)
+            .keyboardType(.emailAddress)
+            .accessibilityIdentifier("radroots.settings.profile.nip05")
+          Toggle("Automated account", isOn: $settingsStore.profileBot)
+        }
+        .disabled(settingsStore.isWorking || settingsStore.profileEditor == nil)
         Button("Save profile update") { Task { await settingsStore.saveProfile() } }
-          .disabled(settingsStore.isWorking)
+          .disabled(!settingsStore.canSaveProfile)
           .accessibilityIdentifier("radroots.settings.profile.save")
+        if settingsStore.profileEditor == nil, !settingsStore.isWorking {
+          Button("Reload profile") { Task { await settingsStore.reloadProfile() } }
+        }
         if let status = settingsStore.profileStatus {
           LabeledContent("Publication", value: status.honestSummary)
           if status.state.canAdvance {
@@ -225,7 +230,7 @@ struct TeraSettingsView: View {
     .sheet(isPresented: $showsKeyRemoval) {
       TeraKeyRemovalView(author: snapshot.identity.publicKeyHex)
     }
-    .task { await settingsStore.load(profile: meStore.snapshot?.profile) }
+    .task { await settingsStore.load() }
     .radrootsDocumentExporter(preparedExport: $diagnosticsStore.preparedExport) { result in
       diagnosticsStore.completeExport(result)
     }

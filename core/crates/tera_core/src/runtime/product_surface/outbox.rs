@@ -9,7 +9,7 @@ use radroots_blossom::{
     BlobUrl, ByteVerifiedDescriptor, MediaType, authorization::AuthoredUploadClaim,
 };
 use radroots_event::{
-    contract::AuthorRole,
+    contract::{AuthorRole, registry_v8::PROFILE_METADATA_EDIT_CONTRACT_ID},
     post::deletion::{
         AuthoredNip09DeletionRequest, Nip09DeletionAddressTarget, Nip09DeletionEventTarget,
     },
@@ -49,9 +49,16 @@ use crate::runtime::TeraRuntime;
 mod advance;
 mod coordinate;
 mod key_removal;
+mod profile;
 mod retraction;
 mod retraction_authority;
 pub(super) use coordinate::coordinate_plan;
+use profile::{
+    PROFILE_EDIT_SCHEMA_VERSION, ProfileEditGuard, ProfileEffect, map_profile_sync_error,
+};
+pub use profile::{
+    Phase1ProfileBaseline, Phase1ProfileChanges, Phase1ProfileEditor, Phase1ProfileImageEdit,
+};
 #[path = "outbox/revision_coordinator.rs"]
 mod revision_coordinator;
 mod revision_status;
@@ -1043,6 +1050,12 @@ pub enum Phase1DraftError {
     NoWritableRelay,
     #[error("phase 1 revision input or ordering is invalid")]
     InvalidRevision,
+    #[error("the canonical profile changed after the editor opened")]
+    ProfileChanged,
+    #[error("the selected profile is unavailable for editing")]
+    ProfileUnavailable,
+    #[error("profile image proof is unavailable")]
+    ProfileMediaUnverified,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -1071,27 +1084,47 @@ struct Phase1ProfilePayload {
     schema_version: u16,
     plan_wire_json: Vec<u8>,
     queue: Option<Phase1QueuePolicy>,
+    #[serde(
+        default,
+        deserialize_with = "profile::deserialize_edit_guard",
+        skip_serializing_if = "Option::is_none"
+    )]
+    edit_guard: Option<ProfileEditGuard>,
 }
 
 impl Phase1ProfilePayload {
-    fn new(plan_wire_json: Vec<u8>) -> Result<Self, Phase1DraftError> {
+    fn new(
+        plan_wire_json: Vec<u8>,
+        edit_guard: Option<ProfileEditGuard>,
+    ) -> Result<Self, Phase1DraftError> {
         let value = Self {
-            schema_version: DRAFT_SCHEMA_VERSION,
+            schema_version: if edit_guard.is_some() {
+                PROFILE_EDIT_SCHEMA_VERSION
+            } else {
+                DRAFT_SCHEMA_VERSION
+            },
             plan_wire_json,
             queue: None,
+            edit_guard,
         };
         value.validate()?;
         Ok(value)
     }
 
     fn validate(&self) -> Result<(), Phase1DraftError> {
-        if self.schema_version != DRAFT_SCHEMA_VERSION {
-            return Err(Phase1DraftError::Corrupt);
-        }
         let plan = PlanWireV1::from_json(self.plan_wire_json.as_slice())
             .map_err(|_| Phase1DraftError::Corrupt)?;
         if plan.plan().body().kind() != 0 {
             return Err(Phase1DraftError::Corrupt);
+        }
+        let is_edit = plan.plan().body().contract().contract_id().as_str()
+            == PROFILE_METADATA_EDIT_CONTRACT_ID;
+        match (self.schema_version, self.edit_guard) {
+            (DRAFT_SCHEMA_VERSION, None) if !is_edit => {}
+            (PROFILE_EDIT_SCHEMA_VERSION, Some(guard)) => {
+                guard.validate(plan.plan().author().as_bytes(), is_edit)?
+            }
+            _ => return Err(Phase1DraftError::Corrupt),
         }
         if let Some(queue) = &self.queue {
             queue.materialize()?;
@@ -1273,19 +1306,29 @@ impl TeraRuntime {
         let _command = self.lifecycle.enter()?;
         let now_unix_ms = phase1_operation_now_unix_ms()?;
         let author = self.draft_author()?;
-        let draft_id = AuthoredDraftId::new(phase1_random_id()?)
-            .map_err(|_| Phase1DraftError::InvalidDraft)?;
-        let _admission = self.mutations.draft(*draft_id.as_bytes())?;
         let plan = AuthoredEventPlan::from_profile(
             command.authored(),
             now_unix_ms / 1_000,
             hex::encode(author),
         )
         .map_err(|_| Phase1DraftError::InvalidDraft)?;
+        self.persist_profile(plan, author, now_unix_ms, None).await
+    }
+
+    async fn persist_profile(
+        &self,
+        plan: AuthoredEventPlan,
+        author: [u8; 32],
+        now_unix_ms: u64,
+        edit_guard: Option<ProfileEditGuard>,
+    ) -> Result<Phase1ProfileStatus, Phase1DraftError> {
+        let draft_id = AuthoredDraftId::new(phase1_random_id()?)
+            .map_err(|_| Phase1DraftError::InvalidDraft)?;
+        let _admission = self.mutations.draft(*draft_id.as_bytes())?;
         let wire = PlanWireV1::from_plan(&plan)
             .to_json()
             .map_err(|_| Phase1DraftError::InvalidDraft)?;
-        let payload = Phase1ProfilePayload::new(wire)?;
+        let payload = Phase1ProfilePayload::new(wire, edit_guard)?;
         let draft = AuthoredDraft::initial(
             draft_id,
             author,
@@ -1358,6 +1401,7 @@ impl TeraRuntime {
             return Ok(status);
         }
         let request = profile_push_request(&status.draft)?;
+        let edit_guard = Phase1ProfilePayload::decode(&status.draft)?.edit_guard;
         let operation_id = request.operation_id();
         self.require_legacy_publication_running(operation_id)
             .await?;
@@ -1367,13 +1411,39 @@ impl TeraRuntime {
             .await
             .map_err(Phase1DraftError::sync_error)?
             .ok_or(Phase1DraftError::Corrupt)?;
+        if let Some(guard) = edit_guard
+            && push.artifact().admission_state().is_admitted()
+            && push
+                .delivery_plan()
+                .pending_delivery_facts()
+                .next()
+                .is_some()
+        {
+            let expected = self.profile_delivery_replay_fence(guard).await?;
+            sync.deliver_push_at(operation_id, expected)
+                .await
+                .map_err(map_profile_sync_error)?;
+            return self.phase1_profile_status(draft_id).await;
+        }
         if matches!(
             push.artifact().signing_state(),
             SigningState::Planned | SigningState::Retryable
         ) {
-            sync.sign_prepared(request)
-                .await
-                .map_err(Phase1DraftError::sync_error)?;
+            match edit_guard {
+                Some(guard) => {
+                    let expected = self
+                        .profile_effect_source(guard, ProfileEffect::Sign)
+                        .await?;
+                    sync.sign_prepared_at(request, expected)
+                        .await
+                        .map_err(map_profile_sync_error)?;
+                }
+                None => {
+                    sync.sign_prepared(request)
+                        .await
+                        .map_err(Phase1DraftError::sync_error)?;
+                }
+            }
             push = sync
                 .push_status(operation_id)
                 .await
@@ -1386,9 +1456,22 @@ impl TeraRuntime {
                 AdmissionState::Pending | AdmissionState::Retryable
             )
         {
-            sync.admit_signed(operation_id)
-                .await
-                .map_err(Phase1DraftError::sync_error)?;
+            match edit_guard {
+                Some(guard) => {
+                    let signed = push.artifact().signed().ok_or(Phase1DraftError::Corrupt)?;
+                    let expected = self
+                        .profile_effect_source(guard, ProfileEffect::Admit(signed.event()))
+                        .await?;
+                    sync.admit_signed_at(operation_id, expected)
+                        .await
+                        .map_err(map_profile_sync_error)?;
+                }
+                None => {
+                    sync.admit_signed(operation_id)
+                        .await
+                        .map_err(Phase1DraftError::sync_error)?;
+                }
+            }
             push = sync
                 .push_status(operation_id)
                 .await
@@ -1401,9 +1484,22 @@ impl TeraRuntime {
                 AuthoredDeliveryState::Pending | AuthoredDeliveryState::Retryable
             )
         {
-            sync.deliver_push(operation_id)
-                .await
-                .map_err(Phase1DraftError::sync_error)?;
+            match edit_guard {
+                Some(guard) => {
+                    let signed = push.artifact().signed().ok_or(Phase1DraftError::Corrupt)?;
+                    let expected = self
+                        .profile_effect_source(guard, ProfileEffect::Deliver(signed.event()))
+                        .await?;
+                    sync.deliver_push_at(operation_id, expected)
+                        .await
+                        .map_err(map_profile_sync_error)?;
+                }
+                None => {
+                    sync.deliver_push(operation_id)
+                        .await
+                        .map_err(Phase1DraftError::sync_error)?;
+                }
+            }
         }
         self.phase1_profile_status(draft_id).await
     }
@@ -2545,6 +2641,11 @@ impl TeraRuntime {
             return Err(Phase1DraftError::RevisionConflict);
         }
         let mut payload = Phase1ProfilePayload::decode(&head)?;
+        self.require_profile_media_configuration(
+            payload
+                .edit_guard
+                .and_then(|guard| guard.media_configuration),
+        )?;
         let ready = match head.stage() {
             AuthoredDraftStage::Draft => {
                 payload.queue = Some(self.active_queue_policy(now_unix_ms)?);
@@ -2583,6 +2684,12 @@ impl TeraRuntime {
         ready: AuthoredDraft,
         queued_at_unix_ms: u64,
     ) -> Result<Phase1ProfileStatus, Phase1DraftError> {
+        let payload = Phase1ProfilePayload::decode(&ready)?;
+        self.require_profile_media_configuration(
+            payload
+                .edit_guard
+                .and_then(|guard| guard.media_configuration),
+        )?;
         let request = profile_push_request(&ready)?;
         self.sync()?
             .prepare_push(request)
@@ -3136,6 +3243,7 @@ mod tests {
     mod coordinate_support;
     mod coordinate_tests;
     mod key_removal_tests;
+    mod profile_tests;
     mod recovery_completion_tests;
     mod retraction_authority_tests;
     mod retraction_effect_tests;

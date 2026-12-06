@@ -4559,7 +4559,7 @@
       "version": "6.0.0"
     },
     {
-      "bom-ref": "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4573,14 +4573,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4594,14 +4594,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4615,14 +4615,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4636,14 +4636,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4657,14 +4657,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4678,14 +4678,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4699,14 +4699,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4720,14 +4720,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4741,14 +4741,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4762,14 +4762,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4783,14 +4783,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4804,14 +4804,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4825,14 +4825,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4846,14 +4846,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4867,14 +4867,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4888,14 +4888,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4909,14 +4909,14 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
       "version": "0.1.0-alpha"
     },
     {
-      "bom-ref": "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+      "bom-ref": "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4930,7 +4930,7 @@
         },
         {
           "name": "radroots.package.source",
-          "value": "git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+          "value": "git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
         }
       ],
       "type": "library",
@@ -10495,54 +10495,54 @@
         "cargo:unicode-general-category@1.1.0?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:url@2.5.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:rust_decimal@1.42.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:jiff-tzdb@0.1.8?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:hex@0.4.3?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:jiff-tzdb@0.1.8?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:unicode-general-category@1.1.0?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:url@2.5.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:hex@0.4.3?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:secp256k1@0.29.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
@@ -10550,59 +10550,59 @@
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:thiserror@2.0.19?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:base64@0.22.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:nostr@0.44.8?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:thiserror@2.0.19?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
-        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:reqwest@0.12.28?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:tokio@1.53.3?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:uuid@1.24.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
@@ -10611,52 +10611,52 @@
         "cargo:subtle@2.6.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:hex@0.4.3?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
-        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:subtle@2.6.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:fs2@0.4.3?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:getrandom@0.2.17?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:nostr@0.44.8?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_domain@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_secrets@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:rustix@1.1.6?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
@@ -10666,42 +10666,42 @@
         "cargo:tokio@1.53.3?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:zeroize@1.9.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_storage_sqlite@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:hex@0.4.3?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_core@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_trade@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
@@ -10710,10 +10710,10 @@
         "cargo:futures@0.3.33?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:getrandom@0.4.2?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:nostr-sdk@0.45.4?source=git+https://github.com/nostrdevkit/nostr.git?rev=de3031aa99986eb29b3f34580355f9a099e4c927#de3031aa99986eb29b3f34580355f9a099e4c927",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:tokio@1.53.3?source=registry+https://github.com/rust-lang/crates.io-index",
@@ -10721,13 +10721,13 @@
         "cargo:wasm-bindgen-futures@0.4.76?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:web-time@1.1.0?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
         "cargo:futures@0.3.33?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:rustls@0.23.46?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:tokio-rustls@0.26.4?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:tokio-tungstenite@0.28.0?source=registry+https://github.com/rust-lang/crates.io-index",
@@ -10735,7 +10735,7 @@
         "cargo:url@2.5.9?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:webpki-roots@0.26.11?source=registry+https://github.com/rust-lang/crates.io-index"
       ],
-      "ref": "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc"
+      "ref": "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f"
     },
     {
       "dependsOn": [
@@ -11254,19 +11254,19 @@
         "cargo:jiff-tzdb@0.1.8?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:jiff@0.2.35?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:nostr@0.44.8?source=registry+https://github.com/rust-lang/crates.io-index",
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event_codec@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_identity@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_protocol@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_sync@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport_nostr@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_transport_nostr_native@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:serde@1.0.229?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:sha2@0.10.9?source=registry+https://github.com/rust-lang/crates.io-index",
@@ -11287,11 +11287,11 @@
         "cargo:nostr-relay-builder@0.44.0?source=git+https://github.com/rust-nostr/nostr.git?rev=5bba5163eb77107f82c4a8262cf29d7f33a73219#5bba5163eb77107f82c4a8262cf29d7f33a73219",
         "cargo:nostr-sdk@0.44.0?source=git+https://github.com/rust-nostr/nostr.git?rev=5bba5163eb77107f82c4a8262cf29d7f33a73219#5bba5163eb77107f82c4a8262cf29d7f33a73219",
         "cargo:nostr@0.44.1?source=git+https://github.com/rust-nostr/nostr.git?rev=5bba5163eb77107f82c4a8262cf29d7f33a73219#5bba5163eb77107f82c4a8262cf29d7f33a73219",
-        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
-        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e519731aca3e6fcb573e75b20961c34256befc",
+        "cargo:radroots_blossom@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_event@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_sdk@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_signing@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
+        "cargo:radroots_storage@0.1.0-alpha?source=git+https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328a9c6418704f72d8a9e490db2a7deac2f",
         "cargo:rustix@1.1.6?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:secp256k1@0.29.1?source=registry+https://github.com/rust-lang/crates.io-index",
         "cargo:serde_json@1.0.151?source=registry+https://github.com/rust-lang/crates.io-index",

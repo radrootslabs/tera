@@ -8,13 +8,17 @@ actor SupportingBackend: TeraRuntimeBackend {
     }
 
     private let searchDelayNanoseconds: UInt64
+    private let failProfileAdvanceAfterQueue: Bool
     private var request: SearchRequest?
     private var closed = false
     private var settings = SupportingBackend.initialSettings()
-    private var savedProfile: TeraProfileMetadataInput?
+    private(set) var savedProfile: TeraProfileEditInput?
+    private(set) var cancelledProfileRevision: UInt64?
+    private var currentProfileStatus: TeraProfileStatus?
 
-    init(searchDelayNanoseconds: UInt64 = 0) {
+    init(searchDelayNanoseconds: UInt64 = 0, failProfileAdvanceAfterQueue: Bool = false) {
         self.searchDelayNanoseconds = searchDelayNanoseconds
+        self.failProfileAdvanceAfterQueue = failProfileAdvanceAfterQueue
     }
 
     func snapshotValue() -> TeraRuntimeSnapshot {
@@ -106,13 +110,43 @@ actor SupportingBackend: TeraRuntimeBackend {
         )
     }
 
-    func saveProfileMetadata(input: TeraProfileMetadataInput) -> TeraProfileStatus {
-        savedProfile = input
-        return profileStatus(state: .queued, revision: 1, settlement: nil)
+    func profileEditor() -> TeraProfileEditor {
+        let fields = Self.profile()
+        return TeraProfileEditor(
+          baseline: TeraProfileBaseline(
+            authorPublicKey: fields.authorPublicKey,
+            sourceGeneration: String(repeating: "c", count: 64),
+            sourceEpoch: 12,
+            eventID: String(repeating: "e", count: 64)
+          ),
+          name: fields.name,
+          displayName: fields.displayName,
+          about: fields.about,
+          nip05: fields.nip05,
+          bot: true
+        )
     }
 
-    func advanceProfile(operationID _: String) -> TeraProfileStatus {
-        profileStatus(
+    func saveProfileEdit(input: TeraProfileEditInput) -> TeraProfileStatus {
+        savedProfile = input
+        let initial = profileStatus(state: failProfileAdvanceAfterQueue ? .draft : .queued, revision: 1, settlement: nil)
+        currentProfileStatus = initial
+        return initial
+    }
+
+    func profileStatus(operationID: String) throws -> TeraProfileStatus {
+        guard let currentProfileStatus, currentProfileStatus.id == operationID else {
+            throw failure(code: "profile_not_found")
+        }
+        return currentProfileStatus
+    }
+
+    func advanceProfile(operationID _: String) throws -> TeraProfileStatus {
+        if failProfileAdvanceAfterQueue {
+            currentProfileStatus = profileStatus(state: .queued, revision: 3, settlement: nil)
+            throw failure(code: "profile_baseline_changed")
+        }
+        let completed = profileStatus(
           state: .complete,
           revision: 2,
           settlement: TeraOperationSettlement(
@@ -133,6 +167,19 @@ actor SupportingBackend: TeraRuntimeBackend {
             deliveryCancelled: 0
           )
         )
+        currentProfileStatus = completed
+        return completed
+    }
+
+    func cancelProfile(operationID: String, expectedRevision: UInt64) throws -> TeraProfileStatus {
+        let current = try profileStatus(operationID: operationID)
+        guard expectedRevision == current.revision else {
+            throw failure(code: "profile_revision_conflict")
+        }
+        cancelledProfileRevision = expectedRevision
+        let cancelled = profileStatus(state: .cancelled, revision: current.revision + 1, settlement: nil)
+        currentProfileStatus = cancelled
+        return cancelled
     }
 
     func subscribe(

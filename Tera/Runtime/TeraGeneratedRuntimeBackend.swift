@@ -268,46 +268,6 @@ final class TeraGeneratedRuntimeBackend: TeraRuntimeBackend, @unchecked Sendable
     }
   }
 
-  func saveProfileMetadata(input: TeraProfileMetadataInput) async throws
-    -> TeraProfileStatus
-  {
-    do {
-      return try await runtime.phase1SaveProfileMetadata(input: input.generatedValue).appValue
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
-  func profileStatus(operationID: String) async throws -> TeraProfileStatus {
-    do {
-      return try await runtime.phase1ProfileStatus(operationId: operationID).appValue
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
-  func advanceProfile(operationID: String) async throws -> TeraProfileStatus {
-    do {
-      return try await runtime.phase1AdvanceProfile(operationId: operationID).appValue
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
-  func cancelProfile(
-    operationID: String,
-    expectedRevision: UInt64
-  ) async throws -> TeraProfileStatus {
-    do {
-      return try await runtime.phase1CancelProfile(
-        operationId: operationID,
-        expectedRevision: expectedRevision
-      ).appValue
-    } catch {
-      throw TeraGeneratedRuntimeFailure.from(error)
-    }
-  }
-
   func advanceDraft(id: String, expectedRevision: UInt64) async throws -> TeraDraftStatus {
     do {
       return try await runtime.phase1AdvanceDraft(
@@ -789,36 +749,6 @@ extension TeraIdentityCommand {
       operationId: operationID,
       identityId: identityID,
       publicKey: publicKeyHex
-    )
-  }
-}
-
-extension TeraProfileMetadataInput {
-  fileprivate var generatedValue: FfiProfileMetadataInputRecord {
-    FfiProfileMetadataInputRecord(
-      schemaVersion: 1,
-      name: name,
-      displayName: displayName,
-      about: about,
-      picture: picture?.generatedValue,
-      banner: banner?.generatedValue,
-      nip05: nip05,
-      bot: bot
-    )
-  }
-}
-
-extension FfiProfileStatusRecord {
-  fileprivate var appValue: TeraProfileStatus {
-    TeraProfileStatus(
-      id: operationId,
-      revision: revision,
-      authorPublicKey: authorPublicKey,
-      state: state.appValue,
-      deliveryID: deliveryId,
-      createdAtUnixMilliseconds: createdAtUnixMs,
-      updatedAtUnixMilliseconds: updatedAtUnixMs,
-      settlement: settlement?.appValue
     )
   }
 }

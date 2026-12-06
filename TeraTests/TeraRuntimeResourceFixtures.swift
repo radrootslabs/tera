@@ -49,6 +49,7 @@ actor ResourceTestBackend: TeraRuntimeBackend {
   private var subscriptionPause: ResourceTestPause?
   private var snapshotPause: ResourceTestPause?
   private var settingsPause: ResourceTestPause?
+  private var profileReadPause: ResourceTestPause?
   private var profilePause: ResourceTestPause?
   private var shutdownPause: ResourceTestPause?
   private var shutdownFailure: TeraRuntimeFailure?
@@ -112,7 +113,26 @@ actor ResourceTestBackend: TeraRuntimeBackend {
     profilePause = pause
   }
 
-  func saveProfileMetadata(input _: TeraProfileMetadataInput) async -> TeraProfileStatus {
+  func pauseProfileRead(_ pause: ResourceTestPause) {
+    profileReadPause = pause
+  }
+
+  func profileEditor() async -> TeraProfileEditor {
+    let pause = profileReadPause
+    profileReadPause = nil
+    await pause?.wait()
+    return TeraProfileEditor(
+      baseline: TeraProfileBaseline(
+        authorPublicKey: value.identity.publicKeyHex,
+        sourceGeneration: String(repeating: "c", count: 64),
+        sourceEpoch: 0,
+        eventID: nil
+      ),
+      name: nil, displayName: nil, about: nil, nip05: nil, bot: nil
+    )
+  }
+
+  func saveProfileEdit(input _: TeraProfileEditInput) async -> TeraProfileStatus {
     await profileMutation()
   }
 

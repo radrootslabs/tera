@@ -224,7 +224,6 @@ struct TeraMeSheet: View {
             snapshot: runtimeSnapshot,
             todayStore: todayStore,
             addStore: addStore,
-            meStore: store,
             settingsStore: settingsStore
           )
         }

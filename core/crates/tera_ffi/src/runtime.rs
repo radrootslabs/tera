@@ -46,10 +46,10 @@ use crate::FfiRevisionStatusRecord;
 use crate::dto::PreparedMedia;
 use crate::operations::{
     FfiIdentityCommandRecord, FfiMediaCacheStatusRecord, FfiMediaOperation,
-    FfiMobileSettingsRecord, FfiProfileMetadataInputRecord, FfiProfileStatusRecord,
-    FfiReplaceSettingsRecord, FfiRevisionInputRecord, FfiSettingsTransitionRecord,
-    FfiVerifiedMediaArtifactRecord, decode_artifact_id, decode_configuration,
-    decode_reference_fingerprint,
+    FfiMobileSettingsRecord, FfiProfileEditInputRecord, FfiProfileEditorRecord,
+    FfiProfileMetadataInputRecord, FfiProfileStatusRecord, FfiReplaceSettingsRecord,
+    FfiRevisionInputRecord, FfiSettingsTransitionRecord, FfiVerifiedMediaArtifactRecord,
+    decode_artifact_id, decode_configuration, decode_reference_fingerprint,
 };
 use crate::signer::HostSignerAdapter;
 use crate::subscription::SubscriptionHub;
@@ -1027,6 +1027,29 @@ impl TeraRuntime {
         let status = self
             .inner
             .phase1_save_profile_metadata(input.command(blossom.as_ref())?)
+            .await?;
+        let operation_id = hex::encode(status.draft().draft_id().as_bytes());
+        self.subscriptions
+            .notify(FfiRuntimeChangeKind::Profile, Some(operation_id));
+        Ok(status.into())
+    }
+
+    pub async fn phase1_profile_editor(&self) -> Result<FfiProfileEditorRecord, TeraAppError> {
+        self.inner
+            .phase1_profile_editor()
+            .await
+            .map(Into::into)
+            .map_err(Into::into)
+    }
+
+    pub async fn phase1_save_profile_edit(
+        &self,
+        input: FfiProfileEditInputRecord,
+    ) -> Result<FfiProfileStatusRecord, TeraAppError> {
+        let (baseline, changes) = input.into_parts()?;
+        let status = self
+            .inner
+            .phase1_save_profile_edit(baseline, changes)
             .await?;
         let operation_id = hex::encode(status.draft().draft_id().as_bytes());
         self.subscriptions

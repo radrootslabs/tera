@@ -1,11 +1,13 @@
 //! Focused secret-safe operation records for settings, profile, revision, and inbound media.
 
+use radroots_event::profile::{Nip05Identifier, edit::ProfileFieldChange};
 use tera_core::runtime::product_surface::{
     AddCommandType, BlossomEndpointAuthorityPreference, BlossomPreferences, IdentityCommand,
     IdentityLockState, IdentityRecord, IdentityState, LocalStoragePolicy, MediaNetworkPolicy,
     MobileNetworkEnvironment, MobileSettings, Phase1LocalMediaArtifact, Phase1MediaCacheStatus,
-    Phase1ProfileStatus, Phase1RevisionTarget, ProfileMetadataCommand, RelayAccessPreference,
-    RelayEndpointPreference, RelayPreferences, SettingsTransition, phase1_new_operation_id,
+    Phase1ProfileBaseline, Phase1ProfileChanges, Phase1ProfileEditor, Phase1ProfileStatus,
+    Phase1RevisionTarget, ProfileMetadataCommand, RelayAccessPreference, RelayEndpointPreference,
+    RelayPreferences, SettingsTransition, phase1_new_operation_id,
 };
 
 use crate::dto::PreparedMedia;
@@ -450,6 +452,137 @@ impl FfiProfileMetadataInputRecord {
             self.bot,
         )
         .map_err(Into::into)
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FfiProfileBaselineRecord {
+    pub author_public_key: String,
+    pub source_generation: String,
+    pub source_epoch: u64,
+    pub event_id: Option<String>,
+}
+
+impl From<Phase1ProfileBaseline> for FfiProfileBaselineRecord {
+    fn from(value: Phase1ProfileBaseline) -> Self {
+        Self {
+            author_public_key: hex::encode(value.author()),
+            source_generation: hex::encode(value.generation()),
+            source_epoch: value.epoch(),
+            event_id: value.event_id().map(hex::encode),
+        }
+    }
+}
+
+impl TryFrom<FfiProfileBaselineRecord> for Phase1ProfileBaseline {
+    type Error = TeraAppError;
+
+    fn try_from(value: FfiProfileBaselineRecord) -> Result<Self, Self::Error> {
+        fn digest(value: &str) -> Result<[u8; 32], TeraAppError> {
+            let mut bytes = [0; 32];
+            hex::decode_to_slice(value, &mut bytes)
+                .map_err(|_| TeraAppError::invalid_argument("invalid_profile_baseline"))?;
+            Ok(bytes)
+        }
+        Self::new(
+            digest(&value.author_public_key)?,
+            digest(&value.source_generation)?,
+            value.source_epoch,
+            value.event_id.as_deref().map(digest).transpose()?,
+        )
+        .map_err(Into::into)
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FfiProfileEditorRecord {
+    pub schema_version: u16,
+    pub baseline: FfiProfileBaselineRecord,
+    pub name: Option<String>,
+    pub display_name: Option<String>,
+    pub about: Option<String>,
+    pub nip05: Option<String>,
+    pub bot: Option<bool>,
+}
+
+impl From<Phase1ProfileEditor> for FfiProfileEditorRecord {
+    fn from(value: Phase1ProfileEditor) -> Self {
+        Self {
+            schema_version: MOBILE_FFI_SCHEMA_VERSION,
+            baseline: value.baseline.into(),
+            name: value.name,
+            display_name: value.display_name,
+            about: value.about,
+            nip05: value.nip05,
+            bot: value.bot,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum FfiProfileTextChange {
+    Keep,
+    Set { value: String },
+    Clear,
+}
+
+impl From<FfiProfileTextChange> for ProfileFieldChange<String> {
+    fn from(value: FfiProfileTextChange) -> Self {
+        match value {
+            FfiProfileTextChange::Keep => Self::Keep,
+            FfiProfileTextChange::Set { value } => Self::Set(value),
+            FfiProfileTextChange::Clear => Self::Clear,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum FfiProfileBotChange {
+    Keep,
+    Set { value: bool },
+    Clear,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FfiProfileEditInputRecord {
+    pub schema_version: u16,
+    pub baseline: FfiProfileBaselineRecord,
+    pub name: FfiProfileTextChange,
+    pub display_name: FfiProfileTextChange,
+    pub about: FfiProfileTextChange,
+    pub nip05: FfiProfileTextChange,
+    pub bot: FfiProfileBotChange,
+}
+
+impl FfiProfileEditInputRecord {
+    pub(crate) fn into_parts(
+        self,
+    ) -> Result<(Phase1ProfileBaseline, Phase1ProfileChanges), TeraAppError> {
+        require_schema(self.schema_version)?;
+        let nip05 = match self.nip05 {
+            FfiProfileTextChange::Keep => ProfileFieldChange::Keep,
+            FfiProfileTextChange::Set { value } => ProfileFieldChange::Set(
+                Nip05Identifier::parse(&value)
+                    .map_err(|_| TeraAppError::invalid_argument("invalid_nip05"))?,
+            ),
+            FfiProfileTextChange::Clear => ProfileFieldChange::Clear,
+        };
+        let bot = match self.bot {
+            FfiProfileBotChange::Keep => ProfileFieldChange::Keep,
+            FfiProfileBotChange::Set { value } => ProfileFieldChange::Set(value),
+            FfiProfileBotChange::Clear => ProfileFieldChange::Clear,
+        };
+        Ok((
+            self.baseline.try_into()?,
+            Phase1ProfileChanges {
+                name: self.name.into(),
+                display_name: self.display_name.into(),
+                about: self.about.into(),
+                nip05,
+                bot,
+                ..Phase1ProfileChanges::default()
+            },
+        ))
     }
 }
 

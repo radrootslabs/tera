@@ -20,6 +20,56 @@ mod retraction;
 mod support;
 
 #[tokio::test]
+async fn settings_profile_editor_uses_typed_baselines_and_rejects_foreign_sources() {
+    use tera_ffi::{FfiProfileBotChange, FfiProfileEditInputRecord, FfiProfileTextChange};
+
+    let (_root, runtime) = support::runtime().await;
+    let editor = runtime.phase1_profile_editor().await.unwrap();
+    assert_eq!(editor.schema_version, MOBILE_FFI_SCHEMA_VERSION);
+    assert_eq!(editor.baseline.event_id, None);
+    assert_eq!(editor.name, None);
+    let input = FfiProfileEditInputRecord {
+        schema_version: MOBILE_FFI_SCHEMA_VERSION,
+        baseline: editor.baseline.clone(),
+        name: FfiProfileTextChange::Set {
+            value: "grower".into(),
+        },
+        display_name: FfiProfileTextChange::Set {
+            value: "Local Grower".into(),
+        },
+        about: FfiProfileTextChange::Clear,
+        nip05: FfiProfileTextChange::Keep,
+        bot: FfiProfileBotChange::Keep,
+    };
+    let mut bad_source = input.clone();
+    bad_source.baseline.source_generation = "11".repeat(32);
+    let error = runtime
+        .phase1_save_profile_edit(bad_source)
+        .await
+        .unwrap_err();
+    assert_eq!(error.report().code, "profile_baseline_changed");
+    assert_eq!(error.report().recovery_actions, ["refresh"]);
+    let mut malformed = input.clone();
+    malformed.baseline.event_id = Some("short".into());
+    let error = runtime
+        .phase1_save_profile_edit(malformed)
+        .await
+        .unwrap_err();
+    assert_eq!(error.report().code, "invalid_profile_baseline");
+
+    let saved = runtime.phase1_save_profile_edit(input).await.unwrap();
+    assert_eq!(saved.state, FfiOutboxState::Draft);
+    assert_eq!(saved.author_public_key, editor.baseline.author_public_key);
+    let cancelled = runtime
+        .phase1_cancel_profile(saved.operation_id, saved.revision)
+        .await
+        .unwrap();
+    assert_eq!(cancelled.state, FfiOutboxState::Cancelled);
+    assert_eq!(runtime.phase1_profile_editor().await.unwrap(), editor);
+    runtime.shutdown().await.unwrap();
+}
+
+#[tokio::test]
 async fn context_aggregate_admission_and_debug_remain_typed_at_native_boundary() {
     let (_root, runtime) = support::runtime().await;
     let context = FfiLocalNetworkRecord {

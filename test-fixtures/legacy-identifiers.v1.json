@@ -5573,6 +5573,14 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/upload_attempt.rs",
           "count": 1
         },
@@ -5761,6 +5769,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/retraction_authority.rs",
           "count": 1
         },
@@ -5771,6 +5783,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/coordinate_support.rs",
           "count": 2
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/retraction_authority_tests.rs",
@@ -5897,6 +5913,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_ffi/src/operations.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_ffi/src/signer.rs",
           "count": 1
         },
@@ -5941,6 +5961,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox.rs",
           "count": 2
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/retraction_authority.rs",
@@ -6495,12 +6519,20 @@
           "count": 3
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/recovery_completion.rs",
           "count": 2
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/coordinate_effect_support.rs",
           "count": 2
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/recovery_completion_tests.rs",
@@ -6631,6 +6663,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_media_custody_tests.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_media_read_scope_tests.rs",
           "count": 1
         },
@@ -6712,10 +6748,6 @@
         },
         {
           "path": "scripts/test_ffi_provenance.py",
-          "count": 1
-        },
-        {
-          "path": "core/crates/tera_core/src/runtime/product_surface/today_media_custody_tests.rs",
           "count": 1
         }
       ]
@@ -6927,6 +6959,10 @@
           "count": 2
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 4
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/retraction_authority.rs",
           "count": 1
         },
@@ -6944,6 +6980,10 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/coordinate_support.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
           "count": 1
         },
         {
@@ -7361,6 +7401,14 @@
           "count": 2
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 2
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/publication.rs",
           "count": 1
         },
@@ -7460,6 +7508,10 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/coordinate_support.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
           "count": 1
         },
         {
@@ -7647,6 +7699,36 @@
         {
           "path": "scripts/test_package_contract.py",
           "count": 2
+        }
+      ]
+    },
+    {
+      "identifier": "RadrootsAdmittedProfileEvent",
+      "category": "shared_foundation_api",
+      "occurrences": [
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "identifier": "RadrootsInboundProfileMetadata",
+      "category": "shared_foundation_api",
+      "occurrences": [
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "identifier": "radroots.social.deletion_request.v1",
+      "category": "shared_foundation_api",
+      "occurrences": [
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs",
+          "count": 1
         }
       ]
     }

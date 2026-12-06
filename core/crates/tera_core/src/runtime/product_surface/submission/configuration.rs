@@ -80,7 +80,8 @@ impl TeraRuntime {
                 };
                 query = query.with_cursor(&next)?;
             }
-            self.restrict_legacy_publications(relays, stop_all).await?;
+            self.restrict_legacy_publications(relays, media, stop_all)
+                .await?;
             Ok(())
         })
     }

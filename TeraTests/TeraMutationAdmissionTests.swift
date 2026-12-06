@@ -165,6 +165,7 @@ extension TeraMutationAdmissionTests {
     let client = TeraRuntimeClient(factory: { _ in await backend.start() })
     _ = try await client.start(configuration: configuration)
     let store = TeraSettingsStore(runtimeClient: client)
+    await store.reloadProfile()
     store.profileName = "Farm profile"
     let pause = ResourceTestPause()
     await backend.pauseProfile(pause)
@@ -193,6 +194,8 @@ extension TeraMutationAdmissionTests {
     let client = TeraRuntimeClient(factory: { _ in await backend.start() })
     _ = try await client.start(configuration: configuration)
     let store = TeraSettingsStore(runtimeClient: client)
+    await store.reloadProfile()
+    store.profileName = "Farm profile"
     await store.saveProfile()
     let pause = ResourceTestPause()
     await backend.pauseProfile(pause)
@@ -211,6 +214,25 @@ extension TeraMutationAdmissionTests {
     let count = await backend.profileMutations
     XCTAssertEqual(count, 2)
     XCTAssertFalse(store.isWorking)
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  func testStoppedProfileEditorLoadCannotInstallItsOldBaseline() async throws {
+    let configuration = TeraRuntimeClientTests().makeConfiguration(generation: "41")
+    let backend = ResourceTestBackend(publicKeyHex: configuration.publicKeyHex)
+    let client = TeraRuntimeClient(factory: { _ in await backend.start() })
+    _ = try await client.start(configuration: configuration)
+    let store = TeraSettingsStore(runtimeClient: client)
+    let pause = ResourceTestPause()
+    await backend.pauseProfileRead(pause)
+    let load = Task { await store.reloadProfile() }
+    await entered(pause)
+    store.stop()
+    await pause.resume.open()
+    await load.value
+    XCTAssertNil(store.profileEditor)
+    XCTAssertFalse(store.canSaveProfile)
     _ = try await client.stop()
   }
 }

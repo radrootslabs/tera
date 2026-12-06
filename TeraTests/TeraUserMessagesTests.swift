@@ -126,4 +126,18 @@ final class TeraUserMessagesTests: XCTestCase {
       }
     }
   }
+
+  func testProfileFailuresUseLocalizedReloadAndUnavailableMessages() {
+    let cases: [(String, TeraUserMessageKey)] = [
+      ("profile_baseline_changed", .stateChanged),
+      ("profile_editor_unavailable", .profileUnavailable),
+      ("profile_media_unverified", .profileUnavailable),
+    ]
+    for (code, expected) in cases {
+      let failure = TeraRuntimeFailure.local(
+        operation: "test.profile", code: code, safeMessage: "Internal transfer diagnostic"
+      )
+      XCTAssertEqual(TeraUserMessages.key(for: failure, fallback: .settingsOperationFailed), expected)
+    }
+  }
 }

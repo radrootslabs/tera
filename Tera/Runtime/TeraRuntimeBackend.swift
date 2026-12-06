@@ -107,8 +107,8 @@ protocol TeraRuntimeBackend: Sendable {
     expectedRevision: UInt64,
     command: TeraIdentityCommand
   ) async throws -> TeraSettingsTransition
-  func saveProfileMetadata(input: TeraProfileMetadataInput) async throws
-    -> TeraProfileStatus
+  func profileEditor() async throws -> TeraProfileEditor
+  func saveProfileEdit(input: TeraProfileEditInput) async throws -> TeraProfileStatus
   func profileStatus(operationID: String) async throws -> TeraProfileStatus
   func advanceProfile(operationID: String) async throws -> TeraProfileStatus
   func cancelProfile(operationID: String, expectedRevision: UInt64) async throws
@@ -273,9 +273,11 @@ extension TeraRuntimeBackend {
     throw supportUnsupported()
   }
 
-  func saveProfileMetadata(input _: TeraProfileMetadataInput) async throws
-    -> TeraProfileStatus
-  {
+  func profileEditor() async throws -> TeraProfileEditor {
+    throw supportUnsupported()
+  }
+
+  func saveProfileEdit(input _: TeraProfileEditInput) async throws -> TeraProfileStatus {
     throw supportUnsupported()
   }
 

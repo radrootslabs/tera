@@ -16,6 +16,11 @@ enum TeraUserMessageClassifier {
     for error: Error,
     fallback: TeraUserMessageKey
   ) -> TeraUserMessageKey? {
+    switch TeraRuntimeFailure.from(error)?.code {
+    case "profile_baseline_changed": return .stateChanged
+    case "profile_editor_unavailable", "profile_media_unverified": return .profileUnavailable
+    default: break
+    }
     if error is CancellationError {
       return .operationOutcomeUnknown
     }

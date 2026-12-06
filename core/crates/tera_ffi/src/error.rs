@@ -270,6 +270,33 @@ impl From<Phase1DraftError> for TeraAppError {
             Phase1DraftError::InvalidRevision => {
                 ("revision_invalid", false, &["review_revision"][..])
             }
+            Phase1DraftError::ProfileChanged => {
+                return Self::failure(
+                    "profile_baseline_changed",
+                    "profile",
+                    true,
+                    &["refresh"],
+                    "The profile changed. Reload it before saving or publishing.",
+                );
+            }
+            Phase1DraftError::ProfileUnavailable => {
+                return Self::failure(
+                    "profile_editor_unavailable",
+                    "profile",
+                    false,
+                    &["refresh"],
+                    "The selected profile is unavailable for editing.",
+                );
+            }
+            Phase1DraftError::ProfileMediaUnverified => {
+                return Self::failure(
+                    "profile_media_unverified",
+                    "profile",
+                    true,
+                    &["configure_blossom", "retry_media"],
+                    "The profile image could not be verified.",
+                );
+            }
             Phase1DraftError::Restore(error) => (error.code(), false, &["review_restore"][..]),
         };
         Self::failure(

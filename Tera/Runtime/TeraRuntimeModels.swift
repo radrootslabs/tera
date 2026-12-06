@@ -289,31 +289,6 @@ struct TeraIdentityCommand: Sendable, Equatable {
   let publicKeyHex: String?
 }
 
-struct TeraProfileMetadataInput: Sendable, Equatable {
-  var name: String
-  var displayName: String?
-  var about: String?
-  var picture: TeraPreparedMediaHandle?
-  var banner: TeraPreparedMediaHandle?
-  var nip05: String?
-  var bot: Bool?
-}
-
-struct TeraProfileStatus: Sendable, Equatable, Identifiable {
-  let id: String
-  let revision: UInt64
-  let authorPublicKey: String
-  let state: TeraOutboxState
-  let deliveryID: String?
-  let createdAtUnixMilliseconds: UInt64
-  let updatedAtUnixMilliseconds: UInt64
-  let settlement: TeraOperationSettlement?
-
-  var honestSummary: String {
-    state.summary(settlement: settlement)
-  }
-}
-
 struct TeraRuntimeSnapshot: Sendable, Equatable {
   let identity: TeraRuntimeIdentity
   let relay: TeraRelayStatus?

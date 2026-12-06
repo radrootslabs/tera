@@ -1,7 +1,7 @@
 //! Existing queued schemas retain their original policy when configuration changes.
 
 use super::*;
-use radroots_sdk::transport::RelayProfile;
+use radroots_sdk::transport::{BlossomConfigFingerprint, RelayProfile};
 
 impl TeraRuntime {
     /// Called under exclusive publication configuration admission. Preparing a
@@ -10,6 +10,7 @@ impl TeraRuntime {
     pub(crate) async fn restrict_legacy_publications(
         &self,
         relays: Option<&RelayProfile>,
+        media: Option<BlossomConfigFingerprint>,
         stop_all: bool,
     ) -> Result<(), Phase1DraftError> {
         let author = self.draft_author()?;
@@ -49,12 +50,18 @@ impl TeraRuntime {
                     {
                         continue;
                     }
-                    let policy = if schema == DRAFT_PAYLOAD_SCHEMA {
-                        Phase1DraftPayload::decode(&draft)?.queue
+                    let (policy, media_configuration) = if schema == DRAFT_PAYLOAD_SCHEMA {
+                        (Phase1DraftPayload::decode(&draft)?.queue, None)
                     } else {
-                        Phase1ProfilePayload::decode(&draft)?.queue
-                    }
-                    .ok_or(Phase1DraftError::Corrupt)?;
+                        let payload = Phase1ProfilePayload::decode(&draft)?;
+                        (
+                            payload.queue,
+                            payload
+                                .edit_guard
+                                .and_then(|guard| guard.media_configuration),
+                        )
+                    };
+                    let policy = policy.ok_or(Phase1DraftError::Corrupt)?;
                     let removed = relays.is_some_and(|profile| {
                         policy.relay_urls.iter().any(|url| {
                             !profile.endpoints().iter().any(|endpoint| {
@@ -62,7 +69,10 @@ impl TeraRuntime {
                             })
                         })
                     });
-                    if stop_all || removed {
+                    let proof_restricted = media.is_some_and(|current| {
+                        media_configuration.is_some_and(|frozen| &frozen != current.as_bytes())
+                    });
+                    if stop_all || removed || proof_restricted {
                         let operation = request.operation_id();
                         self.sync()?
                             .prepare_push(request)

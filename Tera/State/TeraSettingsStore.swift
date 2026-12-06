@@ -4,6 +4,7 @@ import Foundation
 final class TeraSettingsStore: ObservableObject {
     @Published private(set) var settings: TeraMobileSettings?
     @Published private(set) var profileStatus: TeraProfileStatus?
+    @Published private(set) var profileEditor: TeraProfileEditor?
     @Published private(set) var isWorking = false
     @Published private(set) var message: String?
     @Published private(set) var failureCode: String?
@@ -34,9 +35,10 @@ final class TeraSettingsStore: ObservableObject {
         self.runtimeClient = runtimeClient
     }
 
-    func load(profile: TeraProfileSummary?) async {
+    func load() async {
         generation = generation.invalidated()
         let requestedGeneration = generation
+        profileEditor = nil
         isWorking = true
         defer {
             if requestedGeneration == generation {
@@ -47,12 +49,8 @@ final class TeraSettingsStore: ObservableObject {
             let loaded = try await runtimeClient.mobileSettings()
             guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
             apply(loaded)
-            if let profile {
-                profileName = profile.name ?? ""
-                profileDisplayName = profile.displayName ?? ""
-                profileAbout = profile.about ?? ""
-                profileNip05 = profile.nip05 ?? ""
-            }
+            try await refreshProfileEditor(requestedGeneration)
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
             message = nil
             failureCode = nil
         } catch {
@@ -120,56 +118,6 @@ final class TeraSettingsStore: ObservableObject {
         }
     }
 
-    func saveProfile() async {
-        guard reserveMutation() else { return }
-        defer { mutationInProgress = false }
-        generation = generation.invalidated()
-        let requestedGeneration = generation
-        isWorking = true
-        defer {
-            if requestedGeneration == generation {
-                isWorking = false
-            }
-        }
-        do {
-            let status = try await runtimeClient.saveProfileMetadata(
-                input: TeraProfileMetadataInput(
-                  name: profileName,
-                  displayName: optional(profileDisplayName),
-                  about: optional(profileAbout),
-                  picture: nil,
-                  banner: nil,
-                  nip05: optional(profileNip05),
-                  bot: profileBot
-                )
-            )
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            profileStatus = status
-            message = "Profile update saved to the durable outbox."
-            failureCode = nil
-        } catch {
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            record(error)
-        }
-    }
-
-    func advanceProfile() async {
-        guard let profileStatus else { return }
-        await runProfileOperation {
-            try await self.runtimeClient.advanceProfile(operationID: profileStatus.id)
-        }
-    }
-
-    func cancelProfile() async {
-        guard let profileStatus else { return }
-        await runProfileOperation {
-            try await self.runtimeClient.cancelProfile(
-              operationID: profileStatus.id,
-              expectedRevision: profileStatus.revision
-            )
-        }
-    }
-
     func stop() {
         generation = generation.invalidated()
         isWorking = false
@@ -182,6 +130,7 @@ final class TeraSettingsStore: ObservableObject {
         stop()
         settings = nil
         profileStatus = nil
+        profileEditor = nil
         message = nil
         failureCode = nil
         networkEnvironment = .publicNetwork
@@ -199,31 +148,6 @@ final class TeraSettingsStore: ObservableObject {
         profileAbout = ""
         profileNip05 = ""
         profileBot = false
-    }
-
-    private func runProfileOperation(
-        _ operation: @escaping () async throws -> TeraProfileStatus
-    ) async {
-        guard reserveMutation() else { return }
-        defer { mutationInProgress = false }
-        generation = generation.invalidated()
-        let requestedGeneration = generation
-        isWorking = true
-        defer {
-            if requestedGeneration == generation {
-                isWorking = false
-            }
-        }
-        do {
-            let status = try await operation()
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            profileStatus = status
-            message = status.honestSummary
-            failureCode = nil
-        } catch {
-            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
-            record(error)
-        }
     }
 
     private func reserveMutation() -> Bool {
@@ -249,15 +173,159 @@ final class TeraSettingsStore: ObservableObject {
     private func record(_ error: Error) {
         if case let TeraRuntimeClientError.support(failure) = error {
             failureCode = failure.code
+            if ["profile_baseline_changed", "profile_editor_unavailable"].contains(failure.code) {
+                profileEditor = nil
+            }
         } else {
             failureCode = "ios.settings.operation_failed"
         }
         message = TeraUserMessages.text(for: error, fallback: .settingsOperationFailed)
     }
+}
 
-    private func optional(_ value: String) -> String? {
+extension TeraSettingsStore {
+    var canSaveProfile: Bool {
+        !isWorking && profileEdit() != nil && profileStatus?.state.canCancel != true
+    }
+
+    func reloadProfile() async {
+        guard reserveMutation() else { return }
+        defer { mutationInProgress = false }
+        generation = generation.invalidated()
+        let requestedGeneration = generation
+        isWorking = true
+        defer {
+            if requestedGeneration == generation {
+                isWorking = false
+            }
+        }
+        do {
+            try await refreshProfileEditor(requestedGeneration)
+            if let operationID = profileStatus?.id {
+                await refreshProfileStatus(operationID, requestedGeneration)
+            }
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            message = nil
+            failureCode = nil
+        } catch {
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            profileEditor = nil
+            record(error)
+        }
+    }
+
+    func saveProfile() async {
+        guard canSaveProfile, let edit = profileEdit(), reserveMutation() else { return }
+        defer { mutationInProgress = false }
+        generation = generation.invalidated()
+        let requestedGeneration = generation
+        isWorking = true
+        defer {
+            if requestedGeneration == generation {
+                isWorking = false
+            }
+        }
+        do {
+            let status = try await runtimeClient.saveProfileEdit(input: edit)
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            profileStatus = status
+            message = "Profile update saved to the durable outbox."
+            failureCode = nil
+        } catch {
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            record(error)
+        }
+    }
+
+    func advanceProfile() async {
+        guard let profileStatus else { return }
+        await runProfileOperation(profileStatus.id) {
+            try await self.runtimeClient.advanceProfile(operationID: profileStatus.id)
+        }
+    }
+
+    func cancelProfile() async {
+        guard let profileStatus else { return }
+        await runProfileOperation(profileStatus.id) {
+            try await self.runtimeClient.cancelProfile(
+              operationID: profileStatus.id,
+              expectedRevision: profileStatus.revision
+            )
+        }
+    }
+
+    private func runProfileOperation(
+      _ operationID: String,
+      _ operation: @escaping () async throws -> TeraProfileStatus
+    ) async {
+        guard reserveMutation() else { return }
+        defer { mutationInProgress = false }
+        generation = generation.invalidated()
+        let requestedGeneration = generation
+        isWorking = true
+        defer {
+            if requestedGeneration == generation {
+                isWorking = false
+            }
+        }
+        do {
+            let status = try await operation()
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            profileStatus = status
+            message = status.honestSummary
+            failureCode = nil
+            if status.state == .complete {
+                try await refreshProfileEditor(requestedGeneration)
+            }
+        } catch {
+            guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+            record(error)
+            await refreshProfileStatus(operationID, requestedGeneration)
+        }
+    }
+
+    private func refreshProfileStatus(_ operationID: String, _ requestedGeneration: TeraSessionGeneration) async {
+        guard requestedGeneration == generation, generation.isActive, !Task.isCancelled,
+              let status = try? await runtimeClient.profileStatus(operationID: operationID),
+              requestedGeneration == generation, generation.isActive, !Task.isCancelled
+        else { return }
+        profileStatus = status
+    }
+
+    private func refreshProfileEditor(_ requestedGeneration: TeraSessionGeneration) async throws {
+        let editor = try await runtimeClient.profileEditor()
+        guard requestedGeneration == generation, generation.isActive, !Task.isCancelled else { return }
+        profileEditor = editor
+        profileName = editor.name ?? ""
+        profileDisplayName = editor.displayName ?? ""
+        profileAbout = editor.about ?? ""
+        profileNip05 = editor.nip05 ?? ""
+        profileBot = editor.bot ?? false
+    }
+
+    private func profileEdit() -> TeraProfileEditInput? {
+        guard let editor = profileEditor else { return nil }
+        let name = profileTextChange(profileName, original: editor.name)
+        if editor.baseline.eventID == nil {
+            guard case .set = name else { return nil }
+        }
+        let edit = TeraProfileEditInput(
+          baseline: editor.baseline,
+          name: name,
+          displayName: profileTextChange(profileDisplayName, original: editor.displayName),
+          about: profileTextChange(profileAbout, original: editor.about),
+          nip05: profileTextChange(profileNip05, original: editor.nip05),
+          bot: profileBot == (editor.bot ?? false) ? .keep : .set(profileBot)
+        )
+        return edit.hasChanges ? edit : nil
+    }
+
+    private func profileTextChange(_ value: String, original: String?) -> TeraProfileChange<String> {
+        if value == (original ?? "") {
+          return .keep
+        }
         let normalized = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return normalized.isEmpty ? nil : normalized
+        return normalized.isEmpty ? .clear : .set(normalized)
     }
 }
 

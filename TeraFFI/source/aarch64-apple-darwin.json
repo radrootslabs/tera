@@ -216,39 +216,39 @@
       "proc-macro2 v1.0.107|default,proc-macro (*)",
       "quote v1.0.47|default,proc-macro",
       "quote v1.0.47|default,proc-macro (*)",
-      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std",
-      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std (*)",
-      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,commerce,events,private_ingress,public_ingress,signing,std",
-      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,commerce,events,private_ingress,public_ingress,signing,std (*)",
-      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms",
-      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms (*)",
-      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,nostr,sqlite,sync",
-      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|blossom,nostr,sqlite,sync (*)",
-      "radroots_secrets v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
-      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|commerce,serde,std",
-      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|commerce,serde,std (*)",
-      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|command_journal,protected_outbox,serde",
-      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|command_journal,protected_outbox,serde (*)",
-      "radroots_storage_sqlite v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
-      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
-      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)| (*)",
-      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std",
-      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|json,serde,std (*)",
-      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std",
-      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|serde,std (*)",
-      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
-      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)| (*)",
-      "radroots_transport_nostr_native v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=55e519731aca3e6fcb573e75b20961c34256befc#55e51973)|",
+      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_blossom v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_core v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_domain v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_event v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|json,serde,std",
+      "radroots_event_codec v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|json,serde,std (*)",
+      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_identity v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|blossom,commerce,events,private_ingress,public_ingress,signing,std",
+      "radroots_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|blossom,commerce,events,private_ingress,public_ingress,signing,std (*)",
+      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms",
+      "radroots_protocol v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|advertisement,chat,commands,commerce,intent,listing,nip01,private_rumor,serde,std,terms (*)",
+      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|blossom,nostr,sqlite,sync",
+      "radroots_sdk v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|blossom,nostr,sqlite,sync (*)",
+      "radroots_secrets v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|",
+      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|commerce,serde,std",
+      "radroots_signing v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|commerce,serde,std (*)",
+      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|command_journal,protected_outbox,serde",
+      "radroots_storage v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|command_journal,protected_outbox,serde (*)",
+      "radroots_storage_sqlite v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|",
+      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|",
+      "radroots_sync v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)| (*)",
+      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|json,serde,std",
+      "radroots_trade v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|json,serde,std (*)",
+      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std",
+      "radroots_transport v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|serde,std (*)",
+      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|",
+      "radroots_transport_nostr v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)| (*)",
+      "radroots_transport_nostr_native v0.1.0-alpha (https://github.com/radrootslabs/lib?rev=05195328a9c6418704f72d8a9e490db2a7deac2f#05195328)|",
       "rand v0.10.2|alloc,std,sys_rng",
       "rand v0.10.2|alloc,std,sys_rng (*)",
       "rand v0.8.7|alloc,getrandom,libc,rand_chacha,std,std_rng",
@@ -548,15 +548,15 @@
     },
     "target": "aarch64-apple-darwin"
   },
-  "cargo_lock_sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261",
+  "cargo_lock_sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e",
   "disposition": "local_staged_source_only",
   "foundation": {
     "architecture": "radroots.crates.release.v2",
-    "lockfile_sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261",
+    "lockfile_sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e",
     "repository": "https://github.com/radrootslabs/lib",
-    "revision": "55e519731aca3e6fcb573e75b20961c34256befc",
+    "revision": "05195328a9c6418704f72d8a9e490db2a7deac2f",
     "schema": "radroots.lib.source-lock.v1",
-    "source_archive_sha256": "42f5a24f43d029958a639c8757b31453b982bdc734a9646d91fd35c74289eb5c",
+    "source_archive_sha256": "5d9c0d5a9a200b901083742171d9f37a5a5c420124eb03e280e3a403b972c210",
     "version": "0.1.0-alpha",
     "workspace_catalog_sha256": "424909855b2af1ffc8fa6bbfd5aa0e6d17642662c18212fef4660e71700fbfc8"
   },
@@ -782,7 +782,7 @@
     "installed_path": "Tera/Resources/SharedDataNOTICE.txt",
     "package": "radroots_domain",
     "repository": "https://github.com/radrootslabs/lib",
-    "revision": "55e519731aca3e6fcb573e75b20961c34256befc",
+    "revision": "05195328a9c6418704f72d8a9e490db2a7deac2f",
     "schema": "tera.redistribution.v1",
     "sha256": "4376b5764456a4fa5f74fd712390adeb897d1ccdd62d5f818b2bcd767003760a",
     "version": "0.1.0-alpha"
@@ -793,15 +793,15 @@
     "files": {
       "Cargo.lock": {
         "bytes": 108707,
-        "git_blob": "33b8db0c3d73673644be3ee1545bf31bc981a6fc",
+        "git_blob": "8e3b48265cabadf3a04a5e68cef66973af955899",
         "mode": "100644",
-        "sha256": "3834f52cdaa6423795e43d1ec05fc29a5cc87111498be440aee3ec36b122b261"
+        "sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e"
       },
       "Cargo.toml": {
         "bytes": 4972,
-        "git_blob": "c1801c01c73ca4718dd44b76b4329e36fa60e3d5",
+        "git_blob": "a3d7dff1473aaafd082bfb117cb7dcc13bb49f7f",
         "mode": "100644",
-        "sha256": "72358b21981214c9a601e2c3b51036b3d44bb208e487984c9dc378ebd45c0699"
+        "sha256": "897c4da8d2ae45f39512eb30459a00f29b65e2c766b555594fa9f69e7ecc443c"
       },
       "Makefile": {
         "bytes": 4182,
@@ -1002,10 +1002,10 @@
         "sha256": "c3a44bc17130a5ec23fa27ccbab3ce46a295ade6909a78db79ba7631df1c2980"
       },
       "core/crates/tera_core/src/runtime/product_surface.rs": {
-        "bytes": 9382,
-        "git_blob": "3187ed349371ce9af58260f93db47d38222f980e",
+        "bytes": 9476,
+        "git_blob": "20a91baf196afc8717992b0c49f33a79ca4d9551",
         "mode": "100644",
-        "sha256": "69b903f72c0ba3ec1989f2ed18a9ad3fc17ee3f80ad1eb53a6b742017523a677"
+        "sha256": "d76dc9247e71fb806277ecfb500dac3be1d7d35c09f9fbcfe21bbbda9ce0b121"
       },
       "core/crates/tera_core/src/runtime/product_surface/authoring.rs": {
         "bytes": 11282,
@@ -1242,10 +1242,10 @@
         "sha256": "cd082b8cf8bc9e068d0ef46d28ff79c5262c28e737cadffe7d73e7a39bd71410"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox.rs": {
-        "bytes": 159650,
-        "git_blob": "77f0468a9762a8eee48fbdce12933cdd3ca23bd4",
+        "bytes": 163913,
+        "git_blob": "10da01ed1a8620f6de67bc0dd9f43a8e0b82c5d8",
         "mode": "100644",
-        "sha256": "17f14c844b4581cdd1db97b1bdff9b4e92e04b1f70a91524d92190f028202be7"
+        "sha256": "6ea4a603350394a8ad10bda9a9122f37e1c13700dbd6fd1cb6a484b6d126df8a"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox/advance.rs": {
         "bytes": 6021,
@@ -1260,10 +1260,10 @@
         "sha256": "0521c782099f355bcff83f7b7b0d1ed29436e24331d3b6aa0666ae28c1806f3b"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox/configuration.rs": {
-        "bytes": 5131,
-        "git_blob": "6e4103eeb5a12556211006c53d6565c969a32931",
+        "bytes": 5734,
+        "git_blob": "cb88a627aacde9bb7a3c4363443f9ac873e48568",
         "mode": "100644",
-        "sha256": "f5b7c7bd59dbc70fdaf7f9a288bdf2eca149f3ee451b780b89e2028541d0da63"
+        "sha256": "3a9b0fe14d21374da19a601e6fa52a6c021ce7bae5369034b863defebea2d87e"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox/coordinate.rs": {
         "bytes": 3783,
@@ -1306,6 +1306,12 @@
         "git_blob": "fbebf31e5cf98fb9edf8f16e6a2617e9a4bd8757",
         "mode": "100644",
         "sha256": "73b05b1cb19d255c5ef1058ff0ec8521d6d288e25a80b323720eb2f6783dd92b"
+      },
+      "core/crates/tera_core/src/runtime/product_surface/outbox/profile.rs": {
+        "bytes": 20529,
+        "git_blob": "36dedd750b6b1d3c92e8f4af38e6e3a3c1cf66c7",
+        "mode": "100644",
+        "sha256": "e08a7868a50195084abb6425400b05a965663032766596449d0163cd144b8173"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox/recovery_completion.rs": {
         "bytes": 4317,
@@ -1408,6 +1414,12 @@
         "git_blob": "0c12be634270dc8366a0c865965db8f73acd750e",
         "mode": "100644",
         "sha256": "179f37be104e8165fa52cdd6ecf9d1176362e5fa882808d8b08696b27a67b6d1"
+      },
+      "core/crates/tera_core/src/runtime/product_surface/outbox/tests/profile_tests.rs": {
+        "bytes": 26605,
+        "git_blob": "d49a61e19bc94b00f26a2bdcc41eb5019967f4a3",
+        "mode": "100644",
+        "sha256": "72fe62a27cb0c2498d03a4a36d89a3a21d9725d72f2bd897ea836f9bf6541ebc"
       },
       "core/crates/tera_core/src/runtime/product_surface/outbox/tests/recovery_completion_tests.rs": {
         "bytes": 6022,
@@ -1674,10 +1686,10 @@
         "sha256": "fdfd7f1c4cb87c6417945e1788bec89d20ecd7efb461e9da03ff886fa5281aa8"
       },
       "core/crates/tera_core/src/runtime/product_surface/submission/configuration.rs": {
-        "bytes": 6045,
-        "git_blob": "6a1b83f8d839c5265466bf196388010307d3572a",
+        "bytes": 6069,
+        "git_blob": "b2ed8f6d79e1b19f967617dac05ea1a0ec545e21",
         "mode": "100644",
-        "sha256": "a53699c1995d15d7c3b7e076db1565ccb8112085e55b39411738a013caaa58df"
+        "sha256": "5b927edca0a852c5308320189f92a471a591137a79f192f62d39f83c1a1cedfd"
       },
       "core/crates/tera_core/src/runtime/product_surface/submission/configuration_effect_tests.rs": {
         "bytes": 9619,
@@ -2670,10 +2682,10 @@
         "sha256": "a561c4a2249021d13125570413af511495689ff2fe1f5263187d76043183b7d6"
       },
       "core/crates/tera_ffi/src/error.rs": {
-        "bytes": 24109,
-        "git_blob": "900899781e5426085195b2be8e073f8fc7ba0298",
+        "bytes": 25148,
+        "git_blob": "9280c49ec474c6b9a1e34a1777fc55aa401c4cf4",
         "mode": "100644",
-        "sha256": "6f4b53abee3e2e1a62e739b5aee1f08f5fbdeeb40db5910641e7ecff8c6ccc4f"
+        "sha256": "b25f8b933ded72ca9ad2e7c70a5e7e52cb137b523e09a2f600a2ff4c8aa9edfa"
       },
       "core/crates/tera_ffi/src/invalidation.rs": {
         "bytes": 6914,
@@ -2736,10 +2748,10 @@
         "sha256": "d41fc909c973a01134e5ce9f660e6e8ef9a5439906b1a04ff91f42a77a8985b0"
       },
       "core/crates/tera_ffi/src/operations.rs": {
-        "bytes": 34898,
-        "git_blob": "4cd762d34e2456cce6763d4990fa41fc8d89ff95",
+        "bytes": 39291,
+        "git_blob": "04fc9f268d94c176e4f550b387d44fb4a3c95b28",
         "mode": "100644",
-        "sha256": "493618de92e497f91f8d4f10707c1efe631d970d987510652f6930c85b4d5b4c"
+        "sha256": "4e233ac3032cd158b53fd667d23f780bffe0c3e385be00fb912549bdc73f1d72"
       },
       "core/crates/tera_ffi/src/recovery.rs": {
         "bytes": 2776,
@@ -2814,10 +2826,10 @@
         "sha256": "8b7ca2a1478e64f475dd46074319330d8ca5b1e6861d7aa3983d4676c368402e"
       },
       "core/crates/tera_ffi/src/runtime.rs": {
-        "bytes": 47706,
-        "git_blob": "7627ae074827d529f806e95784a3ffb91db4eb1b",
+        "bytes": 48541,
+        "git_blob": "9357603a85eeccfdf671d91eb7ae88021667cbd6",
         "mode": "100644",
-        "sha256": "250ec050377290a9121e0e6ae2c7e493774a39215f120891d968f56957671980"
+        "sha256": "a1e4f951de6e0891a9d7d44af5c116473b4cf8fe6da848544ce20029e191dec0"
       },
       "core/crates/tera_ffi/src/signer.rs": {
         "bytes": 15963,
@@ -2976,10 +2988,10 @@
         "sha256": "b31815e41ad8118860d75260e591e0aaeca3c065fd87adf458b96c99de5be3dc"
       },
       "core/crates/tera_ffi/tests/runtime_delegation.rs": {
-        "bytes": 36874,
-        "git_blob": "e34df39759ade96ff4ed21bc3daeef819a954e2f",
+        "bytes": 38904,
+        "git_blob": "5c524e0e9308610dc6fad9ca8952b2498c8ea6c9",
         "mode": "100644",
-        "sha256": "c8187ce078be0eeef434c706feeb200dc9ad9b180260ef15d9207e5e7ce65fb0"
+        "sha256": "52d25fbc51a14be9740e965643fd33cf50e7fee9876d32c335a179c198bae32f"
       },
       "core/crates/tera_ffi/tests/runtime_lifecycle.rs": {
         "bytes": 4293,
@@ -3211,9 +3223,9 @@
       },
       "radroots.lib.source-lock.v1.toml": {
         "bytes": 482,
-        "git_blob": "95ae49c9c98d61615bdf6a0840971a4d6d6c35b4",
+        "git_blob": "5e1b4cf5323f4743bdd1033c60d4a24dbf4eb6cb",
         "mode": "100644",
-        "sha256": "c3c5376acd33b021cf9b6e0e341cd2bf74ced7e8f72b2b1810d11e16800b4c4f"
+        "sha256": "3e53fc9bf1e9cf8a7abba9942997a777014ad0fe7a8e415f1ae5aa523fa09de7"
       },
       "rust-toolchain.toml": {
         "bytes": 79,
@@ -3756,13 +3768,13 @@
         "sha256": "0164f2b369fdcf734f73bd1df2a2f5b2e05b7bbd94c2d3ae75869fff6d876140"
       },
       "test-fixtures/legacy-identifiers.v1.json": {
-        "bytes": 205954,
-        "git_blob": "17387a19b6f83e9eaa146c085ad7fc86090aaccd",
+        "bytes": 208528,
+        "git_blob": "d64024248ed3fe39bb5c99f28fa423ab8d6623dc",
         "mode": "100644",
-        "sha256": "d2f127eaecb99028296340068434bccb6c4fa30020403841b8dbe4a46a094669"
+        "sha256": "83cc863909467d89fa7c4cb6b1c56df56770ac11c094c8846b2d4cc682d6c4a8"
       }
     },
     "policy": "staged_inputs",
-    "tree": "82a5fc87711bf7318c38b20d94a4e80f94289a0b"
+    "tree": "887e12dd241ebfe631b925be88dc218d77b45086"
   }
 }
