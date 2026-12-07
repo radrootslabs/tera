@@ -20,6 +20,12 @@ struct TeraTodayDetailView: View {
         TeraConversationSection(preview: card.thread, firstCursor: card.threadNextCursor, load: loadReplies)
           .id(card.threadNextCursor)
       }
+      Section {
+        TeraSupportReportButton(
+          title: "Report post", identifier: "tera.today.detail.report",
+          reference: .post(card, isViewerAuthor: canRetract)
+        )
+      }
     }
     .navigationTitle(card.type.label)
     .navigationBarTitleDisplayMode(.inline)

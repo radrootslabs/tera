@@ -168,6 +168,7 @@ targets:
       - path: TeraTests/TeraLifecycleTests.swift
       - path: TeraTests/TeraDiagnosticPolicyTests.swift
       - path: TeraTests/TeraPrivacyPackagingTests.swift
+      - path: TeraTests/TeraSupportReportTests.swift
       - path: TeraTests/TeraHistoricalOwnerFixture.swift
       - path: TeraTests/TeraHistoricalOwnerTests.swift
       - path: test-fixtures/legacy_upgrade_v1

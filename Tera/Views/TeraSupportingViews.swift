@@ -315,6 +315,12 @@ struct TeraProfileView: View {
           LabeledContent("Lightning", value: address)
         }
       }
+      Section {
+        TeraSupportReportButton(
+          title: "Report author", identifier: "tera.profile.report",
+          reference: .author(profile.authorPublicKey)
+        )
+      }
     }
     .navigationTitle("Profile")
     .toolbar { TeraAuthorVisibilityMenu(author: profile.authorPublicKey) }

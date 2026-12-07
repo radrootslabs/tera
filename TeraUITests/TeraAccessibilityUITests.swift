@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -258,5 +259,137 @@ private extension TeraAccessibilityUITests {
 
   func scroll(_ app: XCUIApplication, to element: XCUIElement, up: Bool = true) {
     TeraAccessibilityNavigation.scroll(app, to: element, up: up, test: self)
+  }
+}
+
+extension TeraAccessibilityUITests {
+  func testSupportReportCancellationKeepsMailClosed() {
+    let app = launch(scenario: "report-settings")
+    let address = app.staticTexts["tera.settings.support.address"]
+    scroll(app, to: address)
+    let visibleAddress = address.label
+    openReport(app, identifier: "tera.settings.support.contact")
+    enterReportExplanation(app)
+    reviewReport(app)
+    XCTAssertEqual(reviewedRecipient(app), visibleAddress)
+    app.buttons["tera.support.report.cancel"].tap()
+    XCTAssertTrue(app.buttons["tera.settings.support.contact"].waitForExistence(timeout: 5))
+    let attempts = app.staticTexts["tera.test.report.mail_attempts"]
+    scroll(app, to: attempts, up: true)
+    XCTAssertEqual(attempts.label, "Mail app attempts 0")
+  }
+
+  func testSupportPostReportKeepsReviewedTextForUnavailableHandlerAndRetry() throws {
+    let app = launch(scenario: "report-post")
+    openReport(app, identifier: "tera.today.detail.report")
+    enterReportExplanation(app)
+    optIntoReportReference(app)
+    let preview = reviewReport(app)
+    let event = String(repeating: "b", count: 64)
+    verifyReviewedReference(app, identifier: event)
+    let recipient = reviewedRecipient(app)
+
+    let action = app.buttons["tera.support.report.open"]
+    scroll(app, to: action)
+    XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+    action.tap()
+    let status = app.staticTexts["tera.support.report.status"]
+    TeraAccessibilityNavigation.scroll(app, to: status, requiresHit: false, test: self)
+    XCTAssertTrue(status.label.contains("Mail could not be opened"))
+
+    let copy = app.buttons["tera.support.report.copy"]
+    scroll(app, to: copy, up: false)
+    copy.tap()
+    let copied = app.staticTexts["tera.support.report.copied"]
+    TeraAccessibilityNavigation.scroll(app, to: copied, requiresHit: false, test: self)
+    XCTAssertEqual(copied.label, "Report copied on this device.")
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+    scroll(app, to: preview, up: false)
+    XCTAssertEqual(preview.label, "Synthetic explanation")
+    scroll(app, to: action)
+    XCTAssertEqual(action.label, "Try mail again")
+    action.tap()
+    TeraAccessibilityNavigation.scroll(app, to: status, requiresHit: false, test: self)
+    XCTAssertTrue(status.label.contains("Handed off to your mail app"))
+    app.buttons["tera.support.report.cancel"].tap()
+
+    let request = app.staticTexts["tera.test.report.mail_request"]
+    XCTAssertTrue(request.waitForExistence(timeout: 5))
+    let url = try XCTUnwrap(request.value as? String)
+    let components = try XCTUnwrap(URLComponents(string: url))
+    XCTAssertEqual(components.scheme, "mailto")
+    XCTAssertEqual(components.path, recipient)
+    XCTAssertEqual(components.queryItems, [
+      URLQueryItem(name: "subject", value: "Tera support report"),
+      URLQueryItem(name: "body", value: "Public post ID\r\n\(event)\r\n\r\nSynthetic explanation"),
+    ])
+  }
+
+  func testSupportAuthorReportOnlyIncludesAuthorAfterOptIn() {
+    let app = launch(scenario: "report-author")
+    openReport(app, identifier: "tera.profile.report")
+    enterReportExplanation(app)
+    reviewReport(app)
+    XCTAssertFalse(app.staticTexts["tera.support.report.public_reference"].exists)
+    let edit = app.buttons["tera.support.report.edit"]
+    scroll(app, to: edit)
+    edit.tap()
+    optIntoReportReference(app)
+    reviewReport(app)
+    verifyReviewedReference(app, identifier: String(repeating: "a", count: 64))
+  }
+
+  private func openReport(_ app: XCUIApplication, identifier: String) {
+    let button = app.buttons[identifier]
+    scroll(app, to: button)
+    XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+    button.tap()
+  }
+
+  private func enterReportExplanation(_ app: XCUIApplication) {
+    let field = app.descendants(matching: .any)["tera.support.report.explanation"]
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    scroll(app, to: field)
+    field.tap()
+    let keyboard = app.keyboards.firstMatch
+    XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+    field.typeText("Synthetic explanation")
+    app.buttons["tera.support.report.keyboard.done"].tap()
+    XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+  }
+
+  private func optIntoReportReference(_ app: XCUIApplication) {
+    let include = app.switches["tera.support.report.include_reference"]
+    scroll(app, to: include)
+    XCTAssertEqual(include.value as? String, "0")
+    include.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    XCTAssertEqual(include.value as? String, "1", app.debugDescription)
+  }
+
+  @discardableResult
+  private func reviewReport(_ app: XCUIApplication) -> XCUIElement {
+    let review = app.buttons["tera.support.report.review"]
+    scroll(app, to: review)
+    review.tap()
+    let preview = app.staticTexts["tera.support.report.preview"]
+    scroll(app, to: preview)
+    XCTAssertEqual(preview.label, "Synthetic explanation")
+    return preview
+  }
+
+  private func reviewedRecipient(_ app: XCUIApplication) -> String {
+    let recipient = app.staticTexts["tera.support.report.recipient"]
+    scroll(app, to: recipient, up: false)
+    XCTAssertFalse(recipient.label.isEmpty)
+    return recipient.label
+  }
+
+  private func verifyReviewedReference(_ app: XCUIApplication, identifier: String) {
+    let reference = app.staticTexts["tera.support.report.public_reference"]
+    TeraAccessibilityNavigation.scroll(app, to: reference, up: false, requiresHit: false, test: self)
+    XCTAssertEqual(reference.label, identifier)
   }
 }

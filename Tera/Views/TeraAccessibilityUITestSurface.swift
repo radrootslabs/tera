@@ -12,7 +12,9 @@
 
     var body: some View {
       Group {
-        if scenario == "failure" || scenario == "identity" {
+        if let scenario, scenario.hasPrefix("report-") {
+          TeraReportUIFixture(scenario: scenario)
+        } else if scenario == "failure" || scenario == "identity" {
           RuntimeStatusView(phase: scenario == "identity" ? .identityRequired : .failed(.local(
             operation: "fixture", code: "ios.fixture.unavailable", safeMessage: "Local state is unavailable."
           )), retry: { fixture.retried = true }, createIdentity: {}, importIdentity: { _ in },
@@ -40,7 +42,11 @@
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("tera.test.accessibility.root")
       .accessibilityValue(Text(verbatim: "text=\(textSize); reduceMotion=\(reduceMotion)"))
-      .task { await fixture.start() }
+      .task {
+        if scenario?.hasPrefix("report-") != true {
+          await fixture.start()
+        }
+      }
       .overlay {
         if scenario == "save-error", !fixture.hasPreparedSaveError {
           Button("Prepare unconfirmed Save") {
@@ -49,6 +55,73 @@
           .buttonStyle(.borderedProminent)
         }
       }
+    }
+  }
+
+  private struct TeraReportUIFixture: View {
+    let scenario: String
+    @StateObject private var media: TeraMediaStore
+    @StateObject private var visibility: TeraVisibilityStore
+    @State private var mailAttempts = 0
+    @State private var lastMailURL: URL?
+
+    init(scenario: String) {
+      let client = TeraRuntimeClient.production()
+      self.scenario = scenario
+      _media = StateObject(wrappedValue: TeraMediaStore(runtimeClient: client))
+      _visibility = StateObject(wrappedValue: TeraVisibilityStore(runtimeClient: client))
+    }
+
+    var body: some View {
+      NavigationStack {
+        switch scenario {
+        case "report-post":
+          TeraTodayDetailView(
+            card: Self.card, context: nil, mediaStore: media,
+            canRevise: false, canRetract: false, revise: { _ in }, retract: { _ in },
+            loadReplies: { _ in nil }
+          )
+        case "report-author":
+          TeraProfileView(
+            profile: .init(authorPublicKey: Self.author, name: "Synthetic author", displayName: nil, about: nil,
+                           picture: nil, banner: nil, nip05: nil, website: nil, lightningAddress: nil),
+            context: nil, mediaStore: media
+          )
+        default:
+          Form {
+            TeraSupportSettingsSection()
+            Text("Mail app attempts \(mailAttempts)")
+              .accessibilityIdentifier("tera.test.report.mail_attempts")
+          }
+        }
+      }
+      .safeAreaInset(edge: .bottom) {
+        if let lastMailURL {
+          Text("Simulated mail request")
+            .accessibilityIdentifier("tera.test.report.mail_request")
+            .accessibilityValue(Text(verbatim: lastMailURL.absoluteString))
+        }
+      }
+      .environmentObject(visibility)
+      .environment(\.openURL, OpenURLAction { url in
+        mailAttempts += 1
+        lastMailURL = url
+        return mailAttempts == 1 ? .discarded : .handled
+      })
+    }
+
+    private static let author = String(repeating: "a", count: 64)
+    private static var card: TeraTodayCard {
+      let event = String(repeating: "b", count: 64)
+      return TeraTodayCard(
+        id: "report-fixture-post", type: .update, sourceEventID: event, sourceAddress: nil,
+        authorPublicKey: author, contractID: "test.update", title: nil, content: "Synthetic post content",
+        authoredAtUnixSeconds: 1, effectiveAtUnixSeconds: 1, calendarTiming: nil,
+        location: "Synthetic location", priceAmount: nil, priceCurrency: nil, priceUnit: nil, quantity: nil,
+        foodSummary: nil, foodPublishedAtUnixSeconds: nil, foodStatus: nil, contextRank: 1,
+        inclusionReason: "fixture", media: [], lifecycle: .active, rankDigest: nil, authorProfile: nil,
+        thread: [], threadNextCursor: nil, localOperationID: nil, localOperationState: nil
+      )
     }
   }
 
