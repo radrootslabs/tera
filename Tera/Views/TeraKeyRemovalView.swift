@@ -1,9 +1,23 @@
 import SwiftUI
 
 enum TeraKeyRemovalConsent {
-  static let local = "This removes only this device’s signing key. Drafts, photos, settings, signed requests and receipts remain on this device. This does not erase local data."
-  static let remote = "Published copies may remain with relays and other people. Key removal does not retract them. To request retraction, use Retract on each post first, then select its saved request below. Linked revisions must finish in Drafts & outbox."
-  static let recovery = "Selected requests are signed and saved before removal; delivery is not guaranteed. The app stops before removing the key. To open this account’s retained data or resume delivery later, you must import the same key from your own backup. Unselected unsigned work cannot be signed without that key."
+  static let local = [
+    "This removes only this device’s signing key.",
+    "Drafts, photos, settings, signed requests and receipts remain on this device.",
+    "This does not erase local data.",
+  ]
+  static let remote = [
+    "Published copies may remain with relays and other people.",
+    "Key removal does not retract them.",
+    "To request retraction, use Retract on each post first, then select its saved request below.",
+    "Linked revisions must finish in Drafts & outbox.",
+  ]
+  static let recovery = [
+    "Selected requests are signed and saved before removal; delivery is not guaranteed.",
+    "The app stops before removing the key.",
+    "To open this account’s retained data or resume delivery later, you must import the same key from your own backup.",
+    "Unselected unsigned work cannot be signed without that key.",
+  ]
 }
 
 struct TeraKeyRemovalView: View {
@@ -23,11 +37,11 @@ struct TeraKeyRemovalView: View {
     NavigationStack {
       List {
         Section("Local signing key") {
-          Text(TeraKeyRemovalConsent.local)
+          ForEach(TeraKeyRemovalConsent.local, id: \.self) { Text($0) }
           Text(author).font(.caption.monospaced())
         }
         Section("Remote deletion requests") {
-          Text(TeraKeyRemovalConsent.remote)
+          ForEach(TeraKeyRemovalConsent.remote, id: \.self) { Text($0) }
           ForEach(requests) { request in
             Toggle(isOn: Binding(get: { selected.contains(request.id) }, set: { enabled in
               if enabled {
@@ -58,7 +72,7 @@ struct TeraKeyRemovalView: View {
           }
         }
         Section("Before removal") {
-          Text(TeraKeyRemovalConsent.recovery)
+          ForEach(TeraKeyRemovalConsent.recovery, id: \.self) { Text($0) }
           Toggle("I understand the retained data and loss of signing access", isOn: $consent)
             .accessibilityIdentifier("tera.keyRemoval.consent")
           Button("Remove this signing key", role: .destructive) {

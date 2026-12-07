@@ -204,6 +204,7 @@ targets:
       - path: TeraUITests/TeraRootShellUITests.swift
       - path: TeraUITests/TeraAccessibilityUITests.swift
       - path: TeraUITests/TeraAccessibilityTestApplication.swift
+      - path: TeraUITests/TeraAccessibilityFlowUITests.swift
       - path: TeraUITests/TeraAuthorVisibilityUITests.swift
       - path: TeraUITests/TeraAccessibilityAudit.swift
       - path: TeraUITests/TeraAccessibilityAuditPolicyUITests.swift

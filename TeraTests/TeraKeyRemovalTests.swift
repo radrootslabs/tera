@@ -126,10 +126,11 @@ final class TeraKeyRemovalTests: XCTestCase {
   }
 
   func testConsentSeparatesRetainedDataRemoteCopiesAndRecoveryRequirement() {
-    XCTAssertTrue(TeraKeyRemovalConsent.local.contains("does not erase local data"))
-    XCTAssertTrue(TeraKeyRemovalConsent.remote.contains("Published copies may remain"))
-    XCTAssertTrue(TeraKeyRemovalConsent.recovery.contains("import the same key"))
-    XCTAssertTrue(TeraKeyRemovalConsent.recovery.contains("delivery is not guaranteed"))
+    XCTAssertTrue(TeraKeyRemovalConsent.local.contains("This does not erase local data."))
+    XCTAssertEqual(TeraKeyRemovalConsent.remote.first, "Published copies may remain with relays and other people.")
+    let recovery = TeraKeyRemovalConsent.recovery.joined(separator: " ")
+    XCTAssertTrue(recovery.contains("import the same key"))
+    XCTAssertTrue(recovery.contains("delivery is not guaranteed"))
   }
 
   private func assertRetained(_ fixture: RemovalFixture) async {

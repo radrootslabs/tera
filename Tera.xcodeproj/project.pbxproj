@@ -108,6 +108,7 @@
 		9AD968F0B37C64B5AF8D9A68 /* TeraRootShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B8677670E203FF68EC88983 /* TeraRootShellTests.swift */; };
 		9B37084901EC52EB44969304 /* TeraRuntimeResourceLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 226F5C2370522AAFAD9D1C3D /* TeraRuntimeResourceLifecycleTests.swift */; };
 		9D8DC127A0E8D6FA1E095BD3 /* TeraSupportingFreshnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDC1D0EFD97CE715A5B253B /* TeraSupportingFreshnessTests.swift */; };
+		A14D76DEBB2BAACC0D99126E /* TeraAccessibilityFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F0A2185714D646F45859CB /* TeraAccessibilityFlowUITests.swift */; };
 		A1AD2A380F09994786889AF1 /* TeraAddStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F22CFABCF27A28408F68D25 /* TeraAddStoreTests.swift */; };
 		A5A98A2C7BE78267E6B23598 /* TeraKeyRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06622DFA682235F4BFA0841 /* TeraKeyRemovalTests.swift */; };
 		A64C7350AC157F600995440D /* TeraLocalRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D9FACDF6B5330E86ADC240 /* TeraLocalRestoreTests.swift */; };
@@ -342,6 +343,7 @@
 		F06622DFA682235F4BFA0841 /* TeraKeyRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraKeyRemovalTests.swift; sourceTree = "<group>"; };
 		F0A51F9AF2E0803264E07FBB /* TeraRuntimeResourceFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraRuntimeResourceFixtures.swift; sourceTree = "<group>"; };
 		F27D9EF66493E92AFDD53213 /* TeraEditingProtectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraEditingProtectionTests.swift; sourceTree = "<group>"; };
+		F4F0A2185714D646F45859CB /* TeraAccessibilityFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraAccessibilityFlowUITests.swift; sourceTree = "<group>"; };
 		F596D3A9B9E236963DCE15D7 /* TeraMediaBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraMediaBudgetTests.swift; sourceTree = "<group>"; };
 		F65B01F6F5F7E125148EC4FD /* TeraTodayReconciliationFFITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraTodayReconciliationFFITests.swift; sourceTree = "<group>"; };
 		F666094C5E385A2820F0FE82 /* TeraIdentityCancellationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeraIdentityCancellationTests.swift; sourceTree = "<group>"; };
@@ -387,6 +389,7 @@
 			children = (
 				CC5289B0C8C497EB52BF6DE1 /* TeraAccessibilityAudit.swift */,
 				69D9D6F4A3E2131C6EF5D40D /* TeraAccessibilityAuditPolicyUITests.swift */,
+				F4F0A2185714D646F45859CB /* TeraAccessibilityFlowUITests.swift */,
 				7F71E7144506836708A2F544 /* TeraAccessibilityTestApplication.swift */,
 				D159B8D5E2417578E1C88FC1 /* TeraAccessibilityUITests.swift */,
 				6C3FA83C2A58487CA3AA2C9E /* TeraAddViewportUI.swift */,
@@ -923,6 +926,7 @@
 			files = (
 				39EC97809DDF74F40641AAE8 /* TeraAccessibilityAudit.swift in Sources */,
 				FE21D4FDC0E89F0D2EEF3515 /* TeraAccessibilityAuditPolicyUITests.swift in Sources */,
+				A14D76DEBB2BAACC0D99126E /* TeraAccessibilityFlowUITests.swift in Sources */,
 				95B5A57A0A1775241A0DC920 /* TeraAccessibilityTestApplication.swift in Sources */,
 				542968135071D02F02BD4614 /* TeraAccessibilityUITests.swift in Sources */,
 				124F9E43396AE2148BD0D481 /* TeraAddViewportUI.swift in Sources */,

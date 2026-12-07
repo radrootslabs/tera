@@ -59,6 +59,43 @@ final class TeraDiagnosticPolicyTests: XCTestCase {
     XCTAssertEqual(TeraDiagnosticPolicy.build("1"), "1")
     XCTAssertEqual(TeraDiagnosticPolicy.code(canary, allowed: TeraDiagnosticPolicy.phases), "unavailable")
   }
+
+  func testPreparedExportContainsOnlyReviewedSyntheticDiagnosticFields() async throws {
+    let fixture = try StateFixture()
+    defer { fixture.remove() }
+    let coordinator = TeraLifecycleCoordinator.testing(roots: fixture.roots)
+    let fragments = ["PrivateDraftCanary", "49.123456", "-123.987654", "BearerTokenCanary", "hidden-endpoint"]
+    let canary = fragments.joined(separator: " ")
+    await coordinator.record("private_event", fields: ["value": canary, "phase": canary])
+    await coordinator.record("ios.lifecycle.operation_failed", fields: ["operation": "start", "code": "bootstrap_failed"])
+    let export = try await coordinator.prepareDiagnostics(
+      snapshot: TeraScopeFixtures.snapshot(relay: "hidden-endpoint", profile: canary),
+      appVersion: canary, appBuild: canary, phase: canary
+    )
+    let data = try Data(contentsOf: export.fileURL)
+    let text = try XCTUnwrap(String(data: data, encoding: .utf8))
+    guard fragments.allSatisfy({ !text.contains($0) }) else {
+      XCTFail("The prepared diagnostics file retained a synthetic private-value fragment")
+      return
+    }
+    let document = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    for key in ["appVersion", "appBuild", "runtimePhase", "relayProfile"] {
+      XCTAssertEqual(document[key] as? String, "unavailable", key)
+    }
+    XCTAssertEqual(document["relayCount"] as? Int, 1)
+    let records = try XCTUnwrap(document["records"] as? [[String: Any]])
+    XCTAssertEqual(records.compactMap { $0["name"] as? String },
+                   ["ios.diagnostics.redacted", "ios.lifecycle.operation_failed"])
+    XCTAssertEqual(records.compactMap { $0["fields"] as? [String: String] },
+                   [[:], ["operation": "start", "code": "bootstrap_failed"]])
+    XCTAssertLessThanOrEqual(data.count, 256 * 1024)
+    let sample = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    sample.name = "Checked synthetic diagnostics export"
+    sample.lifetime = .keepAlways
+    add(sample)
+    await coordinator.releaseDiagnostics(export)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: export.fileURL.path))
+  }
 }
 
 actor DiagnosticSink: RadrootsTelemetry {

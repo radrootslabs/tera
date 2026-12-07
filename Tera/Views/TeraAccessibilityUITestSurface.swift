@@ -10,10 +10,14 @@
     @Environment(\.dynamicTypeSize) private var textSize
     private let scenario = ProcessInfo.processInfo.environment["TERA_IOS_UI_TEST_ACCESSIBILITY"]
 
+    private var usesDetailFixture: Bool {
+      scenario?.hasPrefix("report-") == true || scenario == "thread-continuation"
+    }
+
     var body: some View {
       Group {
-        if let scenario, scenario.hasPrefix("report-") {
-          TeraReportUIFixture(scenario: scenario)
+        if let scenario, usesDetailFixture {
+          TeraDetailUIFixture(scenario: scenario)
         } else if scenario == "failure" || scenario == "identity" {
           RuntimeStatusView(phase: scenario == "identity" ? .identityRequired : .failed(.local(
             operation: "fixture", code: "ios.fixture.unavailable", safeMessage: "Local state is unavailable."
@@ -45,8 +49,8 @@
       .accessibilityIdentifier("tera.test.accessibility.root")
       .accessibilityValue(Text(verbatim: "text=\(textSize); reduceMotion=\(reduceMotion)"))
       .task {
-        if scenario?.hasPrefix("report-") != true {
-          await fixture.start()
+        if !usesDetailFixture {
+          await fixture.start(cameraAccess: scenario == "denied-camera" ? .denied : .unavailable)
         }
       }
       .overlay {
@@ -73,7 +77,7 @@
     }
   }
 
-  private struct TeraReportUIFixture: View {
+  private struct TeraDetailUIFixture: View {
     let scenario: String
     @StateObject private var media: TeraMediaStore
     @StateObject private var visibility: TeraVisibilityStore
@@ -92,9 +96,21 @@
         switch scenario {
         case "report-post":
           TeraTodayDetailView(
-            card: Self.card, context: nil, mediaStore: media,
+            card: Self.card(), context: nil, mediaStore: media,
             canRevise: false, canRetract: false, revise: { _ in }, retract: { _ in },
             loadReplies: { _ in nil }
+          )
+        case "thread-continuation":
+          TeraTodayDetailView(
+            card: Self.card(thread: [Self.reply("First synthetic reply", eventDigit: "c")],
+                            nextCursor: Self.replyCursor),
+            context: nil, mediaStore: media,
+            canRevise: false, canRetract: false, revise: { _ in }, retract: { _ in },
+            loadReplies: { cursor in
+              guard cursor == Self.replyCursor else { return nil }
+              return TeraThreadPage(cardID: Self.cardID, items: [Self.reply("Next synthetic reply", eventDigit: "d")],
+                                    nextCursor: nil)
+            }
           )
         case "report-author":
           TeraProfileView(
@@ -126,16 +142,26 @@
     }
 
     private static let author = String(repeating: "a", count: 64)
-    private static var card: TeraTodayCard {
-      let event = String(repeating: "b", count: 64)
-      return TeraTodayCard(
-        id: "report-fixture-post", type: .update, sourceEventID: event, sourceAddress: nil,
+    private static let event = String(repeating: "b", count: 64)
+    private static let cardID = "report-fixture-post"
+    private static let replyCursor = "synthetic-reply-cursor"
+
+    private static func reply(_ content: String, eventDigit: String) -> TeraThreadEntry {
+      TeraThreadEntry(
+        id: String(repeating: eventDigit, count: 64), authorPublicKey: author, content: content,
+        authoredAtUnixSeconds: 2, type: .reply, root: event, parentEventID: event, authorProfile: nil
+      )
+    }
+
+    private static func card(thread: [TeraThreadEntry] = [], nextCursor: String? = nil) -> TeraTodayCard {
+      TeraTodayCard(
+        id: cardID, type: .update, sourceEventID: event, sourceAddress: nil,
         authorPublicKey: author, contractID: "test.update", title: nil, content: "Synthetic post content",
         authoredAtUnixSeconds: 1, effectiveAtUnixSeconds: 1, calendarTiming: nil,
         location: "Synthetic location", priceAmount: nil, priceCurrency: nil, priceUnit: nil, quantity: nil,
         foodSummary: nil, foodPublishedAtUnixSeconds: nil, foodStatus: nil, contextRank: 1,
         inclusionReason: "fixture", media: [], lifecycle: .active, rankDigest: nil, authorProfile: nil,
-        thread: [], threadNextCursor: nil, localOperationID: nil, localOperationState: nil
+        thread: thread, threadNextCursor: nextCursor, localOperationID: nil, localOperationState: nil
       )
     }
   }
@@ -150,7 +176,7 @@
     private let client = TeraRuntimeClient.production()
     lazy var unavailableProfile = TeraMeStore(runtimeClient: .production())
 
-    func start() async {
+    func start(cameraAccess: TeraCameraAccess) async {
       guard stores == nil, failure == nil else { return }
       do {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("tera-accessibility-" + UUID().uuidString)
@@ -169,7 +195,7 @@
           signerGeneration: "accessibility-fixture", signer: TeraAccessibilitySigner(), adoptBootstrapSettings: false
         )
         let snapshot = try await client.start(configuration: configuration)
-        let stores = TeraProductStores(runtimeClient: client, addMedia: TeraAccessibilityMedia())
+        let stores = TeraProductStores(runtimeClient: client, addMedia: TeraAccessibilityMedia(cameraAccess: cameraAccess))
         stores.configure(snapshot: snapshot)
         await stores.resume()
         if let label = ProcessInfo.processInfo.environment["TERA_IOS_UI_TEST_FORM"],
@@ -207,8 +233,10 @@
   }
 
   private struct TeraAccessibilityMedia: TeraAddMediaHandling {
+    let cameraAccess: TeraCameraAccess
+
     func support() async throws -> TeraAddMediaSupport {
-      .init(library: true, camera: false)
+      .init(library: true, camera: cameraAccess != .unavailable, cameraAccess: cameraAccess)
     }
 
     func importImages(limit: Int) async throws -> [TeraPreparedMedia] {
