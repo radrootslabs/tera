@@ -1,7 +1,7 @@
 schema = "tera.installed-source.v2"
 repository = "https://github.com/radrootslabs/tera"
-source_tree = "75fb81dbd82b8be0c6d240cfb9030165fff2739a"
-manifest_sha256 = "9e5a54977b6661b57215c4834b7ae5a62e76f994c69495b64b7dcd553de0b15c"
+source_tree = "3c3c68a5e585bddbecc907cd478c55c8c63850a8"
+manifest_sha256 = "4461a58b6bc12915623112bfd29431e48b3bb914aa54c62c0a4ae205c8dafb77"
 source_date_epoch = 1787871027
 
 [foundation]

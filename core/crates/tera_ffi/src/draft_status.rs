@@ -1,12 +1,14 @@
 //! Current draft facts and Rust-owned coordinate admission projection.
 
+use std::fmt;
+
 use crate::{
     FfiAddCommandType, FfiDraftFormRecord, FfiDraftKind, FfiDraftMediaRecord,
     FfiOperationSettlementRecord, FfiOutboxState, MOBILE_FFI_SCHEMA_VERSION,
 };
 use tera_core::runtime::product_surface::Phase1DraftStatus;
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiDraftStatusRecord {
     pub coordinate_writable: bool,
     pub coordinate_captured: bool,
@@ -26,6 +28,21 @@ pub struct FfiDraftStatusRecord {
     pub settlement: Option<FfiOperationSettlementRecord>,
     pub is_revision: bool,
     pub revision_parent_draft_id: Option<String>,
+}
+
+impl fmt::Debug for FfiDraftStatusRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiDraftStatusRecord")
+            .field("schema_version", &self.schema_version)
+            .field("kind", &self.kind)
+            .field("command_type", &self.command_type)
+            .field("state", &self.state)
+            .field("media_count", &self.media.len())
+            .field("coordinate_writable", &self.coordinate_writable)
+            .field("coordinate_captured", &self.coordinate_captured)
+            .finish_non_exhaustive()
+    }
 }
 
 #[cfg_attr(coverage_nightly, coverage(off))]

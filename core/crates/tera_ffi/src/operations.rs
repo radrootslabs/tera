@@ -1,5 +1,7 @@
 //! Focused secret-safe operation records for settings, profile, revision, and inbound media.
 
+use std::fmt;
+
 use radroots_event::profile::{Nip05Identifier, edit::ProfileFieldChange};
 use tera_core::runtime::product_surface::{
     AddCommandType, BlossomEndpointAuthorityPreference, BlossomPreferences, IdentityCommand,
@@ -390,7 +392,7 @@ impl From<SettingsTransition> for FfiSettingsTransitionRecord {
     }
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiProfileMetadataInputRecord {
     pub schema_version: u16,
     pub name: String,
@@ -400,6 +402,17 @@ pub struct FfiProfileMetadataInputRecord {
     pub banner: Option<FfiPreparedMediaInput>,
     pub nip05: Option<String>,
     pub bot: Option<bool>,
+}
+
+impl fmt::Debug for FfiProfileMetadataInputRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiProfileMetadataInputRecord")
+            .field("schema_version", &self.schema_version)
+            .field("has_picture", &self.picture.is_some())
+            .field("has_banner", &self.banner.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 impl FfiProfileMetadataInputRecord {
@@ -494,7 +507,7 @@ impl TryFrom<FfiProfileBaselineRecord> for Phase1ProfileBaseline {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiProfileEditorRecord {
     pub schema_version: u16,
     pub baseline: FfiProfileBaselineRecord,
@@ -503,6 +516,19 @@ pub struct FfiProfileEditorRecord {
     pub about: Option<String>,
     pub nip05: Option<String>,
     pub bot: Option<bool>,
+}
+
+impl fmt::Debug for FfiProfileEditorRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiProfileEditorRecord")
+            .field("schema_version", &self.schema_version)
+            .field("has_name", &self.name.is_some())
+            .field("has_display_name", &self.display_name.is_some())
+            .field("has_about", &self.about.is_some())
+            .field("has_nip05", &self.nip05.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 impl From<Phase1ProfileEditor> for FfiProfileEditorRecord {
@@ -519,11 +545,21 @@ impl From<Phase1ProfileEditor> for FfiProfileEditorRecord {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+#[derive(Clone, Eq, PartialEq, uniffi::Enum)]
 pub enum FfiProfileTextChange {
     Keep,
     Set { value: String },
     Clear,
+}
+
+impl fmt::Debug for FfiProfileTextChange {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Keep => "Keep",
+            Self::Set { .. } => "Set(..)",
+            Self::Clear => "Clear",
+        })
+    }
 }
 
 impl From<FfiProfileTextChange> for ProfileFieldChange<String> {
@@ -543,7 +579,7 @@ pub enum FfiProfileBotChange {
     Clear,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiProfileEditInputRecord {
     pub schema_version: u16,
     pub baseline: FfiProfileBaselineRecord,
@@ -552,6 +588,20 @@ pub struct FfiProfileEditInputRecord {
     pub about: FfiProfileTextChange,
     pub nip05: FfiProfileTextChange,
     pub bot: FfiProfileBotChange,
+}
+
+impl fmt::Debug for FfiProfileEditInputRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiProfileEditInputRecord")
+            .field("schema_version", &self.schema_version)
+            .field("name", &self.name)
+            .field("display_name", &self.display_name)
+            .field("about", &self.about)
+            .field("nip05", &self.nip05)
+            .field("bot", &self.bot)
+            .finish_non_exhaustive()
+    }
 }
 
 impl FfiProfileEditInputRecord {
@@ -586,7 +636,7 @@ impl FfiProfileEditInputRecord {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiProfileStatusRecord {
     pub schema_version: u16,
     pub operation_id: String,
@@ -597,6 +647,18 @@ pub struct FfiProfileStatusRecord {
     pub created_at_unix_ms: u64,
     pub updated_at_unix_ms: u64,
     pub settlement: Option<FfiOperationSettlementRecord>,
+}
+
+impl fmt::Debug for FfiProfileStatusRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiProfileStatusRecord")
+            .field("schema_version", &self.schema_version)
+            .field("revision", &self.revision)
+            .field("state", &self.state)
+            .field("settlement", &self.settlement)
+            .finish_non_exhaustive()
+    }
 }
 
 impl From<Phase1ProfileStatus> for FfiProfileStatusRecord {
@@ -616,7 +678,7 @@ impl From<Phase1ProfileStatus> for FfiProfileStatusRecord {
     }
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiRevisionInputRecord {
     pub request_id: String,
     pub schema_version: u16,
@@ -625,6 +687,17 @@ pub struct FfiRevisionInputRecord {
     pub source_address: Option<String>,
     pub author_public_key: String,
     pub replacement: FfiAddDraftInput,
+}
+
+impl fmt::Debug for FfiRevisionInputRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiRevisionInputRecord")
+            .field("schema_version", &self.schema_version)
+            .field("command_type", &self.replacement.command_type)
+            .field("has_source_address", &self.source_address.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 impl FfiRevisionInputRecord {
@@ -801,6 +874,59 @@ mod tests {
     use tera_core::runtime::product_surface::Phase1MediaConfigurationFingerprint;
 
     const PUBLIC_KEY: &str = "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798";
+
+    #[test]
+    fn profile_debug_redacts_draft_text_and_keeps_edit_dispositions() {
+        let private_name = "synthetic-private-profile-name";
+        let private_about = "synthetic-private-profile-about";
+        let initial = FfiProfileMetadataInputRecord {
+            schema_version: MOBILE_FFI_SCHEMA_VERSION,
+            name: private_name.into(),
+            display_name: None,
+            about: Some(private_about.into()),
+            picture: None,
+            banner: None,
+            nip05: None,
+            bot: None,
+        };
+        let initial_debug = format!("{initial:?}");
+        let command = initial.command(None).expect("valid profile command");
+        let baseline = FfiProfileBaselineRecord {
+            author_public_key: PUBLIC_KEY.into(),
+            source_generation: "04".repeat(32),
+            source_epoch: 7,
+            event_id: None,
+        };
+        let editor = Phase1ProfileEditor {
+            baseline: baseline.clone().try_into().expect("valid profile baseline"),
+            name: Some(private_name.into()),
+            display_name: None,
+            about: Some(private_about.into()),
+            nip05: None,
+            bot: None,
+        };
+        let editor_debug = format!("{editor:?}");
+        let editor = FfiProfileEditorRecord::from(editor);
+        assert_eq!(editor.about.as_deref(), Some(private_about));
+        let edit = FfiProfileEditInputRecord {
+            schema_version: MOBILE_FFI_SCHEMA_VERSION,
+            baseline,
+            name: FfiProfileTextChange::Set {
+                value: private_name.into(),
+            },
+            display_name: FfiProfileTextChange::Keep,
+            about: FfiProfileTextChange::Clear,
+            nip05: FfiProfileTextChange::Keep,
+            bot: FfiProfileBotChange::Keep,
+        };
+        let debug = format!("{initial_debug} {command:?} {editor_debug} {editor:?} {edit:?}");
+        assert!(!debug.contains(private_name));
+        assert!(!debug.contains(private_about));
+        assert!(!debug.contains(PUBLIC_KEY));
+        assert!(debug.contains("has_about: true"));
+        assert!(debug.contains("name: Set(..)"));
+        assert!(debug.contains("about: Clear"));
+    }
 
     #[test]
     fn media_operation_can_be_claimed_exactly_once() {

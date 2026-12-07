@@ -1,11 +1,13 @@
 //! Passive current revision facts and action availability; no new delivery authority.
+use std::fmt;
+
 use super::revision_delivery::meets_requirement;
 use super::*;
 use crate::runtime::product_surface::{
     PublicationDeliveryEvidence, PublicationDeliveryState, PublicationTargetDetails,
 };
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Phase1RevisionBranchStatus {
     pub stopped: bool,
     pub can_resume: bool,
@@ -13,6 +15,23 @@ pub struct Phase1RevisionBranchStatus {
     pub targets: Option<PublicationTargetDetails>,
     may_have_effect: bool,
     can_reconcile: bool,
+}
+
+impl fmt::Debug for Phase1RevisionBranchStatus {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Phase1RevisionBranchStatus")
+            .field("stopped", &self.stopped)
+            .field("can_resume", &self.can_resume)
+            .field("can_cancel", &self.can_cancel)
+            .field(
+                "target_count",
+                &self.targets.as_ref().map(|value| value.targets.len()),
+            )
+            .field("may_have_effect", &self.may_have_effect)
+            .field("can_reconcile", &self.can_reconcile)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Phase1RevisionStatus {
@@ -258,4 +277,44 @@ fn revision_phase(
         return Phase1RevisionPhase::ReplacementFailed;
     }
     Phase1RevisionPhase::ReplacementPending
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::product_surface::{PublicationTargetEvidence, PublicationTargetPolicy};
+
+    #[test]
+    fn revision_branch_debug_redacts_endpoints_and_fingerprints() {
+        let fingerprint = "private-delivery-fingerprint";
+        let endpoint = "wss://private-delivery.example";
+        let branch = Phase1RevisionBranchStatus {
+            stopped: false,
+            can_resume: true,
+            can_cancel: true,
+            targets: Some(PublicationTargetDetails {
+                requires_delivery: true,
+                policy: PublicationTargetPolicy::Required(vec![fingerprint.into()]),
+                targets: vec![PublicationTargetEvidence {
+                    fingerprint: fingerprint.into(),
+                    endpoint: endpoint.into(),
+                    attempted: true,
+                    accepted: true,
+                    delivered: false,
+                    rejected: false,
+                    uncertain: false,
+                    read_back_observed_at_unix_ms: None,
+                }],
+                read_back_available: false,
+                read_back_complete: false,
+            }),
+            may_have_effect: true,
+            can_reconcile: true,
+        };
+        let debug = format!("{branch:?}");
+        assert!(!debug.contains(fingerprint));
+        assert!(!debug.contains(endpoint));
+        assert!(debug.contains("target_count: Some(1)"));
+        assert!(debug.contains("can_resume: true"));
+    }
 }

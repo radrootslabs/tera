@@ -1,10 +1,12 @@
 //! Current revision evidence and permitted local actions.
+use std::fmt;
+
 use crate::{FfiDraftStatusRecord, FfiPublicationTargetDetails, MOBILE_FFI_SCHEMA_VERSION};
 use tera_core::runtime::product_surface::{
     Phase1RevisionBranchStatus, Phase1RevisionPhase, Phase1RevisionPolicy, Phase1RevisionStatus,
 };
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiRevisionTargetRecord {
     pub card_id: String,
     pub source_event_id: String,
@@ -12,12 +14,36 @@ pub struct FfiRevisionTargetRecord {
     pub author_public_key: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+impl fmt::Debug for FfiRevisionTargetRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiRevisionTargetRecord")
+            .field("has_source_address", &self.source_address.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiRevisionBranchRecord {
     pub stopped: bool,
     pub can_resume: bool,
     pub can_cancel: bool,
     pub targets: Option<FfiPublicationTargetDetails>,
+}
+
+impl fmt::Debug for FfiRevisionBranchRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiRevisionBranchRecord")
+            .field("stopped", &self.stopped)
+            .field("can_resume", &self.can_resume)
+            .field("can_cancel", &self.can_cancel)
+            .field(
+                "target_count",
+                &self.targets.as_ref().map(|value| value.targets.len()),
+            )
+            .finish_non_exhaustive()
+    }
 }
 
 impl From<&Phase1RevisionBranchStatus> for FfiRevisionBranchRecord {
@@ -47,7 +73,7 @@ pub enum FfiRevisionPhase {
     Cancelled,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiRevisionStatusRecord {
     pub schema_version: u16,
     pub operation_id: String,
@@ -60,6 +86,21 @@ pub struct FfiRevisionStatusRecord {
     pub retraction_progress: Option<FfiRevisionBranchRecord>,
     pub can_resume: bool,
     pub can_cancel: bool,
+}
+
+impl fmt::Debug for FfiRevisionStatusRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiRevisionStatusRecord")
+            .field("schema_version", &self.schema_version)
+            .field("policy", &self.policy)
+            .field("phase", &self.phase)
+            .field("replacement_progress", &self.replacement_progress)
+            .field("retraction_progress", &self.retraction_progress)
+            .field("can_resume", &self.can_resume)
+            .field("can_cancel", &self.can_cancel)
+            .finish_non_exhaustive()
+    }
 }
 
 impl From<Phase1RevisionStatus> for FfiRevisionStatusRecord {

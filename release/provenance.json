@@ -2,7 +2,7 @@
   "artifacts": {
     "app_api_sha256": "020924097c0d7efc33128cb8fd3d3b2026d95f57c44da71880e585aff80f070b",
     "ffi_api_sha256": "ebf3a8ac204361fd7a7c99f30437c1a966739bcddee1ed497f2583d4e08d42e5",
-    "ffi_provenance_sha256": "9e5a54977b6661b57215c4834b7ae5a62e76f994c69495b64b7dcd553de0b15c",
+    "ffi_provenance_sha256": "4461a58b6bc12915623112bfd29431e48b3bb914aa54c62c0a4ae205c8dafb77",
     "info_plist_sha256": "b55010dd73b34bf5ad910a888be0ea1ae45f2a5c14329fa6a57059a317bdbd42",
     "privacy_manifest_sha256": "0f2103257ba596fbcaeb1d6a4dffe3ae021e84c010178852c6bf500a8cfb0f19",
     "sbom_sha256": "e27d4e0fda1fd3cdacb8b43eaadcbab2ee17a0c5685b16494a03bdec117d39e7",
@@ -1318,7 +1318,7 @@
     "lib_revision": "05195328a9c6418704f72d8a9e490db2a7deac2f",
     "source_date_epoch": 1787871027,
     "swift_package_lock_sha256": "69acdbd4f1ff3a5a4dd5829cbf1cd13d24bddfa94b7715e7c383ef577da998a3",
-    "tera_ffi_source_tree": "75fb81dbd82b8be0c6d240cfb9030165fff2739a",
+    "tera_ffi_source_tree": "3c3c68a5e585bddbecc907cd478c55c8c63850a8",
     "xcode_package_lock_sha256": "cfdbe6483d1e93990ae13f52298135dfba29786686d736067618142853e84b9f"
   },
   "version": "0.1.0-alpha"

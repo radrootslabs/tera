@@ -155,7 +155,7 @@ mod reconciliation_tests;
 #[path = "today_performance_tests.rs"]
 mod performance_tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "mobile-social"))]
 #[path = "today_restore_scope_tests.rs"]
 mod restore_scope_tests;
 

@@ -48,6 +48,7 @@ use crate::runtime::TeraRuntime;
 
 mod advance;
 mod coordinate;
+mod diagnostics;
 mod key_removal;
 mod profile;
 mod retraction;
@@ -123,7 +124,7 @@ pub enum Phase1DraftEventTiming {
 }
 
 /// Secret-free, restart-safe media fields retained with an Add form.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase1DraftMediaSnapshot {
     pub opaque_reference: String,
@@ -138,7 +139,7 @@ pub struct Phase1DraftMediaSnapshot {
 }
 
 /// Immutable, validated presentation input used to reopen a durable draft.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase1DraftFormSnapshot {
     pub command_type: AddCommandType,
@@ -228,7 +229,7 @@ pub enum Phase1MediaStage {
 }
 
 /// Exact local and remote identity of one Add media prerequisite.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase1MediaPrerequisite {
     local_reference: String,
@@ -426,7 +427,7 @@ impl Phase1CancellationPolicy {
 }
 
 /// Exact relay and deadline intent frozen before an operation is prepared.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase1QueuePolicy {
     relay_urls: Vec<String>,
@@ -522,7 +523,7 @@ impl Phase1ExistingDraft {
 
 /// One typed Add save intent. Rust supplies the creation identifier and all
 /// policy timestamps; a caller can only name an existing revision to replace.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 pub struct Phase1AddIntent {
     command: Phase1AddCommand,
     media: Vec<Phase1MediaPrerequisite>,
@@ -647,7 +648,7 @@ impl Phase1NativeUploadJob {
 }
 
 /// Existing published card selected for one lossless revision operation.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase1RevisionTarget {
     command_type: AddCommandType,
@@ -788,7 +789,7 @@ pub enum Phase1RevisionPolicy {
 
 /// One complete replacement intent. The form is the canonical lossless reopen
 /// snapshot; the command is its validated authored representation.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 pub struct Phase1ReviseIntent {
     target: Phase1RevisionTarget,
     command: Phase1AddCommand,
@@ -831,7 +832,7 @@ impl Phase1ReviseIntent {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Phase1RevisionRecord {
     target: Phase1RevisionTarget,
@@ -850,7 +851,7 @@ pub enum Phase1RevisionPhase {
     Cancelled,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Phase1RevisionStatus {
     replacement: Phase1DraftStatus,
     retraction: Option<Phase1DraftStatus>,
@@ -865,7 +866,7 @@ pub struct Phase1RevisionStatus {
 
 /// Durable kind-0 profile publication state. The profile fields remain inside
 /// the canonical authored plan and are never duplicated in outbox metadata.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Phase1ProfileStatus {
     draft: AuthoredDraft,
     state: Phase1OutboxState,
@@ -947,7 +948,7 @@ impl Phase1OutboxState {
 }
 
 /// Current reconstructable product view of one Add draft.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 pub struct Phase1DraftStatus {
     draft: AuthoredDraft,
     kind: Phase1DraftKind,
@@ -1058,7 +1059,7 @@ pub enum Phase1DraftError {
     ProfileMediaUnverified,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Phase1DraftPayload {
     schema_version: u16,
@@ -1078,7 +1079,7 @@ struct Phase1DraftPayload {
     revision_parent_draft_id: Option<[u8; 16]>,
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Phase1ProfilePayload {
     schema_version: u16,

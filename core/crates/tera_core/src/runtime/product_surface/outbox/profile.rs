@@ -1,5 +1,7 @@
 //! Canonical baselines and effect admission for interactive profile edits.
 
+use std::fmt;
+
 use super::*;
 use radroots_blossom::descriptor::BlobDescriptor;
 use radroots_event::{
@@ -82,7 +84,6 @@ impl Phase1ProfileBaseline {
 }
 
 /// Editable fields from the canonical visible event or explicit absence.
-#[derive(Debug)]
 pub struct Phase1ProfileEditor {
     pub baseline: Phase1ProfileBaseline,
     pub name: Option<String>,
@@ -90,6 +91,18 @@ pub struct Phase1ProfileEditor {
     pub about: Option<String>,
     pub nip05: Option<String>,
     pub bot: Option<bool>,
+}
+
+impl fmt::Debug for Phase1ProfileEditor {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Phase1ProfileEditor")
+            .field("has_name", &self.name.is_some())
+            .field("has_display_name", &self.display_name.is_some())
+            .field("has_about", &self.about.is_some())
+            .field("has_nip05", &self.nip05.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 /// A new image must carry proof from the SDK's completed upload operation.

@@ -1,5 +1,7 @@
 //! Scoped operation records never masquerade as legacy draft mutation inputs.
 
+use std::fmt;
+
 use crate::{
     FfiComposerDraftRecord, FfiDraftMediaRecord, FfiOperationSettlementRecord, FfiOutboxState,
     FfiPreparedMediaInput, FfiSubmissionReservationRequest, MOBILE_FFI_SCHEMA_VERSION,
@@ -46,11 +48,21 @@ impl From<tera_core::runtime::product_surface::PublicationDeliveryEvidence>
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiSubmissionMediaRecord {
     pub opaque_reference: String,
     pub progress: FfiDraftMediaRecord,
     pub authorizations: Vec<FfiUploadAttemptIdentity>,
+}
+
+impl fmt::Debug for FfiSubmissionMediaRecord {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("FfiSubmissionMediaRecord")
+            .field("progress", &self.progress)
+            .field("authorization_count", &self.authorizations.len())
+            .finish_non_exhaustive()
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
@@ -152,4 +164,37 @@ pub struct FfiSubmissionUploadResponse {
     pub media_type: Option<String>,
     pub content_encoding: Option<String>,
     pub body: Vec<u8>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::FfiMediaStage;
+
+    #[test]
+    fn submission_media_debug_redacts_native_reference_and_authorization_identity() {
+        let media = FfiSubmissionMediaRecord {
+            opaque_reference: "private-native-reference".into(),
+            progress: FfiDraftMediaRecord {
+                schema_version: MOBILE_FFI_SCHEMA_VERSION,
+                url: "https://private-blob.example/media".into(),
+                upload_url: None,
+                stage: FfiMediaStage::Uploading,
+                upload_attempts: 1,
+                verified_at_unix_ms: None,
+                possible_orphan: false,
+                orphan_reason_code: None,
+                orphan_recorded_at_unix_ms: None,
+            },
+            authorizations: vec![FfiUploadAttemptIdentity {
+                operation_id: "private-authorization-operation".into(),
+                revision: Some(1),
+                expiration_unix_s: 1_800_000_000,
+            }],
+        };
+        let debug = format!("{media:?}");
+        assert!(!debug.contains("private-"));
+        assert!(debug.contains("stage: Uploading"));
+        assert!(debug.contains("authorization_count: 1"));
+    }
 }

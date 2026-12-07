@@ -1,6 +1,6 @@
 //! Opaque, secret-free host signing bridge.
 
-use std::sync::Arc;
+use std::{fmt, sync::Arc};
 
 use radroots_event::{SignedEvent, wire::v1::Nip01EventWire};
 use radroots_signing::{
@@ -39,7 +39,7 @@ pub enum HostSigningPurpose {
     BlossomUpload,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct HostSigningRequest {
     pub schema_version: u16,
     pub operation_kind: String,
@@ -69,7 +69,7 @@ pub enum HostSigningOutcome {
     Failed,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct HostSigningResult {
     pub schema_version: u16,
     pub outcome: HostSigningOutcome,
@@ -81,6 +81,30 @@ pub struct HostSigningResult {
     /// Host completion time, or zero when unavailable. Authored signed evidence
     /// may be verified with a separate local observation; strict receipts require time.
     pub completed_at_unix_ms: u64,
+}
+
+impl fmt::Debug for HostSigningRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HostSigningRequest")
+            .field("schema_version", &self.schema_version)
+            .field("purpose", &self.purpose)
+            .field("kind", &self.kind)
+            .field("tag_count", &self.tags.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl fmt::Debug for HostSigningResult {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HostSigningResult")
+            .field("schema_version", &self.schema_version)
+            .field("outcome", &self.outcome)
+            .field("purpose", &self.purpose)
+            .field("has_signature", &self.signature_hex.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 #[uniffi::export(callback_interface)]
@@ -297,6 +321,43 @@ fn now_unix_ms() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn signing_debug_redacts_authored_content_and_signing_evidence() {
+        let request = HostSigningRequest {
+            schema_version: 1,
+            operation_kind: "private-operation-kind".into(),
+            operation_id: "private-operation-id".into(),
+            artifact_id: "private-artifact-id".into(),
+            signer_request_id: "private-request-id".into(),
+            public_key: "private-author-key".into(),
+            purpose: HostSigningPurpose::NostrEvent,
+            deadline_unix_ms: 1_800_000_000_000,
+            event_id_digest: vec![42; 32],
+            expected_event_id: "private-event-id".into(),
+            created_at_unix_s: 1_800_000_000,
+            kind: 1,
+            tags: vec![vec!["location".into(), "private-signing-tag".into()]],
+            content: "private-signing-content".into(),
+        };
+        let result = HostSigningResult {
+            schema_version: request.schema_version,
+            outcome: HostSigningOutcome::Signed,
+            operation_id: request.operation_id.clone(),
+            signer_request_id: request.signer_request_id.clone(),
+            public_key: request.public_key.clone(),
+            purpose: request.purpose,
+            signature_hex: Some("private-signature".into()),
+            completed_at_unix_ms: request.deadline_unix_ms,
+        };
+        let summary = format!("{request:?} {result:?}");
+        assert!(!summary.contains("private-"));
+        assert!(!summary.contains("event_id_digest"));
+        assert!(summary.contains("purpose: NostrEvent"));
+        assert!(summary.contains("tag_count: 1"));
+        assert!(summary.contains("outcome: Signed"));
+        assert!(summary.contains("has_signature: true"));
+    }
 
     struct StatusHost {
         schema_version: u16,

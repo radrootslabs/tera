@@ -2,7 +2,7 @@
 
 mod publication;
 
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, fmt};
 
 use radroots_event::{
     media::AuthoredImage,
@@ -654,8 +654,16 @@ impl Default for LocalStoragePolicy {
 }
 
 /// Complete replacement command for the adopted kind-0 metadata surface.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 pub struct ProfileMetadataCommand(AuthoredProfile);
+
+impl fmt::Debug for ProfileMetadataCommand {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ProfileMetadataCommand")
+            .finish_non_exhaustive()
+    }
+}
 
 impl ProfileMetadataCommand {
     #[allow(clippy::too_many_arguments)]

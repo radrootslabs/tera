@@ -41,6 +41,7 @@ pub use viewer_calendar::{FfiViewerCalendarContext, TODAY_PAGE_FFI_SCHEMA_VERSIO
 mod calendar;
 pub use calendar::{FfiCalendarTiming, FfiCivilDate, TODAY_CARD_FFI_SCHEMA_VERSION};
 
+mod draft_debug;
 mod local_network_debug;
 #[cfg(test)]
 mod native_upload_job_tests;
@@ -1111,7 +1112,7 @@ pub enum FfiEventTimingKind {
     Timed,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiPreparedMediaInput {
     pub schema_version: u16,
     pub opaque_reference: String,
@@ -1125,7 +1126,7 @@ pub struct FfiPreparedMediaInput {
     pub prepared_at_unix_s: u64,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiAddDraftInput {
     pub schema_version: u16,
     pub command_type: FfiAddCommandType,
@@ -1149,7 +1150,7 @@ pub struct FfiAddDraftInput {
     pub media: Vec<FfiPreparedMediaInput>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiRetractionDraftInput {
     pub schema_version: u16,
     pub command_type: FfiAddCommandType,
@@ -1160,7 +1161,7 @@ pub struct FfiRetractionDraftInput {
     pub reason: String,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiBlossomUploadInput {
     pub schema_version: u16,
     pub draft_id: String,
@@ -1178,7 +1179,7 @@ pub struct FfiBlossomUploadInput {
 }
 
 /// Minimal host input for a Rust-planned exact-byte upload attempt.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiBlossomUploadIntent {
     pub schema_version: u16,
     pub draft_id: String,
@@ -1210,7 +1211,7 @@ impl std::fmt::Debug for FfiNativeUploadJobRecord {
     }
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, uniffi::Record)]
 pub struct FfiNativeUploadCompletionInput {
     pub schema_version: u16,
     pub draft_id: String,
@@ -1752,7 +1753,7 @@ impl From<Phase1MediaStage> for FfiMediaStage {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiDraftMediaRecord {
     pub schema_version: u16,
     pub url: String,
@@ -1818,7 +1819,7 @@ impl From<Phase1DraftKind> for FfiDraftKind {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiDraftFormMediaRecord {
     pub schema_version: u16,
     pub opaque_reference: String,
@@ -1850,7 +1851,7 @@ impl From<&Phase1DraftMediaSnapshot> for FfiDraftFormMediaRecord {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiDraftFormRecord {
     pub schema_version: u16,
     pub command_type: FfiAddCommandType,
@@ -1993,7 +1994,7 @@ impl FfiCancellationPolicy {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[derive(Clone, Eq, PartialEq, uniffi::Record)]
 pub struct FfiQueuePolicyRecord {
     pub schema_version: u16,
     pub relay_urls: Vec<String>,
@@ -2559,6 +2560,74 @@ mod tests {
             food_status: None,
             media: Vec::new(),
         }
+    }
+
+    #[test]
+    fn native_draft_and_upload_debug_redacts_raw_media_and_response_body() {
+        let bytes = png(2, 2);
+        let mut file = tempfile::NamedTempFile::new().expect("synthetic media file");
+        file.write_all(&bytes).expect("write synthetic media");
+        let mut draft = photo_input(
+            u64::try_from(file.as_file().as_raw_fd()).expect("valid descriptor"),
+            &bytes,
+            "private-media-digest".into(),
+        );
+        draft.content = "private-draft-text".into();
+        draft.location = Some("private-draft-location".into());
+        draft.media[0].opaque_reference = "private-media-reference".into();
+        draft.media[0].alt = "private-media-alt".into();
+        let summary = format!("{draft:?} {:?}", draft.media[0]);
+        for canary in [
+            "private-media-digest",
+            "private-draft-text",
+            "private-draft-location",
+            "private-media-reference",
+            "private-media-alt",
+        ] {
+            assert!(!summary.contains(canary));
+        }
+        assert!(summary.contains("command_type: CreatePhotoUpdate"));
+        assert!(summary.contains("media_count: 1"));
+
+        let completion = FfiNativeUploadCompletionInput {
+            schema_version: MOBILE_FFI_SCHEMA_VERSION,
+            draft_id: "private-upload-draft".into(),
+            expected_revision: 2,
+            media: draft.media.pop().expect("one synthetic medium"),
+            status_code: 200,
+            response_media_type: Some("private-response-metadata".into()),
+            response_content_encoding: None,
+            response_body: b"private-response-body".to_vec(),
+        };
+        let summary = format!("{completion:?}");
+        assert!(!summary.contains("response_body"));
+        assert!(!summary.contains("private-upload-draft"));
+        assert!(!summary.contains("private-response-metadata"));
+        assert!(summary.contains("status_code: 200"));
+        assert!(summary.contains("response_byte_count: 21"));
+    }
+
+    #[test]
+    fn queue_policy_debug_redacts_relay_endpoints_across_native_conversion() {
+        let relay = "wss://private-relay.example";
+        let input = FfiQueuePolicyRecord {
+            schema_version: MOBILE_FFI_SCHEMA_VERSION,
+            relay_urls: vec![relay.into()],
+            satisfaction: FfiRelaySatisfaction::AnyAccepted,
+            delivery_deadline_unix_ms: 1_800_000_000_000,
+            cancellation: FfiCancellationPolicy::LocalCooperative,
+        };
+        let native = format!("{input:?}");
+        let core = Phase1QueuePolicy::try_from(input).expect("valid relay policy");
+        let converted = format!("{core:?}");
+        for debug in [native, converted] {
+            assert!(!debug.contains(relay));
+            assert!(debug.contains("relay_count: 1"));
+            assert!(debug.contains("satisfaction: AnyAccepted"));
+            assert!(debug.contains("cancellation: LocalCooperative"));
+        }
+        let encoded = serde_json::to_value(core).expect("persist the relay policy");
+        assert_eq!(encoded["relay_urls"][0], relay);
     }
 
     #[test]
