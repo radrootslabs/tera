@@ -832,10 +832,16 @@
         "sha256": "474922966a9739a7e07b5088427d4ebd2e0b4cec2da7d9b8f93ec6a76b44dc15"
       },
       "core/crates/tera_bindgen/src/main.rs": {
-        "bytes": 304,
-        "git_blob": "c3d6adbb890cc389bb936207bfa5d435611a9037",
+        "bytes": 48,
+        "git_blob": "f6cff6cf1d99f5cd651e48956141b0c99c504fa8",
         "mode": "100644",
-        "sha256": "e001263dc1954463105b8668eb3cfb7b8142f2dd3d78430d96de40e0c1c1e0bc"
+        "sha256": "55a5501b6239f6f219489db85de7ead6d2bf0c927f4fa1cfd674779e33d59c31"
+      },
+      "core/crates/tera_bindgen/tests/cli.rs": {
+        "bytes": 1089,
+        "git_blob": "4afa96de011723e0183806a3dbe8cde06cd76b1c",
+        "mode": "100644",
+        "sha256": "c98aba61e5fe30371adb386c8db2b4e87c83a9b2e25cacea13bc3e7948027033"
       },
       "core/crates/tera_core/Cargo.toml": {
         "bytes": 2562,
@@ -2710,10 +2716,10 @@
         "sha256": "692729e0e7bb0f2f63a5afa8a65f4d456687b80613743f268fedcf6bd47fc6d1"
       },
       "core/crates/tera_ffi/src/lib.rs": {
-        "bytes": 2127,
-        "git_blob": "15be68e23785c54ac5ec57c72e6a76b2275cb51d",
+        "bytes": 1651,
+        "git_blob": "3ec660da0d8f5b89a75475c7971440e45588dac9",
         "mode": "100644",
-        "sha256": "d9eccaf768ee3907498b399c317ad5a2e26d73e345cf55a952eabe4f5c508775"
+        "sha256": "2f21f3f52459a3e52e3b4bd5ff1703b269d907a5e2e0b5b98bf64fdd530b4f00"
       },
       "core/crates/tera_ffi/src/logging.rs": {
         "bytes": 9488,
@@ -3076,10 +3082,10 @@
         "sha256": "e0d61a4ea676c41770c9c0a1ec45c020d6ca5b30ad1395f223955511b556eeb9"
       },
       "core/crates/tera_wasm/src/lib.rs": {
-        "bytes": 1892,
-        "git_blob": "4330d40c61c620336c2fc4793470f18a81fa5bde",
+        "bytes": 1433,
+        "git_blob": "880a962dfa867f7c7d9d2763e14f74a5ba1328aa",
         "mode": "100644",
-        "sha256": "a09d6144bec7938c48781a7648ce40ebac62a47fd5a093477727c1bdf746ed16"
+        "sha256": "da50200f7db9a131289133d208f64de2468d2decffcc6e16e4d24990c3ba81fe"
       },
       "core/fixtures/application_backup_policy_v1.json": {
         "bytes": 1181,
@@ -3742,10 +3748,10 @@
         "sha256": "e3f34d71911651b2c3fc070fe1398fefd565d7101bc0a918ca768f48b56a029d"
       },
       "scripts/test_xcode_selection.py": {
-        "bytes": 34002,
-        "git_blob": "245c10b236e78c41b29efb978f208fdd03377d0d",
+        "bytes": 34163,
+        "git_blob": "1de4d8e89c9441dc4a6413c74602479362644427",
         "mode": "100644",
-        "sha256": "41ab085d0c13855973aad59dcdb0e7ab9e2a198e8880f816e72b3247b64012bd"
+        "sha256": "edb086a834395e3c2ef054a6ce9f6072cdab2600227f51d2a5186e1fe3c6f51c"
       },
       "scripts/unittest_report.py": {
         "bytes": 27817,
@@ -3785,6 +3791,6 @@
       }
     },
     "policy": "staged_inputs",
-    "tree": "3c3c68a5e585bddbecc907cd478c55c8c63850a8"
+    "tree": "0d3dee4d611f2057547662ccca38cf1f15863bdb"
   }
 }

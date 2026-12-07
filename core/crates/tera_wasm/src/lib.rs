@@ -8,17 +8,9 @@ pub fn tera_build_info_json() -> String {
         .expect("static build information must serialize")
 }
 
-#[allow(
-    clippy::if_same_then_else,
-    reason = "coverage probe intentionally exercises both paths with a stable value"
-)]
-pub fn coverage_branch_probe(input: bool) -> &'static str {
-    if input { "tera_wasm" } else { "tera_wasm" }
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{coverage_branch_probe, tera_build_info_json};
+    use super::tera_build_info_json;
 
     #[test]
     fn tera_build_info_json_contains_runtime_keys() {
@@ -52,11 +44,5 @@ mod tests {
             ]
         );
         assert_eq!(value["crate_version"], env!("CARGO_PKG_VERSION"));
-    }
-
-    #[test]
-    fn coverage_branch_probe_hits_both_paths() {
-        assert_eq!(coverage_branch_probe(true), "tera_wasm");
-        assert_eq!(coverage_branch_probe(false), "tera_wasm");
     }
 }
