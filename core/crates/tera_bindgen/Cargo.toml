@@ -16,8 +16,8 @@ include = ["src/**", "Cargo.toml"]
 name = "tera_bindgen"
 path = "src/main.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage_nightly)'] }
+[lints]
+workspace = true
 
 [dependencies]
 uniffi = { workspace = true, features = ["cli", "cargo-metadata"] }

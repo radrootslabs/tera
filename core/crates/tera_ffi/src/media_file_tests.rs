@@ -19,10 +19,16 @@ fn still_owns_fixture(fd: RawFd, metadata: &std::fs::Metadata) -> bool {
     let mut status = std::mem::MaybeUninit::<libc::stat>::uninit();
     // SAFETY: fstat accepts an integer descriptor, writes only to valid storage,
     // and reports a descriptor that was already closed as an error.
-    if unsafe { libc::fstat(fd, status.as_mut_ptr()) } != 0 {
+    #[expect(
+        unsafe_code,
+        reason = "inspect the test descriptor without taking ownership"
+    )]
+    let result = unsafe { libc::fstat(fd, status.as_mut_ptr()) };
+    if result != 0 {
         return false;
     }
     // SAFETY: a successful fstat initialized the complete result.
+    #[expect(unsafe_code, reason = "read the initialized descriptor status")]
     let status = unsafe { status.assume_init() };
     i128::from(status.st_dev) == i128::from(metadata.dev())
         && i128::from(status.st_ino) == i128::from(metadata.ino())
@@ -35,6 +41,7 @@ fn admission_owns_cloexec_duplicate_and_preserves_caller_offset() {
     let admitted = owner(original.as_file());
     assert_ne!(admitted.file.as_raw_fd(), original.as_raw_fd());
     // SAFETY: admitted owns this live descriptor for the complete inspection.
+    #[expect(unsafe_code, reason = "read the test descriptor's close-on-exec flag")]
     let flags = unsafe { libc::fcntl(admitted.file.as_raw_fd(), libc::F_GETFD) };
     assert_ne!(flags & libc::FD_CLOEXEC, 0);
     assert_eq!(admitted.read(8).unwrap(), b"original");
@@ -52,10 +59,12 @@ fn descriptor_replacement_cannot_change_admitted_file() {
     let admitted = owner(original.as_file());
     // SAFETY: both slots are owned by this test. dup2 atomically closes and
     // replaces only original's slot, whose sole RAII owner remains original.
-    assert_eq!(
-        unsafe { libc::dup2(replacement.as_raw_fd(), original.as_raw_fd()) },
-        original.as_raw_fd()
-    );
+    #[expect(
+        unsafe_code,
+        reason = "replace the descriptor slot owned by this fixture"
+    )]
+    let replaced = unsafe { libc::dup2(replacement.as_raw_fd(), original.as_raw_fd()) };
+    assert_eq!(replaced, original.as_raw_fd());
     let mut current = String::new();
     original.read_to_string(&mut current).unwrap();
     assert_eq!(current, "replaced");

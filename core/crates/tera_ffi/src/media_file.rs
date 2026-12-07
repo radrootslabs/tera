@@ -89,23 +89,37 @@ fn acquire(file_descriptor: u64, byte_size: u64) -> Result<File, TeraAppError> {
         .map_err(|_| TeraAppError::invalid_argument("media_handle_unavailable"))?;
     // SAFETY: fcntl accepts an integer descriptor and reports invalid handles.
     // Only the successful duplicate becomes an owned Rust descriptor.
+    #[expect(
+        unsafe_code,
+        reason = "duplicate the foreign descriptor with close-on-exec"
+    )]
     let duplicate = unsafe { libc::fcntl(original, libc::F_DUPFD_CLOEXEC, 0) };
     if duplicate < 0 {
         return Err(TeraAppError::invalid_argument("media_handle_unavailable"));
     }
     // SAFETY: a successful F_DUPFD_CLOEXEC returns a new descriptor owned by
     // this call. Every later failure drops File and releases that duplicate.
+    #[expect(
+        unsafe_code,
+        reason = "transfer the new descriptor into Rust ownership"
+    )]
     let file = File::from(unsafe { OwnedFd::from_raw_fd(duplicate) });
     validate_size(&file, byte_size)?;
     // SAFETY: File owns a live descriptor. These calls inspect access and
     // seekability without changing the shared file position.
+    #[expect(unsafe_code, reason = "read access flags on the owned descriptor")]
     let flags = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GETFL) };
     if flags < 0 || flags & libc::O_ACCMODE == libc::O_WRONLY {
         return Err(TeraAppError::invalid_argument("media_handle_unavailable"));
     }
     // SAFETY: the owned descriptor remains live and SEEK_CUR with offset zero
     // leaves the caller's file position unchanged.
-    if unsafe { libc::lseek(file.as_raw_fd(), 0, libc::SEEK_CUR) } < 0 {
+    #[expect(
+        unsafe_code,
+        reason = "check seekability without moving the caller's offset"
+    )]
+    let position = unsafe { libc::lseek(file.as_raw_fd(), 0, libc::SEEK_CUR) };
+    if position < 0 {
         return Err(TeraAppError::invalid_argument("media_handle_unavailable"));
     }
     Ok(file)

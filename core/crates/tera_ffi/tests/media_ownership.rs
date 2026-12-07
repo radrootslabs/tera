@@ -112,10 +112,12 @@ async fn actual_runtime_ignores_reused_descriptor_before_first_poll() {
     let replacement = std::fs::File::open(replacement.path()).unwrap();
     // SAFETY: this test exclusively owns both live descriptors; original
     // remains the only RAII owner of the atomically replaced target slot.
-    assert_eq!(
-        unsafe { libc::dup2(replacement.as_raw_fd(), original.as_raw_fd()) },
-        original.as_raw_fd()
-    );
+    #[expect(
+        unsafe_code,
+        reason = "replace the descriptor slot owned by this fixture"
+    )]
+    let replaced = unsafe { libc::dup2(replacement.as_raw_fd(), original.as_raw_fd()) };
+    assert_eq!(replaced, original.as_raw_fd());
     let mut observed = String::new();
     original.read_to_string(&mut observed).unwrap();
     assert_eq!(observed, "wrong recycled descriptor");

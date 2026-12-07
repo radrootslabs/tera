@@ -22,9 +22,9 @@
         "sha256": "3ed9b7ece2f86e5b5d1ddc6ecbb97deb49c46ca2ea91a930eaec1b580232345c"
       },
       {
-        "bytes": 101469880,
+        "bytes": 101469560,
         "path": "TeraFFI.xcframework/ios-arm64-simulator/libtera_ffi.a",
-        "sha256": "77efb775d94992b29ff538e35ade2b4fdfa771612710ac7a5e55510961e55c74"
+        "sha256": "d4003db4ded12b3fdae68762aeb390a7d8b4196169231c59ef486e747d97d627"
       },
       {
         "bytes": 107334,
@@ -37,9 +37,9 @@
         "sha256": "3ed9b7ece2f86e5b5d1ddc6ecbb97deb49c46ca2ea91a930eaec1b580232345c"
       },
       {
-        "bytes": 101596480,
+        "bytes": 101596120,
         "path": "TeraFFI.xcframework/ios-arm64/libtera_ffi.a",
-        "sha256": "8aa654d6e5628515bbd43215806795df1fc67bf03feccab949333b385eb61259"
+        "sha256": "73836a0b97c21db50590b328b8b158112ae22cd4f4e23c6caaa41557f3060e8c"
       },
       {
         "bytes": 66514,
@@ -82,14 +82,14 @@
         "sha256": "b5198ae9dd873c6250903773c466ec0d22f5922a3c19a3f99f10bdbbb1151345"
       },
       {
-        "bytes": 101469880,
+        "bytes": 101469560,
         "path": "native/aarch64-apple-ios-sim/libtera_ffi.a",
-        "sha256": "77efb775d94992b29ff538e35ade2b4fdfa771612710ac7a5e55510961e55c74"
+        "sha256": "d4003db4ded12b3fdae68762aeb390a7d8b4196169231c59ef486e747d97d627"
       },
       {
-        "bytes": 101596480,
+        "bytes": 101596120,
         "path": "native/aarch64-apple-ios/libtera_ffi.a",
-        "sha256": "8aa654d6e5628515bbd43215806795df1fc67bf03feccab949333b385eb61259"
+        "sha256": "73836a0b97c21db50590b328b8b158112ae22cd4f4e23c6caaa41557f3060e8c"
       },
       {
         "bytes": 17084,
@@ -99,17 +99,17 @@
       {
         "bytes": 180030,
         "path": "source/aarch64-apple-darwin.json",
-        "sha256": "08772a2997d570edfae4727dbce365eb8ff0d28bba86e13e100b9d9b01460fc2"
+        "sha256": "9800872ac446be9a927fab5d843d95afc829b30235d479cdd976e5dae0f962fa"
       },
       {
         "bytes": 179955,
         "path": "source/aarch64-apple-ios-sim.json",
-        "sha256": "7515c301d0c156a8a2de1ed1b94c27e12b70bf2fa34b8139ecf11115311c8a54"
+        "sha256": "5a543cd095ab51e995d22dc691bfa93465300d74d39b316a890ba8f2f56cdf73"
       },
       {
         "bytes": 179925,
         "path": "source/aarch64-apple-ios.json",
-        "sha256": "b96712c1fe3beb8df181dc4c78246cf61e14b23a733c92a10916dbc65b3e7ef1"
+        "sha256": "42237e8040eaef780b933fecb9e9617ebd0a1329da00866cb1d62b0fff55e82a"
       }
     ],
     "language": "swift",
@@ -128,7 +128,7 @@
     "schema": "radroots.artifact-manifest.v3",
     "source": {
       "repository": "https://github.com/radrootslabs/tera",
-      "tree": "0d3dee4d611f2057547662ccca38cf1f15863bdb"
+      "tree": "b75f1e8c251b536c676b64799943106be27882c1"
     },
     "source_records": {
       "aarch64-apple-darwin": "source/aarch64-apple-darwin.json",
@@ -155,9 +155,9 @@
       "sha256": "3ed9b7ece2f86e5b5d1ddc6ecbb97deb49c46ca2ea91a930eaec1b580232345c"
     },
     {
-      "bytes": 101469880,
+      "bytes": 101469560,
       "path": "Tera/Frameworks/TeraFFI.xcframework/ios-arm64-simulator/libtera_ffi.a",
-      "sha256": "77efb775d94992b29ff538e35ade2b4fdfa771612710ac7a5e55510961e55c74"
+      "sha256": "d4003db4ded12b3fdae68762aeb390a7d8b4196169231c59ef486e747d97d627"
     },
     {
       "bytes": 107334,
@@ -170,9 +170,9 @@
       "sha256": "3ed9b7ece2f86e5b5d1ddc6ecbb97deb49c46ca2ea91a930eaec1b580232345c"
     },
     {
-      "bytes": 101596480,
+      "bytes": 101596120,
       "path": "Tera/Frameworks/TeraFFI.xcframework/ios-arm64/libtera_ffi.a",
-      "sha256": "8aa654d6e5628515bbd43215806795df1fc67bf03feccab949333b385eb61259"
+      "sha256": "73836a0b97c21db50590b328b8b158112ae22cd4f4e23c6caaa41557f3060e8c"
     },
     {
       "bytes": 716361,
@@ -197,17 +197,17 @@
     {
       "bytes": 180030,
       "path": "TeraFFI/source/aarch64-apple-darwin.json",
-      "sha256": "08772a2997d570edfae4727dbce365eb8ff0d28bba86e13e100b9d9b01460fc2"
+      "sha256": "9800872ac446be9a927fab5d843d95afc829b30235d479cdd976e5dae0f962fa"
     },
     {
       "bytes": 179955,
       "path": "TeraFFI/source/aarch64-apple-ios-sim.json",
-      "sha256": "7515c301d0c156a8a2de1ed1b94c27e12b70bf2fa34b8139ecf11115311c8a54"
+      "sha256": "5a543cd095ab51e995d22dc691bfa93465300d74d39b316a890ba8f2f56cdf73"
     },
     {
       "bytes": 179925,
       "path": "TeraFFI/source/aarch64-apple-ios.json",
-      "sha256": "b96712c1fe3beb8df181dc4c78246cf61e14b23a733c92a10916dbc65b3e7ef1"
+      "sha256": "42237e8040eaef780b933fecb9e9617ebd0a1329da00866cb1d62b0fff55e82a"
     }
   ],
   "schema": "tera.installed-native-artifacts.v2"
