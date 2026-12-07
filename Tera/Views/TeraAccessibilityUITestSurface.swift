@@ -32,6 +32,8 @@
               revise: { _ in }, retract: { _ in }
             )
             .environmentObject(stores.visibility)
+          } else if scenario == "author-visibility" {
+            visibilitySettings(stores.visibility)
           } else {
             TeraRootShell(snapshot: snapshot, stores: stores)
           }
@@ -55,6 +57,19 @@
           .buttonStyle(.borderedProminent)
         }
       }
+    }
+
+    private func visibilitySettings(_ store: TeraVisibilityStore) -> some View {
+      let author = "c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5"
+      return NavigationStack {
+        Form {
+          TeraVisibilitySettingsSection()
+        }
+        .navigationTitle("Visibility")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { TeraAuthorVisibilityMenu(author: author) }
+      }
+      .environmentObject(store)
     }
   }
 

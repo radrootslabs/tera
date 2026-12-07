@@ -203,6 +203,8 @@ targets:
     sources:
       - path: TeraUITests/TeraRootShellUITests.swift
       - path: TeraUITests/TeraAccessibilityUITests.swift
+      - path: TeraUITests/TeraAccessibilityTestApplication.swift
+      - path: TeraUITests/TeraAuthorVisibilityUITests.swift
       - path: TeraUITests/TeraAccessibilityAudit.swift
       - path: TeraUITests/TeraAccessibilityAuditPolicyUITests.swift
       - path: TeraUITests/TeraEditingProtectionUITests.swift

@@ -205,22 +205,7 @@ private extension TeraAccessibilityUITests {
   }
 
   func launch(scenario: String = "forms", form: String = "Update") -> XCUIApplication {
-    continueAfterFailure = false
-    _ = TeraAccessibilitySettings.setSystemReduceMotion(true, restoring: self)
-    let app = XCUIApplication()
-    app.launchEnvironment["TERA_IOS_UI_TEST_SHELL"] = "1"
-    app.launchEnvironment["TERA_IOS_UI_TEST_ACCESSIBILITY"] = scenario
-    app.launchEnvironment["TERA_IOS_UI_TEST_FORM"] = form
-    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-    app.launch()
-    let root = app.otherElements["tera.test.accessibility.root"]
-    XCTAssertTrue(root.waitForExistence(timeout: 5))
-    let environment = XCTAttachment(string: "Observed presentation environment: \(root.value ?? "missing")")
-    environment.lifetime = .keepAlways
-    add(environment)
-    XCTAssertEqual(root.value as? String, "text=accessibility5; reduceMotion=true")
-    return app
+    TeraAccessibilityTestApplication.launch(scenario: scenario, form: form, restoring: self)
   }
 
   func verifyEditingFocus(_ app: XCUIApplication, type: String) {
