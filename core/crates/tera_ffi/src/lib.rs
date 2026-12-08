@@ -20,6 +20,7 @@ mod media_file;
 pub use runtime::FfiMediaCacheCleanup;
 mod media_inventory;
 mod operations;
+mod prepared_media;
 mod revision_status;
 pub use revision_status::*;
 mod recovery;
@@ -28,7 +29,6 @@ mod runtime;
 mod signer;
 mod submission;
 mod subscription;
-mod subscription_queue;
 
 pub use composer::*;
 pub use draft_inventory::*;

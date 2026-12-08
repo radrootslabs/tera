@@ -1,7 +1,7 @@
 [
   {
     "violation": {
-      "reason": "Class body should span 250 lines or less excluding comments and whitespace: currently spans 307 lines",
+      "reason": "Class body should span 250 lines or less excluding comments and whitespace: currently spans 278 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",
       "severity": "warning",
@@ -16,14 +16,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 400 lines or less: currently contains 924",
+      "reason": "File should contain 400 lines or less: currently contains 711",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
       "severity": "warning",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "Tera/Runtime/TeraGeneratedRuntimeBackend.swift",
-        "line": 924,
+        "line": 711,
         "character": 1
       }
     },
@@ -76,14 +76,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 400 lines or less: currently contains 928",
+      "reason": "File should contain 400 lines or less: currently contains 573",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
       "severity": "warning",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "Tera/Runtime/TeraRuntimeModels.swift",
-        "line": 928,
+        "line": 573,
         "character": 1
       }
     },

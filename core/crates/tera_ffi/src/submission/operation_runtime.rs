@@ -2,7 +2,7 @@ use super::TeraRuntime;
 use crate::{
     FfiComposerScopeRecord, FfiPreparedMediaInput, FfiRuntimeChangeKind,
     FfiSubmissionOperationRecord, FfiSubmissionPageRecord, FfiSubmissionReservationRequest,
-    TeraAppError, dto::PreparedMedia,
+    TeraAppError, prepared_media::PreparedMedia,
 };
 use tera_core::runtime::product_surface::{SubmissionOperationError, SubmissionReservationRequest};
 

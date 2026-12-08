@@ -1,7 +1,7 @@
 use crate::{
     FfiPreparedMediaInput, FfiRuntimeChangeKind, FfiSubmissionUploadResponse,
-    MOBILE_FFI_SCHEMA_VERSION, TeraAppError, TeraRuntime,
-    dto::{PreparedMedia, decode_id},
+    MOBILE_FFI_SCHEMA_VERSION, TeraAppError, TeraRuntime, dto::decode_id,
+    prepared_media::PreparedMedia,
 };
 use tera_core::runtime::product_surface::{
     SubmissionMediaResponse,

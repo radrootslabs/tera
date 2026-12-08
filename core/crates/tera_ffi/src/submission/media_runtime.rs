@@ -2,7 +2,7 @@ use super::TeraRuntime;
 use crate::{
     FfiRuntimeChangeKind, FfiSubmissionMediaInput, FfiSubmissionOperationRecord,
     FfiSubmissionUploadJobRecord, FfiSubmissionUploadRenewal, FfiSubmissionUploadResponse,
-    MOBILE_FFI_SCHEMA_VERSION, TeraAppError, dto::PreparedMedia,
+    MOBILE_FFI_SCHEMA_VERSION, TeraAppError, prepared_media::PreparedMedia,
 };
 use tera_core::runtime::product_surface::{SubmissionMediaRequest, SubmissionMediaResponse};
 

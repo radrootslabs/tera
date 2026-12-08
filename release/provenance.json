@@ -2,7 +2,7 @@
   "artifacts": {
     "app_api_sha256": "020924097c0d7efc33128cb8fd3d3b2026d95f57c44da71880e585aff80f070b",
     "ffi_api_sha256": "ebf3a8ac204361fd7a7c99f30437c1a966739bcddee1ed497f2583d4e08d42e5",
-    "ffi_provenance_sha256": "8078cdd6a59260b463c23e06fbac90b6f34021efb5b6ff0a1bf7db2716e61048",
+    "ffi_provenance_sha256": "5686cd98709a8cbadb7d127efbd5e21322014c21c2974de8835f63b15caa3f00",
     "info_plist_sha256": "b55010dd73b34bf5ad910a888be0ea1ae45f2a5c14329fa6a57059a317bdbd42",
     "privacy_manifest_sha256": "0f2103257ba596fbcaeb1d6a4dffe3ae021e84c010178852c6bf500a8cfb0f19",
     "sbom_sha256": "e27d4e0fda1fd3cdacb8b43eaadcbab2ee17a0c5685b16494a03bdec117d39e7",
@@ -20,10 +20,10 @@
     "authored_app": {
       "files": {
         "Package.swift": {
-          "bytes": 10578,
-          "git_blob": "7bb6d9ce74c19863aafb64c91419c940a80f04e6",
+          "bytes": 10772,
+          "git_blob": "8ea69122f10d33cb352905a6221e27aaf8a37a07",
           "mode": "100644",
-          "sha256": "c6a6aeed77c0772465c676cbbc301d9476eec56d5783450de2288a0fb1df160e"
+          "sha256": "d31f55877d4b9f98ecc621a4651702a1fbb3a7ea0f0a77aa0962ea0e5198352d"
         },
         "Tera/App/App.swift": {
           "bytes": 233,
@@ -193,6 +193,12 @@
           "mode": "100644",
           "sha256": "135a463519384b434a07883f0145a1c826c1ce3c33742c8f0959364642d9ea9e"
         },
+        "Tera/Runtime/TeraAddModels.swift": {
+          "bytes": 7387,
+          "git_blob": "6183caf6d7406041e5e12e7f861cc30569cb90e4",
+          "mode": "100644",
+          "sha256": "b99d155fdfeacae139af709cc22c144f6a044d500a0bdcde0f0d38fe15567cae"
+        },
         "Tera/Runtime/TeraAuthorVisibility.swift": {
           "bytes": 1448,
           "git_blob": "5be97c4b4ece1094de099e56612e2c9576e73b61",
@@ -277,6 +283,12 @@
           "mode": "100644",
           "sha256": "9f2878ae9f0fbbbc325743f83a20c6210ec19a4c7302bdb5e0b9bf366fbad63c"
         },
+        "Tera/Runtime/TeraComposerRecordAdapters.swift": {
+          "bytes": 4689,
+          "git_blob": "f1d7f38040da0f3480c7f34c38203e0125a252aa",
+          "mode": "100644",
+          "sha256": "f5f092b0c1ad8e42a98297fc4f43503f7fb5d5c223064d4cf36c0151b4c4e8e0"
+        },
         "Tera/Runtime/TeraDiagnosticPolicy.swift": {
           "bytes": 2879,
           "git_blob": "5f7a7f237c3b48d118b0f6340f6900959b5223e4",
@@ -350,10 +362,10 @@
           "sha256": "3acabd8c2ed8d18cf4c1e8540db93f54a4050720ce1355d99800a45a14893a43"
         },
         "Tera/Runtime/TeraGeneratedComposer.swift": {
-          "bytes": 7532,
-          "git_blob": "72f2a1b782be038d67d0585c7391af2a44e796c3",
+          "bytes": 2872,
+          "git_blob": "ee31e9376999848da0627b584335a24b28eb8e74",
           "mode": "100644",
-          "sha256": "d5e28436303810ca0a7b2456ef5c565fdc20cb6945e54b6306aca069f81a1d51"
+          "sha256": "2b619c91cc9ac1547e639893f231f871320f9f42e48f90c4f4814e9f0f0705be"
         },
         "Tera/Runtime/TeraGeneratedDraftInventory.swift": {
           "bytes": 3535,
@@ -422,10 +434,10 @@
           "sha256": "88321c6b3d0471599864622cbb5e408a63fcc8d7d2fa7d80836e480665e58bc0"
         },
         "Tera/Runtime/TeraGeneratedRuntimeBackend.swift": {
-          "bytes": 25949,
-          "git_blob": "1cd0ad62f0008bf60433520ff3b327267b2d3f1a",
+          "bytes": 19938,
+          "git_blob": "332609ad550c1a1e9f1549260cccc4d03e9693d3",
           "mode": "100644",
-          "sha256": "9e68175d6a23ef1e7237b496a274f4e3e356f94fc4ab5a2a2d3fab995e900531"
+          "sha256": "27e9005e56352fc22e2862fc7153c942093897fe2b1a93206cb8278ebedae042"
         },
         "Tera/Runtime/TeraGeneratedRuntimeBackendComposer.swift": {
           "bytes": 1473,
@@ -716,10 +728,10 @@
           "sha256": "0e011ce318f1fa0f6a9362098179c2ca6ff64453b0ca5324c95cf49329d0487d"
         },
         "Tera/Runtime/TeraRuntimeModels.swift": {
-          "bytes": 24958,
-          "git_blob": "6d583513198068043d3b85c074b6887b8bc7bc6b",
+          "bytes": 15043,
+          "git_blob": "02fca7569524667188f4d020b6efa44ea316afcd",
           "mode": "100644",
-          "sha256": "e35dfb089e62e71d13f519ac229f9775a3c16c7b091c66f6d71aad0f3cf3529e"
+          "sha256": "a4d704bd09840669c8d76641a5d062537c5775c05a133aba455ab1ff9c1ad59b"
         },
         "Tera/Runtime/TeraRuntimeResourceCreation.swift": {
           "bytes": 1505,
@@ -732,6 +744,12 @@
           "git_blob": "eb089e8aab3095d35574d335c82e50777a919c02",
           "mode": "100644",
           "sha256": "71db92299a2ee1ec4662111502597e50187eae9dfab81bad4c289c6656a015c8"
+        },
+        "Tera/Runtime/TeraRuntimeSettingsModels.swift": {
+          "bytes": 2564,
+          "git_blob": "bdfd8950414b1d4cf1e2735d705808ae462d66db",
+          "mode": "100644",
+          "sha256": "bf7bf2bfd33ffd4bd06d406b4bfc3295079d1e3612e41c3f7a369de8dd41fa6d"
         },
         "Tera/Runtime/TeraRuntimeShutdownTask.swift": {
           "bytes": 1416,
@@ -750,6 +768,12 @@
           "git_blob": "2eaecfd8c6894c7547a6412fe4f590ffd635a849",
           "mode": "100644",
           "sha256": "21b28aa64d8d5922f6ab9df7715bafc8a358f479cabdfd2e3c68a45658eacdf0"
+        },
+        "Tera/Runtime/TeraSettingsRecordAdapters.swift": {
+          "bytes": 6094,
+          "git_blob": "d6b4f51ddced63c7a77f3f49704b168cfe84643a",
+          "mode": "100644",
+          "sha256": "7adffcb20618df00bde0ffddb2c16568e8787eb82c4d6ae1294cf8c46c4c4466"
         },
         "Tera/Runtime/TeraStoppedUploadRecovery.swift": {
           "bytes": 2259,
@@ -1311,14 +1335,14 @@
         }
       },
       "policy": "staged_inputs",
-      "tree": "655c11cfaf8deb06614a99ac6d0c8e3d175b334f"
+      "tree": "c711ea01e90dc1036486898a625728360ff7b7d7"
     },
     "cargo_lock_sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e",
     "consumer_source_lock_sha256": "3e53fc9bf1e9cf8a7abba9942997a777014ad0fe7a8e415f1ae5aa523fa09de7",
     "lib_revision": "05195328a9c6418704f72d8a9e490db2a7deac2f",
     "source_date_epoch": 1787871027,
     "swift_package_lock_sha256": "69acdbd4f1ff3a5a4dd5829cbf1cd13d24bddfa94b7715e7c383ef577da998a3",
-    "tera_ffi_source_tree": "b75f1e8c251b536c676b64799943106be27882c1",
+    "tera_ffi_source_tree": "005b3499d253883318863ce86df979c4a366d625",
     "xcode_package_lock_sha256": "cfdbe6483d1e93990ae13f52298135dfba29786686d736067618142853e84b9f"
   },
   "version": "0.1.0-alpha"

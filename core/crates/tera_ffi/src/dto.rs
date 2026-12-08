@@ -3,16 +3,14 @@
 use crate::media_file::MEDIA_FILE_MAX_BYTES;
 use crate::{FfiDraftStatusRecord, FfiMediaFile};
 
-use radroots_blossom::{BlobDescriptor, MediaType, Sha256};
+#[cfg(test)]
+use radroots_blossom::Sha256;
 use radroots_event::{
     calendar::{AuthoredCalendarDateEvent, AuthoredCalendarTimeEvent, CalendarDate},
     food::availability::{
-        FoodAvailabilityDetails, FoodAvailabilityDetailsParts, FoodAvailabilityImage,
-        FoodAvailabilityStatus, FoodContent, FoodCurrency, FoodIdentifier, FoodImageDimensions,
-        FoodPrice, FoodPublishedAt, FoodQuantity, FoodText, FoodUnit,
+        FoodAvailabilityDetails, FoodAvailabilityDetailsParts, FoodAvailabilityStatus, FoodContent,
+        FoodCurrency, FoodIdentifier, FoodPrice, FoodPublishedAt, FoodQuantity, FoodText, FoodUnit,
     },
-    media::AuthoredImage,
-    post::{AuthoredPostImage, PostImageDimensions},
 };
 use tera_core::runtime::{
     app_info::AppInfoPlatform,
@@ -23,9 +21,9 @@ use tera_core::runtime::{
         MediaReference, Phase1AddCommand, Phase1CancellationPolicy, Phase1DraftEventTiming,
         Phase1DraftFormSnapshot, Phase1DraftKind, Phase1DraftMediaSnapshot,
         Phase1InboundMediaState, Phase1MediaPrerequisite, Phase1MediaStage, Phase1OutboxState,
-        Phase1QueuePolicy, Phase1RelaySatisfaction, Phase1UploadIntent, ProfileSummary, SearchPage,
-        SearchResult, SearchResultType, SupportingProfile, ThreadEntry, TodayCard, TodayCardType,
-        TodayPage, TodayProjectionUpdate, TodayRefreshReceipt,
+        Phase1QueuePolicy, Phase1RelaySatisfaction, ProfileSummary, SearchPage, SearchResult,
+        SearchResultType, SupportingProfile, ThreadEntry, TodayCard, TodayCardType, TodayPage,
+        TodayProjectionUpdate, TodayRefreshReceipt,
     },
     sdk::{
         SdkBlossomConfigurationRecord, SdkBlossomEvidenceRecord, SdkCapabilityRecord,
@@ -35,6 +33,9 @@ use tera_core::runtime::{
 };
 
 use crate::TeraAppError;
+use crate::prepared_media::{BoundPreparedMedia, PreparedMedia};
+#[cfg(test)]
+use crate::prepared_media::{MEDIA_REFERENCE_MAX_BYTES, opaque_media_reference_is_valid};
 
 mod viewer_calendar;
 pub use viewer_calendar::{FfiViewerCalendarContext, TODAY_PAGE_FFI_SCHEMA_VERSION};
@@ -55,7 +56,6 @@ pub const MOBILE_FFI_SCHEMA_VERSION: u16 = 1;
 pub const PREPARED_MEDIA_FFI_SCHEMA_VERSION: u16 = 2;
 /// Upload outputs separate canonical blob references from transport destinations.
 pub const UPLOAD_OUTPUT_FFI_SCHEMA_VERSION: u16 = 2;
-const MEDIA_REFERENCE_MAX_BYTES: usize = 256;
 
 /// Final four-state trade-evidence coverage vocabulary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
@@ -1264,14 +1264,8 @@ impl FfiAddDraftInput {
             .collect::<Result<Vec<BoundPreparedMedia>, _>>()?;
         let prerequisites = prepared
             .iter()
-            .map(|value| {
-                Phase1MediaPrerequisite::new(
-                    value.media.opaque_reference.clone(),
-                    &value.descriptor,
-                )
-            })
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|_| TeraAppError::invalid_argument("invalid_media_reference"))?;
+            .map(BoundPreparedMedia::prerequisite)
+            .collect::<Result<Vec<_>, _>>()?;
         let post_images = prepared
             .iter()
             .map(BoundPreparedMedia::post_image)
@@ -1340,207 +1334,9 @@ impl FfiAddDraftInput {
             food_status: self.food_status.clone(),
             media: prepared
                 .iter()
-                .map(|value| Phase1DraftMediaSnapshot {
-                    opaque_reference: value.media.opaque_reference.clone(),
-                    url: value.descriptor.url().as_str().to_owned(),
-                    sha256: value.media.sha256.to_hex(),
-                    media_type: value.media.media_type.as_str().to_owned(),
-                    byte_size: value.media.byte_size,
-                    width: value.media.width,
-                    height: value.media.height,
-                    alt: value.media.alt.clone(),
-                    prepared_at_unix_s: value.media.prepared_at_unix_s,
-                })
+                .map(BoundPreparedMedia::draft_snapshot)
                 .collect(),
         }
-    }
-}
-
-pub(crate) struct PreparedMedia {
-    opaque_reference: String,
-    sha256: Sha256,
-    byte_size: u64,
-    prepared_at_unix_s: u64,
-    bytes: std::sync::Arc<[u8]>,
-    media_type: MediaType,
-    width: u32,
-    height: u32,
-    alt: String,
-}
-
-struct BoundPreparedMedia {
-    media: PreparedMedia,
-    descriptor: radroots_blossom::ByteVerifiedDescriptor,
-}
-
-impl TryFrom<FfiPreparedMediaInput> for PreparedMedia {
-    type Error = TeraAppError;
-
-    fn try_from(value: FfiPreparedMediaInput) -> Result<Self, Self::Error> {
-        if value.schema_version != PREPARED_MEDIA_FFI_SCHEMA_VERSION {
-            return Err(TeraAppError::invalid_argument("unsupported_schema_version"));
-        }
-        if !opaque_media_reference_is_valid(&value.opaque_reference)
-            || value.byte_size == 0
-            || value.byte_size > MEDIA_FILE_MAX_BYTES
-            || value.width == 0
-            || value.height == 0
-            || value.prepared_at_unix_s == 0
-            || value.alt.trim().is_empty()
-            || value.alt.len() > 1_024
-        {
-            return Err(TeraAppError::invalid_argument("invalid_media_reference"));
-        }
-        let bytes = value.file.read(value.byte_size)?;
-        let media_type = MediaType::parse(&value.media_type)
-            .map_err(|_| TeraAppError::invalid_argument("invalid_media_type"))?;
-        let sha256 = Sha256::from_hex(&value.sha256)
-            .map_err(|_| TeraAppError::invalid_argument("invalid_media_digest"))?;
-        if Sha256::digest(&bytes) != sha256 {
-            return Err(TeraAppError::invalid_argument("media_verification_failed"));
-        }
-        let dimensions =
-            radroots_sdk::transport::BlossomImageDimensions::new(value.width, value.height)
-                .map_err(|_| TeraAppError::invalid_argument("invalid_image_dimensions"))?;
-        let verified_at_unix_ms = value
-            .prepared_at_unix_s
-            .checked_mul(1_000)
-            .ok_or_else(|| TeraAppError::invalid_argument("invalid_media_reference"))?;
-        radroots_sdk::transport::BlossomUploadRequest::new(
-            bytes.clone().into(),
-            media_type.clone(),
-            dimensions,
-            verified_at_unix_ms,
-        )
-        .map_err(|_| TeraAppError::invalid_argument("media_verification_failed"))?;
-        Ok(Self {
-            opaque_reference: value.opaque_reference,
-            sha256,
-            byte_size: value.byte_size,
-            prepared_at_unix_s: value.prepared_at_unix_s,
-            bytes: bytes.into(),
-            media_type,
-            width: value.width,
-            height: value.height,
-            alt: value.alt,
-        })
-    }
-}
-
-impl PreparedMedia {
-    pub(crate) fn into_recovery_media(
-        self,
-    ) -> Result<tera_core::runtime::product_surface::recovery_completion::RecoveryMedia, TeraAppError>
-    {
-        tera_core::runtime::product_surface::recovery_completion::RecoveryMedia::new(
-            self.opaque_reference,
-            self.bytes,
-            self.media_type,
-            self.width,
-            self.height,
-        )
-        .map_err(Into::into)
-    }
-
-    pub(crate) fn into_submission_bytes(self) -> std::sync::Arc<[u8]> {
-        self.bytes
-    }
-
-    pub(crate) fn into_submission_media(
-        self,
-        request: tera_core::runtime::product_surface::SubmissionReservationRequest,
-        expected_revision: u64,
-    ) -> Result<tera_core::runtime::product_surface::SubmissionMediaRequest, TeraAppError> {
-        tera_core::runtime::product_surface::SubmissionMediaRequest::new(
-            request,
-            expected_revision,
-            self.opaque_reference,
-            self.bytes,
-        )
-        .map_err(Into::into)
-    }
-
-    pub(crate) fn into_authored_image(
-        self,
-        blossom: &radroots_sdk::transport::BlossomSlot,
-    ) -> Result<AuthoredImage, TeraAppError> {
-        self.bind(blossom)?.authored_image()
-    }
-
-    pub(crate) fn into_upload_intent(
-        self,
-        draft_id: [u8; 16],
-        expected_revision: u64,
-    ) -> Result<Phase1UploadIntent, TeraAppError> {
-        Phase1UploadIntent::new(
-            draft_id,
-            expected_revision,
-            self.bytes,
-            self.media_type,
-            self.width,
-            self.height,
-        )
-        .map_err(|_| TeraAppError::invalid_argument("invalid_blossom_upload"))
-    }
-
-    pub(crate) fn upload_request(
-        &self,
-        verified_at_unix_ms: u64,
-    ) -> Result<radroots_sdk::transport::BlossomUploadRequest, TeraAppError> {
-        let dimensions =
-            radroots_sdk::transport::BlossomImageDimensions::new(self.width, self.height)
-                .map_err(|_| TeraAppError::invalid_argument("invalid_image_dimensions"))?;
-        radroots_sdk::transport::BlossomUploadRequest::new(
-            std::sync::Arc::clone(&self.bytes),
-            self.media_type.clone(),
-            dimensions,
-            verified_at_unix_ms,
-        )
-        .map_err(|_| TeraAppError::invalid_argument("invalid_blossom_upload"))
-    }
-
-    fn bind(
-        self,
-        blossom: &radroots_sdk::transport::BlossomSlot,
-    ) -> Result<BoundPreparedMedia, TeraAppError> {
-        let verified_at_unix_ms = self
-            .prepared_at_unix_s
-            .checked_mul(1_000)
-            .ok_or_else(|| TeraAppError::invalid_argument("invalid_media_reference"))?;
-        let transaction = blossom
-            .prepare_upload(self.upload_request(verified_at_unix_ms)?)
-            .map_err(|error| TeraAppError::invalid_argument(error.code()))?;
-        let descriptor = BlobDescriptor::new(
-            transaction.expected_url().clone(),
-            self.sha256,
-            self.byte_size,
-            self.media_type.clone(),
-            self.prepared_at_unix_s,
-        )
-        .and_then(BlobDescriptor::approve_reference)
-        .and_then(|descriptor| descriptor.verify_bytes(&self.bytes, &self.media_type))
-        .map_err(|_| TeraAppError::invalid_argument("media_verification_failed"))?;
-        Ok(BoundPreparedMedia {
-            media: self,
-            descriptor,
-        })
-    }
-}
-
-impl BoundPreparedMedia {
-    fn authored_image(&self) -> Result<AuthoredImage, TeraAppError> {
-        AuthoredImage::try_from_verified_descriptor(self.descriptor.clone())
-            .map_err(|_| TeraAppError::invalid_argument("invalid_image_media"))
-    }
-
-    fn post_image(&self) -> Result<AuthoredPostImage, TeraAppError> {
-        AuthoredPostImage::new(
-            self.authored_image()?,
-            PostImageDimensions::new(self.media.width, self.media.height)
-                .map_err(|_| TeraAppError::invalid_argument("invalid_image_dimensions"))?,
-            self.media.alt.clone(),
-        )
-        .map_err(|_| TeraAppError::invalid_argument("invalid_image"))
     }
 }
 
@@ -1636,14 +1432,8 @@ fn food_command(
         .map_err(|_| TeraAppError::invalid_argument("invalid_food_unit"))?;
     let images = media
         .iter()
-        .map(|image| {
-            Ok(FoodAvailabilityImage::new(
-                image.authored_image()?,
-                FoodImageDimensions::new(image.media.width, image.media.height)
-                    .map_err(|_| TeraAppError::invalid_argument("invalid_image_dimensions"))?,
-            ))
-        })
-        .collect::<Result<Vec<_>, TeraAppError>>()?;
+        .map(BoundPreparedMedia::food_image)
+        .collect::<Result<Vec<_>, _>>()?;
     let status = input.food_status.as_deref().unwrap_or("active");
     let details = FoodAvailabilityDetails::new(FoodAvailabilityDetailsParts {
         content: FoodContent::new(input.content)
@@ -1699,7 +1489,7 @@ fn content_with_media_references(
         return Err(TeraAppError::invalid_argument("content_required"));
     }
     for item in media {
-        let url = item.descriptor.url().as_str();
+        let url = item.url();
         match content.match_indices(url).count() {
             0 => {
                 if !content.ends_with('\n') {
@@ -1718,15 +1508,6 @@ fn content_with_media_references(
 
 fn required<T>(value: Option<T>, code: &'static str) -> Result<T, TeraAppError> {
     value.ok_or_else(|| TeraAppError::invalid_argument(code))
-}
-
-fn opaque_media_reference_is_valid(value: &str) -> bool {
-    value.len() > "media:".len()
-        && value.len() <= MEDIA_REFERENCE_MAX_BYTES
-        && value.starts_with("media:")
-        && value["media:".len()..].bytes().all(|byte| {
-            byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'-' | b'_')
-        })
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
@@ -2977,7 +2758,7 @@ mod tests {
             .expect("prepared media")
             .bind(&blossom)
             .expect("bound media");
-        let url = prepared.descriptor.url().as_str().to_owned();
+        let url = prepared.url().to_owned();
 
         assert_eq!(
             content_with_media_references("   ".to_owned(), std::slice::from_ref(&prepared))

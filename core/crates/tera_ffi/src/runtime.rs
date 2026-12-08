@@ -43,7 +43,6 @@ use tera_core::runtime::product_surface::{
 };
 
 use crate::FfiRevisionStatusRecord;
-use crate::dto::PreparedMedia;
 use crate::operations::{
     FfiIdentityCommandRecord, FfiMediaCacheStatusRecord, FfiMediaOperation,
     FfiMobileSettingsRecord, FfiProfileEditInputRecord, FfiProfileEditorRecord,
@@ -51,6 +50,7 @@ use crate::operations::{
     FfiRevisionInputRecord, FfiSettingsTransitionRecord, FfiVerifiedMediaArtifactRecord,
     decode_artifact_id, decode_configuration, decode_reference_fingerprint,
 };
+use crate::prepared_media::PreparedMedia;
 use crate::signer::HostSignerAdapter;
 use crate::subscription::SubscriptionHub;
 use crate::{

@@ -8,8 +8,9 @@ use std::sync::{Arc, Mutex, Weak};
 use tera_core::runtime::invalidation::{InvalidationDomain, RuntimeInvalidations};
 use tera_core::runtime::product_surface::LocalNetwork;
 
-use crate::subscription_queue::SubscriptionQueue;
+mod queue;
 use crate::{FfiRuntimeChangeDelivery, FfiRuntimeChangeKind, FfiRuntimeChangeRecord, TeraAppError};
+use queue::SubscriptionQueue;
 
 const MAX_SUBSCRIPTIONS: usize = 32;
 
@@ -256,8 +257,8 @@ mod tests {
     use std::sync::{Arc, Condvar};
     use std::time::{Duration, Instant};
 
+    use super::queue::CHANGE_BUFFER_CAPACITY;
     use super::*;
-    use crate::subscription_queue::CHANGE_BUFFER_CAPACITY;
 
     fn test_hub() -> Arc<SubscriptionHub> {
         let store = tera_core::runtime::store::MobileUserStoreConfig::from_encoded(

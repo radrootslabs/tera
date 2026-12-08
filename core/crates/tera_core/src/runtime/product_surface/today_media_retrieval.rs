@@ -1,3 +1,5 @@
+use radroots_blossom::{BlobUrl, MediaType};
+
 use super::*;
 
 impl TeraRuntime {
@@ -254,4 +256,55 @@ fn structural_reference(
         .find(|media| media.structural().fingerprint() == &reference_fingerprint)
         .map(|media| media.structural().clone())
         .ok_or(TodayError::InvalidRequest)
+}
+
+fn inbound_request(
+    structural: &Phase1StructuralMediaReference,
+) -> Result<BlossomInboundRequest, TodayError> {
+    let url = BlobUrl::parse(structural.source_url())
+        .map_err(|_| Phase1InboundMediaError::InvalidReference)?;
+    let media_type = structural
+        .expected_media_type()
+        .map(MediaType::parse)
+        .transpose()
+        .map_err(|_| Phase1InboundMediaError::InvalidMediaType)?;
+    let dimensions = match (structural.expected_width(), structural.expected_height()) {
+        (Some(width), Some(height)) => Some(BlossomImageDimensions::new(width, height)?),
+        (None, None) => None,
+        _ => return Err(Phase1InboundMediaError::InvalidDimensions.into()),
+    };
+    BlossomInboundRequest::new(url, media_type, structural.expected_byte_size(), dimensions)
+        .map_err(TodayError::from)
+}
+
+fn inbound_now_unix_ms() -> Result<u64, TodayError> {
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|duration| u64::try_from(duration.as_millis()).ok())
+        .filter(|value| *value != 0)
+        .ok_or(TodayError::RuntimeUnavailable)
+}
+
+async fn record_inbound_failure(
+    runtime: &TeraRuntime,
+    context: &LocalNetwork,
+    reference_fingerprint: [u8; 32],
+    operation_id: [u8; 16],
+    safe_code: &str,
+    retryable: bool,
+) {
+    let Ok(failed_at_unix_ms) = inbound_now_unix_ms() else {
+        return;
+    };
+    let Ok(failure) =
+        Phase1InboundMediaFailure::new(operation_id, safe_code, retryable, failed_at_unix_ms)
+    else {
+        return;
+    };
+    let _ = runtime
+        .phase1_fail_media_retrieval(context, reference_fingerprint, failure)
+        .await;
 }

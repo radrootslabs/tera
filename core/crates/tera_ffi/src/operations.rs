@@ -12,7 +12,7 @@ use tera_core::runtime::product_surface::{
     RelayPreferences, SettingsTransition, phase1_new_operation_id,
 };
 
-use crate::dto::PreparedMedia;
+use crate::prepared_media::PreparedMedia;
 use crate::{
     FfiAddDraftInput, FfiOperationSettlementRecord, FfiOutboxState, FfiPreparedMediaInput,
     MOBILE_FFI_SCHEMA_VERSION, TeraAppError,

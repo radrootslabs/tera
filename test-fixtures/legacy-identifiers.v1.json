@@ -4583,7 +4583,7 @@
       "category": "persisted_data",
       "occurrences": [
         {
-          "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_relay_admission.rs",
           "count": 1
         }
       ]
@@ -5634,10 +5634,14 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
-          "count": 2
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_media_collection_tests.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_media_retrieval.rs",
           "count": 1
         },
         {
@@ -5650,7 +5654,11 @@
         },
         {
           "path": "core/crates/tera_ffi/src/dto.rs",
-          "count": 3
+          "count": 2
+        },
+        {
+          "path": "core/crates/tera_ffi/src/prepared_media.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_ffi/src/recovery_completion.rs",
@@ -5850,7 +5858,7 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
-          "count": 6
+          "count": 3
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_admission_tests.rs",
@@ -5883,6 +5891,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_read_scope_tests.rs",
           "count": 1
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_relay_admission.rs",
+          "count": 3
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_rows_tests.rs",
@@ -5922,6 +5934,10 @@
         },
         {
           "path": "core/crates/tera_ffi/src/operations.rs",
+          "count": 1
+        },
+        {
+          "path": "core/crates/tera_ffi/src/prepared_media.rs",
           "count": 1
         },
         {
@@ -6736,11 +6752,15 @@
         },
         {
           "path": "core/crates/tera_ffi/src/dto.rs",
-          "count": 52
+          "count": 45
         },
         {
           "path": "core/crates/tera_ffi/src/operations.rs",
           "count": 4
+        },
+        {
+          "path": "core/crates/tera_ffi/src/prepared_media.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_ffi/src/runtime.rs",
@@ -7180,7 +7200,7 @@
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
-          "count": 13
+          "count": 12
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_admission_tests.rs",
@@ -7241,6 +7261,10 @@
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_media_collection.rs",
           "count": 2
+        },
+        {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_media_state.rs",
+          "count": 1
         },
         {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_page_budget.rs",
@@ -7461,11 +7485,11 @@
           "count": 1
         },
         {
-          "path": "core/crates/tera_core/src/runtime/product_surface/today.rs",
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_calendar_migration.rs",
           "count": 1
         },
         {
-          "path": "core/crates/tera_core/src/runtime/product_surface/today_calendar_migration.rs",
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_relay_admission.rs",
           "count": 1
         },
         {
