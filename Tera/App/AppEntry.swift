@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 public enum TeraAppRelease: Sendable {
@@ -23,6 +24,10 @@ struct AppEntry: View {
         ProcessInfo.processInfo.environment["TERA_IOS_UI_TEST_ACCESSIBILITY"] != nil
       {
         TeraAccessibilityUITestSurface()
+      } else if let qualification = TeraCustodyQualificationAdmission.current() {
+        product.safeAreaInset(edge: .bottom) {
+          TeraCustodyQualificationProbe(qualification: qualification)
+        }
       } else {
         product
       }
@@ -57,3 +62,45 @@ struct AppEntry: View {
     .accessibilityIdentifier("radroots.app_entry")
   }
 }
+
+#if DEBUG
+  private struct TeraCustodyQualificationProbe: View {
+    @EnvironmentObject private var appModel: TeraAppModel
+    @State private var trace = ""
+
+    static let processID = UUID()
+    let qualification: TeraCustodyQualificationAdmission
+
+    var body: some View {
+      Button("Capture custody observations") {
+        Task {
+          trace = ""
+          guard case .running = appModel.phase else { return }
+          let diagnostics = appModel.diagnosticsStore
+          if qualification.observeLock {
+            do {
+              try diagnostics.armCustodyProtectedDataProbe(.protectedFile(runID: qualification.runID))
+            } catch {
+              return
+            }
+          }
+          let observations = await diagnostics.custodyQualificationObservations()
+          let snapshot = TeraCustodyQualificationTrace(
+            runID: qualification.runID,
+            processID: Self.processID,
+            snapshotID: UUID(),
+            mode: .nativePresence,
+            observations: observations
+          )
+          if let data = try? JSONEncoder().encode(snapshot),
+             let encoded = String(bytes: data, encoding: .utf8)
+          {
+            trace = encoded
+          }
+        }
+      }
+      .accessibilityIdentifier("tera.qualification.custody.trace")
+      .accessibilityValue(trace)
+    }
+  }
+#endif

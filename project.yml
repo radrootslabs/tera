@@ -166,6 +166,7 @@ targets:
       - path: TeraTests/TeraCapacityRecoveryTests.swift
       - path: TeraTests/TeraCapacitySettingsTests.swift
       - path: TeraTests/TeraLifecycleTests.swift
+      - path: TeraTests/TeraCustodyQualificationTraceTests.swift
       - path: TeraTests/TeraDiagnosticPolicyTests.swift
       - path: TeraTests/TeraPrivacyPackagingTests.swift
       - path: TeraTests/TeraSupportReportTests.swift
@@ -212,6 +213,8 @@ targets:
       - path: TeraUITests/TeraRecoveryUITests.swift
       - path: TeraUITests/TeraPhotoQualificationInput.swift
       - path: TeraUITests/TeraRemoteQualificationUITests.swift
+      - path: TeraUITests/TeraCustodyQualificationUI.swift
+      - path: Tera/Runtime/TeraCustodyQualificationTrace.swift
       - path: TeraUITests/TeraTodayQualificationNavigation.swift
       - path: TeraUITests/TeraSettingsIdentityUI.swift
       - path: TeraUITests/TeraAddViewportUI.swift

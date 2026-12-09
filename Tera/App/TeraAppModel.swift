@@ -135,7 +135,12 @@ final class TeraAppModel: ObservableObject {
     )
     guard ownsProtectedDataNotification(notification, generation: requested) else { return }
     if !available {
+      let custodyObservation = diagnosticsStore.observeCustodyProtectionLoss { [weak self] in
+        guard let self else { return false }
+        return isSuspended && !isShuttingDown && protectionNotifications.notification == notification
+      }
       await stop()
+      await custodyObservation?.value
       guard ownsProtectedDataNotification(notification, generation: requested.invalidated()) else { return }
     }
     await start()
@@ -305,8 +310,10 @@ extension TeraAppModel {
 extension TeraAppModel {
   func resume() async {
     guard !isShuttingDown else { return }
+    let wasSuspended = isSuspended
     isSuspended = false
     let requested = generation
+    await diagnosticsStore.recordCustodyForeground(onReturn: wasSuspended)
     await ensureLifecycleRegistration()
     guard generation == requested, !isSuspended, !isShuttingDown, !Task.isCancelled else { return }
     guard sessionOperationsInFlight == 0 else {

@@ -8,6 +8,7 @@ enum TeraDiagnosticPolicy {
     "ios.lifecycle.start_requested", "ios.lifecycle.resume_coalesced",
     "ios.lifecycle.active", "ios.lifecycle.background",
     "ios.lifecycle.protected_data_available", "ios.lifecycle.protected_data_unavailable",
+    "ios.lifecycle.custody_protected_read_denied", "ios.lifecycle.custody_foreground",
     "ios.lifecycle.operation_failed", "ios.lifecycle.operation_completed",
     "ios.lifecycle.shutdown_requested", "ios.diagnostics.redacted",
   ]

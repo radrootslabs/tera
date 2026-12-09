@@ -403,20 +403,17 @@ final class TeraRemoteQualificationUITests: XCTestCase {
 
   @MainActor
   func testManualDeviceLockAndProtectedDataRecovery() throws {
+    try verifyDeviceCustody(.lock)
+  }
+
+  @MainActor
+  func verifyDeviceCustody(_ scenario: TeraCustodyQualificationUI.Scenario) throws {
     let configuration = try QualificationConfiguration.environment()
-    let app = launchToRoot(configuration)
-    XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
-
-    XCUIDevice.shared.press(.home)
-    Thread.sleep(forTimeInterval: 60)
-
-    for _ in 0 ..< 24 {
-      app.activate()
-      if app.tabBars.firstMatch.waitForExistence(timeout: 5) {
-        return
-      }
-    }
-    XCTFail("Tera did not recover after the physical device was unlocked")
+    let custody = try TeraCustodyQualificationUI.launch(
+      environment: configuration.launchEnvironment, networkProfile: configuration.networkProfile, scenario: scenario
+    )
+    reachRoot(custody.app)
+    try custody.verify(scenario, runID: configuration.runID, test: self, readPublicKey: readPublicKey)
   }
 
   @MainActor

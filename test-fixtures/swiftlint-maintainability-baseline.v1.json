@@ -346,7 +346,7 @@
   },
   {
     "violation": {
-      "reason": "Class body should span 350 lines or less excluding comments and whitespace: currently spans 1220 lines",
+      "reason": "Class body should span 350 lines or less excluding comments and whitespace: currently spans 1218 lines",
       "ruleIdentifier": "type_body_length",
       "ruleName": "Type Body Length",
       "severity": "error",
@@ -436,14 +436,14 @@
   },
   {
     "violation": {
-      "reason": "File should contain 1000 lines or less: currently contains 1924",
+      "reason": "File should contain 1000 lines or less: currently contains 1921",
       "ruleIdentifier": "file_length",
       "ruleName": "File Length",
       "severity": "error",
       "ruleDescription": "Files should not span too many lines.",
       "location": {
         "file": "TeraUITests/TeraRemoteQualificationUITests.swift",
-        "line": 1924,
+        "line": 1921,
         "character": 1
       }
     },

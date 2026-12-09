@@ -337,6 +337,12 @@ actor TeraLifecycleCoordinator {
     await telemetry.record(event)
   }
 
+  #if DEBUG
+    func custodyQualificationRecords() async -> [TeraDiagnosticRecord] {
+      await buffer.records()
+    }
+  #endif
+
   func prepareDiagnostics(
     snapshot: TeraRuntimeSnapshot,
     appVersion: String,
