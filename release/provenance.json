@@ -2,7 +2,7 @@
   "artifacts": {
     "app_api_sha256": "020924097c0d7efc33128cb8fd3d3b2026d95f57c44da71880e585aff80f070b",
     "ffi_api_sha256": "ebf3a8ac204361fd7a7c99f30437c1a966739bcddee1ed497f2583d4e08d42e5",
-    "ffi_provenance_sha256": "5686cd98709a8cbadb7d127efbd5e21322014c21c2974de8835f63b15caa3f00",
+    "ffi_provenance_sha256": "e1e6a237bff3a5dc52c8ced2c1f22c37f549564538a27801f4751aa4843f25b1",
     "info_plist_sha256": "b55010dd73b34bf5ad910a888be0ea1ae45f2a5c14329fa6a57059a317bdbd42",
     "privacy_manifest_sha256": "0f2103257ba596fbcaeb1d6a4dffe3ae021e84c010178852c6bf500a8cfb0f19",
     "sbom_sha256": "e27d4e0fda1fd3cdacb8b43eaadcbab2ee17a0c5685b16494a03bdec117d39e7",
@@ -902,10 +902,10 @@
           "sha256": "f0711a8da10e44e4b6535f84f693e518e64a0082d88b578a5d838d94517674bb"
         },
         "Tera/State/TeraIdentityStore.swift": {
-          "bytes": 13357,
-          "git_blob": "f10d540081a9ad9cadefb4cd34cdfb2c9f9a982a",
+          "bytes": 12893,
+          "git_blob": "3e60e6b263cb220c7f0ea411868449590f05a854",
           "mode": "100644",
-          "sha256": "ba527581fbf550916b1e52107a47ce7f1dad0c10d1e9cd56af532b9bddb195ae"
+          "sha256": "9879c8b9e254ed4ef057bf1ce68a76a1399e238b54a44095e740082303351da8"
         },
         "Tera/State/TeraLegacySubmission.swift": {
           "bytes": 5153,
@@ -1335,14 +1335,14 @@
         }
       },
       "policy": "staged_inputs",
-      "tree": "c711ea01e90dc1036486898a625728360ff7b7d7"
+      "tree": "3cb8322d4228fd25a2e9ada5f916a1d364e46428"
     },
     "cargo_lock_sha256": "00229e135d53e5fbf7b532668061efef9322e610e480f778b2b925246f39842e",
     "consumer_source_lock_sha256": "3e53fc9bf1e9cf8a7abba9942997a777014ad0fe7a8e415f1ae5aa523fa09de7",
     "lib_revision": "05195328a9c6418704f72d8a9e490db2a7deac2f",
     "source_date_epoch": 1787871027,
     "swift_package_lock_sha256": "69acdbd4f1ff3a5a4dd5829cbf1cd13d24bddfa94b7715e7c383ef577da998a3",
-    "tera_ffi_source_tree": "005b3499d253883318863ce86df979c4a366d625",
+    "tera_ffi_source_tree": "39d0faad55cef327415479ee9422ed2587cfd32b",
     "xcode_package_lock_sha256": "cfdbe6483d1e93990ae13f52298135dfba29786686d736067618142853e84b9f"
   },
   "version": "0.1.0-alpha"

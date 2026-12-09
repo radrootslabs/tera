@@ -99,17 +99,17 @@
       {
         "bytes": 181146,
         "path": "source/aarch64-apple-darwin.json",
-        "sha256": "2548fe0a4a1ef5608df595ce68410ad8d17ae670397ca4e3cb6ec5de70bec068"
+        "sha256": "92e69d6ff8e3478863bee38705a971af7174d4457adcd338e9968ff8157ffebe"
       },
       {
         "bytes": 181071,
         "path": "source/aarch64-apple-ios-sim.json",
-        "sha256": "ca21735e2cd05d888dd2a4fe4cc0887f7c9bf6f577841e4aeea189b7a2e73f47"
+        "sha256": "4cb4b482abd4b93da00de3e7d1c650c41554df6d8b41e7d4f925daf988c83b29"
       },
       {
         "bytes": 181041,
         "path": "source/aarch64-apple-ios.json",
-        "sha256": "1d1fc3b94a7f57fdb424a22e22613d9aa0a5c5d60cee4e083e40f80540daddf7"
+        "sha256": "9789dc1a23fae5d43c6712ae5cafa49c44849192c875f7310e8ce616d8db8ebf"
       }
     ],
     "language": "swift",
@@ -128,7 +128,7 @@
     "schema": "radroots.artifact-manifest.v3",
     "source": {
       "repository": "https://github.com/radrootslabs/tera",
-      "tree": "005b3499d253883318863ce86df979c4a366d625"
+      "tree": "39d0faad55cef327415479ee9422ed2587cfd32b"
     },
     "source_records": {
       "aarch64-apple-darwin": "source/aarch64-apple-darwin.json",
@@ -197,17 +197,17 @@
     {
       "bytes": 181146,
       "path": "TeraFFI/source/aarch64-apple-darwin.json",
-      "sha256": "2548fe0a4a1ef5608df595ce68410ad8d17ae670397ca4e3cb6ec5de70bec068"
+      "sha256": "92e69d6ff8e3478863bee38705a971af7174d4457adcd338e9968ff8157ffebe"
     },
     {
       "bytes": 181071,
       "path": "TeraFFI/source/aarch64-apple-ios-sim.json",
-      "sha256": "ca21735e2cd05d888dd2a4fe4cc0887f7c9bf6f577841e4aeea189b7a2e73f47"
+      "sha256": "4cb4b482abd4b93da00de3e7d1c650c41554df6d8b41e7d4f925daf988c83b29"
     },
     {
       "bytes": 181041,
       "path": "TeraFFI/source/aarch64-apple-ios.json",
-      "sha256": "1d1fc3b94a7f57fdb424a22e22613d9aa0a5c5d60cee4e083e40f80540daddf7"
+      "sha256": "9789dc1a23fae5d43c6712ae5cafa49c44849192c875f7310e8ce616d8db8ebf"
     }
   ],
   "schema": "tera.installed-native-artifacts.v2"

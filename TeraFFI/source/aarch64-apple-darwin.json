@@ -3811,12 +3811,12 @@
       },
       "test-fixtures/legacy-identifiers.v1.json": {
         "bytes": 209497,
-        "git_blob": "314ab998618c39d5e554d131690eca886084813e",
+        "git_blob": "ee20a48142435c9f1423af8c15854080b4233bc6",
         "mode": "100644",
-        "sha256": "c0171499d8a1cae2302279b4c519d09acf05ae357ded49cb0bde7d085caf3276"
+        "sha256": "bee3e37684dc2cc6d0e9634cf899960038dac2c7e0a91bc6e330b08650dbbf88"
       }
     },
     "policy": "staged_inputs",
-    "tree": "005b3499d253883318863ce86df979c4a366d625"
+    "tree": "39d0faad55cef327415479ee9422ed2587cfd32b"
   }
 }

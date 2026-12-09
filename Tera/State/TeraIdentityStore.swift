@@ -127,7 +127,7 @@ actor TeraIdentityStore {
     func loadAndMigrate() async throws -> TeraAppIdentity {
         let initial = await custody.snapshot()
         guard [.absent, .locked, .unlocked].contains(initial.state) else {
-            return Self.appIdentity(initial)
+            return initial.appValue
         }
 
         let legacySecretKey = RadrootsSecureStoreKey(
@@ -142,7 +142,7 @@ actor TeraIdentityStore {
         }
         let legacyMetadata = try loadLegacyMetadata()
         guard hasLegacySecret || legacyMetadata != nil else {
-            return Self.appIdentity(initial)
+            return initial.appValue
         }
         guard hasLegacySecret || initial.state != .absent else {
             throw TeraIdentityStoreError.corruptLegacyMetadata
@@ -174,7 +174,7 @@ actor TeraIdentityStore {
                 try await custody.migrateLegacyIdentity(from: legacySecretKey)
             }
             deleteLegacyMetadata()
-            return Self.appIdentity(migrated)
+            return migrated.appValue
         } catch let error as TeraIdentityStoreError {
             throw error
         } catch let error as RadrootsIdentityCustodyError {
@@ -264,17 +264,6 @@ actor TeraIdentityStore {
     private func deleteLegacyMetadata() {
         userDefaults.removeObject(
             forKey: "field_ios.identity.public_metadata.\(servicePrefix)"
-        )
-    }
-
-    private static func appIdentity(_ snapshot: RadrootsIdentitySnapshot) -> TeraAppIdentity {
-        TeraAppIdentity(
-          state: snapshot.state.appValue,
-          identityHandle: snapshot.identity?.identityHandle,
-          publicKeyHex: snapshot.identity?.publicKeyHex,
-          label: snapshot.identity?.label,
-          signerGeneration: snapshot.signerHandle,
-          recoveryCode: snapshot.recoveryCode
         )
     }
 }

@@ -53,6 +53,48 @@ final class TeraIdentityRecoveryTests: XCTestCase {
         XCTAssertEqual(unlocked.publicKeyHex, original)
     }
 
+    func testLegacyMigrationAndStartupRetainCompleteCustodyIdentity() async throws {
+        let fixture = try IdentityRecoveryFixture()
+        defer { fixture.remove() }
+        let publicKey = "1b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f"
+        let label = "Legacy garden key"
+        try fixture.legacy()
+        fixture.metadata(publicKey: publicKey.uppercased(), label: label)
+        let store = try fixture.store()
+
+        let pending = try await store.loadAndMigrate()
+        let expectedPending = TeraAppIdentity(
+          state: .recoveryRequired, identityHandle: nil, publicKeyHex: publicKey,
+          label: label, signerGeneration: nil, recoveryCode: "identity.legacy_migration_required"
+        )
+        XCTAssertEqual(pending, expectedPending)
+
+        let migrated = try await store.recover()
+        let identityHandle = try XCTUnwrap(migrated.identityHandle)
+        let signer = try XCTUnwrap(migrated.signerGeneration)
+        let expectedMigrated = TeraAppIdentity(
+          state: .unlocked, identityHandle: identityHandle, publicKeyHex: publicKey,
+          label: label, signerGeneration: signer, recoveryCode: nil
+        )
+        XCTAssertEqual(migrated, expectedMigrated)
+        let loaded = try await store.loadAndMigrate()
+        let snapshot = await store.snapshot()
+        XCTAssertEqual(loaded, migrated)
+        XCTAssertEqual(snapshot, migrated)
+        XCTAssertFalse(try fixture.secure.contains(fixture.legacyKey))
+        XCTAssertNil(fixture.defaults.data(forKey: fixture.metadataKey))
+
+        let restarted = try fixture.store()
+        let recovered = try await restarted.recover()
+        let restartedIdentity = try await restarted.loadAndMigrate()
+        let expectedRecovered = TeraAppIdentity(
+          state: .locked, identityHandle: identityHandle, publicKeyHex: publicKey,
+          label: label, signerGeneration: nil, recoveryCode: nil
+        )
+        XCTAssertEqual(recovered, expectedRecovered)
+        XCTAssertEqual(restartedIdentity, recovered)
+    }
+
     func testMetadataOnlyReplayValidatesInstalledKeyBeforeCleanup() async throws {
         let fixture = try IdentityRecoveryFixture()
         defer { fixture.remove() }
@@ -132,11 +174,17 @@ final class TeraIdentityRecoveryTests: XCTestCase {
     func testProtectedDataAndDeniedPresenceRetainInstalledKey() async throws {
         let fixture = try IdentityRecoveryFixture()
         defer { fixture.remove() }
-        let original = try await fixture.store().importIdentity(fixture.material())
+        let label = "Protected garden key"
+        let original = try await fixture.store().importIdentity(fixture.material(), label: label)
+        let identityHandle = try XCTUnwrap(original.identityHandle)
+        let publicKey = try XCTUnwrap(original.publicKeyHex)
         let protected = try fixture.store(protected: true)
         let state = try await protected.loadAndMigrate()
-        XCTAssertEqual(state.state, .protectedDataUnavailable)
-        XCTAssertEqual(state.publicKeyHex, original.publicKeyHex)
+        let expectedProtected = TeraAppIdentity(
+          state: .protectedDataUnavailable, identityHandle: identityHandle, publicKeyHex: publicKey,
+          label: label, signerGeneration: nil, recoveryCode: "identity.protected_data_unavailable"
+        )
+        XCTAssertEqual(state, expectedProtected)
         let denied = try fixture.store(presence: RefusingIdentityPresence())
         do {
             _ = try await denied.unlock()
@@ -229,11 +277,15 @@ private struct IdentityRecoveryFixture {
         }
     }
 
-    func metadata(publicKey: String) {
-        defaults.set(try? JSONSerialization.data(withJSONObject: [
+    func metadata(publicKey: String, label: String? = nil) {
+        var fields: [String: Any] = [
           "selectedIdentityId": "legacy", "publicKeyHex": publicKey,
           "publicKeyNpub": "legacy", "updatedAtUnix": 1,
-        ]), forKey: metadataKey)
+        ]
+        if let label {
+            fields["label"] = label
+        }
+        defaults.set(try? JSONSerialization.data(withJSONObject: fields), forKey: metadataKey)
     }
 
     func store(
