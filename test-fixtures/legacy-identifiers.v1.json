@@ -5885,6 +5885,10 @@
           "count": 1
         },
         {
+          "path": "core/crates/tera_core/src/runtime/product_surface/today_mixed_workload_tests.rs",
+          "count": 1
+        },
+        {
           "path": "core/crates/tera_core/src/runtime/product_surface/today_permissive_evidence_tests.rs",
           "count": 6
         },

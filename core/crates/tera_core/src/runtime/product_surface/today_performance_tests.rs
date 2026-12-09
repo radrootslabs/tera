@@ -4,11 +4,12 @@ use crate::runtime::{
     builder::RuntimeBuilder,
     store::{MobileUserStoreConfig, ProtectedDataAvailability},
 };
-use std::{sync::Arc, time::Instant};
+use std::sync::Arc;
 #[path = "today_counted_storage_tests.rs"]
 pub(super) mod counted_storage;
 use counted_storage::{CountedStorage, QueryCounts};
-const EVENT_COUNT: u64 = 10_000;
+#[path = "today_mixed_workload_tests.rs"]
+mod mixed_workload;
 const NOW: u64 = 2_000_000_000;
 
 // Production work has a per-call budget. Resume only the caller's explicit
@@ -257,114 +258,7 @@ async fn search_accepts_byte_boundaries_and_preserves_substring_behavior() {
 
 #[tokio::test]
 async fn cached_sqlite_pages_do_not_decode_ten_thousand_source_events() {
-    let (_root, runtime, counts) = counted_sqlite().await;
-    let selected = context(None, 1);
-    for index in 0..EVENT_COUNT {
-        let event = signed(1, vec![], "Synthetic bounded query fixture", NOW - index);
-        EventStore::admit(
-            runtime.client.storage().unwrap(),
-            visible_admission(event, NOW * 1_000),
-        )
-        .await
-        .unwrap();
-    }
-    counts.take();
-    let refresh = Instant::now();
-    let mut attempts = Vec::new();
-    let mut complete = false;
-    for _ in 0..64 {
-        let started = Instant::now();
-        match runtime
-            .phase1_refresh_today(&selected, NOW, TodayProjectionUpdate::Rebuild)
-            .await
-        {
-            Ok(_) => {
-                attempts.push(started.elapsed().as_secs_f64() * 1_000.0);
-                complete = true;
-                break;
-            }
-            Err(TodayError::ProjectionRebuilding) => {
-                attempts.push(started.elapsed().as_secs_f64() * 1_000.0)
-            }
-            Err(error) => panic!("10k build refused: {error:?}"),
-        }
-    }
-    assert!(
-        complete,
-        "64 bounded continuations did not complete the fixed10k source"
-    );
-    let rebuild_ms = refresh.elapsed().as_secs_f64() * 1_000.0;
-    let rebuild_calls = counts.take();
-    let samples = async {
-        let mut samples = Vec::new();
-        for _ in 0..if cfg!(debug_assertions) { 5 } else { 20 } {
-            counts.take();
-            let start = Instant::now();
-            let first = runtime
-                .phase1_today_page(&selected, TodayPageRequest::first(20, NOW, "UTC"))
-                .await
-                .unwrap();
-            assert_eq!(first.items.len(), 20);
-            let calls = counts.take();
-            samples.push(("first", start.elapsed().as_secs_f64() * 1_000.0, calls));
-            counts.take();
-            let start = Instant::now();
-            let next = runtime
-                .phase1_today_page(
-                    &selected,
-                    TodayPageRequest::after(20, first.next_cursor.unwrap()),
-                )
-                .await
-                .unwrap();
-            assert_eq!(next.items.len(), 20);
-            assert_ne!(first.items[0].card.card_id, next.items[0].card.card_id);
-            let calls = counts.take();
-            samples.push(("after", start.elapsed().as_secs_f64() * 1_000.0, calls));
-        }
-        samples
-    }
-    .await;
-    println!(
-        "{}",
-        serde_json::json!({
-            "scenario": "tera_10000_sqlite_cached_pages",
-            "events": EVENT_COUNT, "page_size": 20, "rebuild_ms": rebuild_ms,
-            "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
-            "samples": samples, "rebuild_calls": rebuild_calls, "build_attempt_ms": attempts,
-            "count_boundary": "actual storage SPI calls and returned event rows; SQL logging remains disabled",
-            "physical_device_qualification": false
-        })
-    );
-    runtime.shutdown().await.unwrap();
-    assert!(samples.iter().all(|(_, _, calls)| {
-        calls
-            .get("projection.query_documents_at")
-            .copied()
-            .unwrap_or(0)
-            > 0
-    }));
-    assert!(
-        samples.iter().all(|(_, _, calls)| {
-            calls["projection.rows"] <= 2048
-                && calls["projection.query_work_units"] <= 2048
-                && calls["projection.query_work_bytes"] <= 16 * 1024 * 1024
-                && calls
-                    .get("projection.put_projection_snapshot")
-                    .copied()
-                    .unwrap_or(0)
-                    == 0
-        }),
-        "Actual selected/decoded rows and logical query charges must stay bounded"
-    );
-    assert!(
-        samples.iter().all(
-            |(_, _, calls)| calls.get("event.status").copied().unwrap_or(0) == 0
-                && calls.get("event.rebuild_visibility").copied().unwrap_or(0) == 0
-                && calls.get("event.query_visible").copied().unwrap_or(0) == 0
-                && calls.get("event.rows").copied().unwrap_or(0) <= 1
-        ),
-        "Cached pages must not read full event history for generation validation"
-    );
+    mixed_workload::check_cached_sqlite_reads().await;
 }
 
 async fn counted_sqlite() -> (tempfile::TempDir, TeraRuntime, Arc<QueryCounts>) {

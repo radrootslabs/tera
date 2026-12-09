@@ -1,5 +1,7 @@
+import CryptoKit
 @testable import TeraApp
 import TeraKitBindings
+import UIKit
 import XCTest
 
 final class TeraSearchFFICompatibilityTests: XCTestCase {
@@ -51,20 +53,61 @@ final class TeraSearchFFICompatibilityTests: XCTestCase {
     _ = try await runtime.shutdown()
   }
 
+  @MainActor
+  func testClosedRuntimeReopensReadableCachedTodayAndRecordsNativeResourceSamples() async throws {
+    let data = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: data) }
+    let author = try copySupportingReadFixture(to: data)
+    let signer = ComposerForbiddenSigner()
+    let configuration = cachedStartupConfiguration(data: data, author: author, signer: signer)
+    try await Self.prepareCachedToday(configuration: configuration, data: data)
+
+    let progress = TeraNativeTimingReceipt(.cachedStartup, warmups: 1, measured: 3)
+    let frameProbe = CachedStartupDisplayProbe()
+    defer {
+      frameProbe.stop()
+      progress.observeDisplay(frameProbe.intervals)
+      progress.attach(to: self)
+    }
+    try await verifyCachedReadWithoutWrite(configuration: configuration, data: data)
+    progress.comparedCachedReadDatabaseAndWAL = true
+    frameProbe.start()
+    await TeraScopeFixtures.eventually { !frameProbe.intervals.isEmpty }
+    for index in 0 ..< 4 {
+      try await measureCachedRead(configuration: configuration, index: index, progress: progress)
+      await TeraScopeFixtures.eventually { progress.observeDisplay(frameProbe.intervals) }
+    }
+    try progress.validate()
+    let signingRequests = await signer.requests
+    XCTAssertEqual(signingRequests, 0)
+  }
+
   private func openSupportingReadFixture(at data: URL) async throws -> (TeraRuntime, String) {
+    let author = try copySupportingReadFixture(to: data)
+    return try await (Self.openSupportingReadRuntime(at: data, author: author), author)
+  }
+
+  private func copySupportingReadFixture(to data: URL) throws -> String {
     let input = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "supporting_reads_v1", withExtension: nil))
     let author = try String(contentsOf: input.appendingPathComponent("public-key.txt"), encoding: .utf8)
       .trimmingCharacters(in: .newlines)
-    let owner = data.appendingPathComponent("radroots/users/\(author)", isDirectory: true)
+    let owner = fixtureOwner(at: data, author: author)
     try FileManager.default.createDirectory(at: owner, withIntermediateDirectories: true)
     for database in ["runtime.sqlite", "private.sqlite"] {
       try FileManager.default.copyItem(at: input.appendingPathComponent(database), to: owner.appendingPathComponent(database))
     }
-    let runtime = try await TeraRuntime.open(
+    return author
+  }
+
+  private func fixtureOwner(at data: URL, author: String) -> URL {
+    data.appendingPathComponent("radroots/users/\(author)", isDirectory: true)
+  }
+
+  private static func openSupportingReadRuntime(at data: URL, author: String) async throws -> TeraRuntime {
+    try await TeraRuntime.open(
       applicationSupportDirectory: data.path, publicKeyHex: author, sourceGenerationHex: String(repeating: "04", count: 32),
       sourceGenerationCreatedAtUnixMs: 1_800_000_000_000, protectedData: .available
     )
-    return (runtime, author)
   }
 
   func testInstalledContextEnforcesAggregateAdmission() async throws {
@@ -159,6 +202,120 @@ final class TeraSearchFFICompatibilityTests: XCTestCase {
       XCTFail("Closed runtime admission must retain precedence")
     } catch let TeraAppError.Failure(report) {
       XCTAssertEqual(report.code, "client_closed")
+    }
+  }
+}
+
+extension TeraSearchFFICompatibilityTests {
+  @MainActor
+  private func measureCachedRead(configuration: TeraRuntimeLaunchConfiguration, index: Int,
+                                 progress: TeraNativeTimingReceipt) async throws
+  {
+    let client = TeraRuntimeClient.production()
+    do {
+      let store = try await progress.capture {
+        let snapshot = try await client.start(configuration: configuration)
+        return try await readableCachedStore(client: client, snapshot: snapshot, index: index)
+      }
+      store.stop()
+    } catch {
+      _ = try await client.stop()
+      throw error
+    }
+    _ = try await client.stop()
+  }
+
+  @MainActor
+  private func readableCachedStore(client: TeraRuntimeClient, snapshot: TeraRuntimeSnapshot, index: Int) async throws -> TeraTodayStore {
+    let zone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+    let store = TeraTodayStore(runtimeClient: client, clock: .fixed(unixSeconds: 1_800_000_000 + UInt64(index)),
+                               viewerTimeZone: { zone })
+    store.configure(snapshot: snapshot)
+    await store.reload(refreshProjection: false)
+    guard store.presentation.content == .available, store.cards.map(\.content) == ["Garden new", "Garden old"] else {
+      store.stop()
+      throw TeraNativeTimingError.effectMissing
+    }
+    return store
+  }
+
+  @MainActor
+  private func verifyCachedReadWithoutWrite(configuration: TeraRuntimeLaunchConfiguration, data: URL) async throws {
+    let client = TeraRuntimeClient.production()
+    let owner = fixtureOwner(at: data, author: configuration.publicKeyHex)
+    do {
+      let snapshot = try await client.start(configuration: configuration)
+      let before = try runtimeCacheFingerprint(at: owner)
+      let store = try await readableCachedStore(client: client, snapshot: snapshot, index: 0)
+      defer { store.stop() }
+      guard try runtimeCacheFingerprint(at: owner) == before else {
+        throw TeraNativeTimingError.effectMissing
+      }
+    } catch {
+      _ = try await client.stop()
+      throw error
+    }
+    _ = try await client.stop()
+  }
+
+  private func runtimeCacheFingerprint(at owner: URL) throws -> [Data?] {
+    let database = try Data(contentsOf: owner.appendingPathComponent("runtime.sqlite"), options: .mappedIfSafe)
+    guard !database.isEmpty else { throw TeraNativeTimingError.effectMissing }
+    let wal = owner.appendingPathComponent("runtime.sqlite-wal")
+    let walDigest: Data? = if FileManager.default.fileExists(atPath: wal.path) {
+      try Data(SHA256.hash(data: Data(contentsOf: wal, options: .mappedIfSafe)))
+    } else {
+      nil
+    }
+    return [Data(SHA256.hash(data: database)), walDigest]
+  }
+
+  private static func prepareCachedToday(configuration: TeraRuntimeLaunchConfiguration, data: URL) async throws {
+    let client = TeraRuntimeClient.production()
+    let selection = try await client.start(configuration: configuration)
+    let context = TeraLocalNetwork.defaultContext(snapshot: selection)
+    _ = try await client.stop()
+    let runtime = try await openSupportingReadRuntime(at: data, author: configuration.publicKeyHex)
+    let receipt = try await runtime.phase1RefreshToday(context: context.generatedValue, nowUnixS: 1_800_000_000, update: .rebuild)
+    XCTAssertEqual(receipt.visibleCards, 2)
+    _ = try await runtime.shutdown()
+  }
+
+  private func cachedStartupConfiguration(data: URL, author: String, signer: ComposerForbiddenSigner) -> TeraRuntimeLaunchConfiguration {
+    TeraRuntimeLaunchConfiguration(
+      applicationSupportDirectory: data.path, publicKeyHex: author,
+      sourceGenerationHex: String(repeating: "04", count: 32), sourceGenerationCreatedAtUnixMilliseconds: 1_800_000_000_000,
+      protectedData: .available, networkProfile: .publicNetwork, writableRelays: ["wss://relay.example"], blossom: nil,
+      app: TeraRuntimeAppMetadata(bundleIdentifier: "test.cached-today", version: "1", buildNumber: "1", buildSHA: nil),
+      signerGeneration: "cached-today", signer: signer, adoptBootstrapSettings: false
+    )
+  }
+}
+
+@MainActor
+private final class CachedStartupDisplayProbe: NSObject {
+  private var link: CADisplayLink?
+  private var previous: CFTimeInterval?
+  private(set) var intervals: [TeraNativeTimingReceipt.DisplayInterval] = []
+
+  func start() {
+    let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+    self.link = link
+    link.add(to: .main, forMode: .common)
+  }
+
+  func stop() {
+    link?.invalidate()
+    link = nil
+  }
+
+  @objc private func tick(_ link: CADisplayLink) {
+    if let previous {
+      intervals.append(.init(startSeconds: previous, endSeconds: link.timestamp))
+    }
+    previous = link.timestamp
+    if intervals.count == 256 {
+      stop()
     }
   }
 }

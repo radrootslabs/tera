@@ -2,7 +2,77 @@
 use super::super::CANONICAL_TODAY_CARD_TYPES;
 use super::tests::{context, signed, visible_admission};
 use super::*;
+use radroots_event::SignedEvent;
 const NOW: u64 = 2_000_000_000;
+
+pub(super) fn mixed_card(
+    index: usize,
+    created_at: u64,
+    photo_hash: &str,
+    content_suffix: &str,
+) -> SignedEvent {
+    let id = format!("mixed{index}");
+    let content = format!("Synthetic mixed card{index}{content_suffix}");
+    let timestamp = created_at.to_string();
+    match index % 5 {
+        0 => signed(1, vec![], &content, created_at),
+        1 => signed(1, vec![vec!["t", "RADROOTS-ASK"]], &content, created_at),
+        2 => {
+            let url = format!("https://media.example/mixed{index}.jpg");
+            let imeta_url = format!("url {url}");
+            signed(
+                1,
+                vec![vec![
+                    "imeta",
+                    &imeta_url,
+                    photo_hash,
+                    "m image/jpeg",
+                    "dim 10x20",
+                    "size 123",
+                    "alt Synthetic field photo",
+                ]],
+                &format!("{content} {url}"),
+                created_at,
+            )
+        }
+        3 => signed(
+            30402,
+            vec![
+                vec!["d", &id],
+                vec!["title", &content],
+                vec!["summary", "Synthetic harvest"],
+                vec!["published_at", &timestamp],
+                vec!["location", "Victoria"],
+                vec!["price", "3", "CAD"],
+                vec!["radroots:price_unit", "lb"],
+                vec!["status", "active"],
+            ],
+            "available",
+            created_at,
+        ),
+        _ if index % 10 == 4 => signed(
+            31922,
+            vec![
+                vec!["d", &id],
+                vec!["title", &content],
+                vec!["start", "2033-05-18"],
+            ],
+            "",
+            created_at,
+        ),
+        _ => signed(
+            31923,
+            vec![
+                vec!["d", &id],
+                vec!["title", &content],
+                vec!["start", "2000000200"],
+                vec!["D", "23148"],
+            ],
+            "",
+            created_at,
+        ),
+    }
+}
 
 #[tokio::test]
 async fn ten_thousand_mixed_keyset_pages_match_frozen_order_across_sqlite_reopen() {
@@ -16,65 +86,7 @@ async fn ten_thousand_mixed_keyset_pages_match_frozen_order_across_sqlite_reopen
         .await;
         let photo_hash = format!("x {}", hex::encode(Sha256::digest([7_u8; 123])));
         for index in 0..10_000 {
-            let id = format!("mixed{index}");
-            let content = format!("Synthetic mixed card{index}");
-            let url = format!("https://media.example/mixed{index}.jpg");
-            let imeta_url = format!("url {url}");
-            let event = match index % 5 {
-                0 => signed(1, vec![], &content, NOW),
-                1 => signed(1, vec![vec!["t", "RADROOTS-ASK"]], &content, NOW),
-                2 => signed(
-                    1,
-                    vec![vec![
-                        "imeta",
-                        &imeta_url,
-                        &photo_hash,
-                        "m image/jpeg",
-                        "dim 10x20",
-                        "size 123",
-                        "alt Synthetic field photo",
-                    ]],
-                    &format!("{content} {url}"),
-                    NOW,
-                ),
-                3 => signed(
-                    30402,
-                    vec![
-                        vec!["d", &id],
-                        vec!["title", &content],
-                        vec!["summary", "Synthetic harvest"],
-                        vec!["published_at", "2000000000"],
-                        vec!["location", "Victoria"],
-                        vec!["price", "3", "CAD"],
-                        vec!["radroots:price_unit", "lb"],
-                        vec!["status", "active"],
-                    ],
-                    "available",
-                    NOW,
-                ),
-                _ if index % 10 == 4 => signed(
-                    31922,
-                    vec![
-                        vec!["d", &id],
-                        vec!["title", &content],
-                        vec!["start", "2033-05-18"],
-                    ],
-                    "",
-                    NOW,
-                ),
-                _ => signed(
-                    31923,
-                    vec![
-                        vec!["d", &id],
-                        vec!["title", &content],
-                        vec!["start", "2000000200"],
-                        vec!["D", "23148"],
-                    ],
-                    "",
-                    NOW,
-                ),
-            };
-            add(&runtime, event).await;
+            add(&runtime, mixed_card(index, NOW, &photo_hash, "")).await;
         }
         let selected = context(None, 1);
         let mut built = false;
@@ -266,7 +278,7 @@ async fn runtime(sqlite: bool, root: &tempfile::TempDir) -> TeraRuntime {
     }
 }
 
-async fn add(runtime: &TeraRuntime, event: radroots_event::SignedEvent) {
+async fn add(runtime: &TeraRuntime, event: SignedEvent) {
     EventStore::admit(
         runtime.client.storage().unwrap(),
         visible_admission(event, NOW * 1000),

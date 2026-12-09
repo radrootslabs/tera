@@ -1250,6 +1250,22 @@ mod tests {
         SignedEvent::from_wire_verified_id(wire, raw).expect("signed event")
     }
 
+    pub(super) fn sign_as_other_author(event: &SignedEvent) -> SignedEvent {
+        let keys = Keys::parse(&"02".repeat(32)).unwrap();
+        let mut wire = event.wire().clone();
+        wire.pubkey = keys.public_key().to_string();
+        let id = wire.computed_event_id().unwrap();
+        wire.id = id.to_hex();
+        wire.sig = SECP256K1
+            .sign_schnorr_no_aux_rand(
+                &Message::from_digest(*id.as_bytes()),
+                &nostr::secp256k1::Keypair::from_secret_key(SECP256K1, keys.secret_key()),
+            )
+            .to_string();
+        let raw = serde_json::to_string(&wire).unwrap();
+        SignedEvent::from_wire_verified_id(wire, raw).unwrap()
+    }
+
     pub(super) fn visible_admission(event: SignedEvent, observed_at: u64) -> EventAdmission {
         let selected = admit_verified_event(
             verify_nip01_event(event.envelope().clone()).expect("codec verification"),

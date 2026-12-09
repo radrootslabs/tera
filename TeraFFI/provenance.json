@@ -97,19 +97,19 @@
         "sha256": "4376b5764456a4fa5f74fd712390adeb897d1ccdd62d5f818b2bcd767003760a"
       },
       {
-        "bytes": 181146,
+        "bytes": 181445,
         "path": "source/aarch64-apple-darwin.json",
-        "sha256": "92e69d6ff8e3478863bee38705a971af7174d4457adcd338e9968ff8157ffebe"
+        "sha256": "5a114d58c6df9b0a7063de6a14bb8be262dffded05e51f9490e53cb242221fb6"
       },
       {
-        "bytes": 181071,
+        "bytes": 181370,
         "path": "source/aarch64-apple-ios-sim.json",
-        "sha256": "4cb4b482abd4b93da00de3e7d1c650c41554df6d8b41e7d4f925daf988c83b29"
+        "sha256": "006836861e95e78d0548ffaeb0df904c42590d6705fe7ebdaf77abd7ae78e57f"
       },
       {
-        "bytes": 181041,
+        "bytes": 181340,
         "path": "source/aarch64-apple-ios.json",
-        "sha256": "9789dc1a23fae5d43c6712ae5cafa49c44849192c875f7310e8ce616d8db8ebf"
+        "sha256": "c8314afffb8d7d0876a8e09d6d509e7e06042723a1cd04275c34175fa0656c0a"
       }
     ],
     "language": "swift",
@@ -128,7 +128,7 @@
     "schema": "radroots.artifact-manifest.v3",
     "source": {
       "repository": "https://github.com/radrootslabs/tera",
-      "tree": "39d0faad55cef327415479ee9422ed2587cfd32b"
+      "tree": "2d608489eda784ffcf7e6e3ac61f69807c2d28d5"
     },
     "source_records": {
       "aarch64-apple-darwin": "source/aarch64-apple-darwin.json",
@@ -195,19 +195,19 @@
       "sha256": "ebf3a8ac204361fd7a7c99f30437c1a966739bcddee1ed497f2583d4e08d42e5"
     },
     {
-      "bytes": 181146,
+      "bytes": 181445,
       "path": "TeraFFI/source/aarch64-apple-darwin.json",
-      "sha256": "92e69d6ff8e3478863bee38705a971af7174d4457adcd338e9968ff8157ffebe"
+      "sha256": "5a114d58c6df9b0a7063de6a14bb8be262dffded05e51f9490e53cb242221fb6"
     },
     {
-      "bytes": 181071,
+      "bytes": 181370,
       "path": "TeraFFI/source/aarch64-apple-ios-sim.json",
-      "sha256": "4cb4b482abd4b93da00de3e7d1c650c41554df6d8b41e7d4f925daf988c83b29"
+      "sha256": "006836861e95e78d0548ffaeb0df904c42590d6705fe7ebdaf77abd7ae78e57f"
     },
     {
-      "bytes": 181041,
+      "bytes": 181340,
       "path": "TeraFFI/source/aarch64-apple-ios.json",
-      "sha256": "9789dc1a23fae5d43c6712ae5cafa49c44849192c875f7310e8ce616d8db8ebf"
+      "sha256": "c8314afffb8d7d0876a8e09d6d509e7e06042723a1cd04275c34175fa0656c0a"
     }
   ],
   "schema": "tera.installed-native-artifacts.v2"

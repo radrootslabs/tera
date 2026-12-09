@@ -5,13 +5,17 @@ use radroots_storage::{
     authored_draft_query::*, backup::*, event::*, journal::*, outbox::*, private_artifact::*,
     projection::*, status::*,
 };
-use std::sync::{Arc, Mutex};
+use std::{
+    collections::BTreeSet,
+    sync::{Arc, Mutex},
+};
 
 #[path = "today_counted_fault_tests.rs"]
 mod faults;
 #[derive(Default)]
 pub(crate) struct QueryCounts {
     values: Mutex<std::collections::BTreeMap<&'static str, u64>>,
+    thread_scopes: Mutex<BTreeSet<String>>,
     pub(crate) faults: faults::FaultController,
 }
 impl QueryCounts {
@@ -44,8 +48,44 @@ impl QueryCounts {
             (u64::from(limit) + 1) * 1024 + bytes * 16 + page.records().len() as u64 * 4096,
         );
     }
+    fn projection_range(&self, range: Option<&document_query::ProjectionDocumentKeyRange>) {
+        let Some(range) = range else {
+            self.add("projection.query_unscoped", 1);
+            return;
+        };
+        if range.first().starts_with("thread.") {
+            self.add("projection.thread_queries", 1);
+            let Some(prefix) = range.first().get(..72).filter(|key| key.ends_with('.')) else {
+                self.add("projection.thread_unscoped", 1);
+                return;
+            };
+            if range.last().starts_with(prefix) {
+                self.thread_scopes.lock().unwrap().insert(prefix.into());
+            } else {
+                self.add("projection.thread_unscoped", 1);
+            }
+        }
+    }
+    fn collected(&self, result: &cache::ProjectionCacheCollection) {
+        self.add("projection.collected_rows", result.removed_rows);
+        self.maximum("projection.max_collected_rows", result.removed_rows);
+        self.maximum("projection.max_cache_value_bytes", result.usage.value_bytes);
+        self.maximum(
+            "projection.max_protected_generations",
+            result.usage.protected_generations,
+        );
+        self.maximum(
+            "projection.max_legacy_snapshots",
+            result.usage.legacy_snapshots,
+        );
+    }
     pub(crate) fn take(&self) -> std::collections::BTreeMap<&'static str, u64> {
-        std::mem::take(&mut self.values.lock().unwrap())
+        let mut values = std::mem::take(&mut *self.values.lock().unwrap());
+        let scopes = std::mem::take(&mut *self.thread_scopes.lock().unwrap());
+        if !scopes.is_empty() {
+            values.insert("projection.thread_scopes", scopes.len() as u64);
+        }
+        values
     }
 }
 pub(crate) struct CountedStorage {
@@ -88,18 +128,18 @@ impl EventStore for CountedStorage {
             let result = EventStore::query_visible_at(self.storage(), query, source).await;
             self.counts.faults.boundary("read_visible", true).await?;
             if let Ok(page) = &result {
+                let sizes = page
+                    .items()
+                    .iter()
+                    .map(|item| item.event().raw_json().len() as u64);
+                self.counts.add("event.payload_bytes", sizes.clone().sum());
                 self.counts.add("event.rows", page.items().len() as u64);
                 self.counts
                     .maximum("event.max_rows", page.items().len() as u64);
                 self.counts.maximum(
                     "event.max_work_bytes",
-                    4096 + page
-                        .items()
-                        .iter()
-                        .map(|stored| {
-                            VisibilityIndexBounds::charge(stored.event().raw_json().len() as u64)
-                                .unwrap()
-                        })
+                    4096 + sizes
+                        .map(|size| VisibilityIndexBounds::charge(size).unwrap())
                         .sum::<u64>(),
                 );
             }
@@ -193,10 +233,7 @@ impl ProjectionStore for CountedStorage {
             )
             .await;
             if let Ok(value) = &result {
-                self.counts
-                    .add("projection.collected_rows", value.removed_rows);
-                self.counts
-                    .maximum("projection.max_collected_rows", value.removed_rows);
+                self.counts.collected(value);
             }
             self.counts.faults.boundary("collection", true).await?;
             result
@@ -215,10 +252,7 @@ impl ProjectionStore for CountedStorage {
             let result =
                 ProjectionStore::collect_obsolete_projection_snapshots(self.storage(), scope).await;
             if let Ok(value) = &result {
-                self.counts
-                    .add("projection.collected_rows", value.removed_rows);
-                self.counts
-                    .maximum("projection.max_collected_rows", value.removed_rows);
+                self.counts.collected(value);
             }
             self.counts
                 .faults
@@ -287,6 +321,9 @@ impl ProjectionStore for CountedStorage {
                 self.counts.add("projection.payload_queries", 1);
             }
             self.counts.add("projection.query_documents_at", 1);
+            if query.projection_id().as_str() == super::super::build::progress::ID {
+                self.counts.projection_range(query.key_range());
+            }
             let limit = query.limit();
             let result = ProjectionStore::query_projection_documents_at(
                 self.storage(),
@@ -311,6 +348,9 @@ impl ProjectionStore for CountedStorage {
     ) -> BoxFuture<'_, Result<document_query::ProjectionDocumentPage, Error>> {
         Box::pin(async move {
             self.counts.add("projection.query_documents", 1);
+            if query.projection_id().as_str() == super::super::build::progress::ID {
+                self.counts.projection_range(query.key_range());
+            }
             let limit = query.limit();
             let result = ProjectionStore::query_projection_documents(self.storage(), query).await;
             if let Ok(page) = &result {

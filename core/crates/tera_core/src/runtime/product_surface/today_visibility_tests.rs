@@ -1,4 +1,5 @@
 use super::sync_tests::runtime;
+pub(super) use super::tests::sign_as_other_author;
 use super::tests::{context, ingest, signed, visible_admission};
 use super::*;
 use radroots_event::{SignedEvent, admission::RawEvent};
@@ -195,23 +196,6 @@ async fn invalid_signature_cannot_gain_replacement_authority() {
         .await
         .unwrap();
     assert_eq!(page.items[0].card.source_event_id, old.id().to_hex());
-}
-
-pub(super) fn sign_as_other_author(event: &SignedEvent) -> SignedEvent {
-    use nostr::secp256k1::{Keypair, Message, SECP256K1};
-    let keys = nostr::Keys::parse(&"02".repeat(32)).unwrap();
-    let mut wire = event.wire().clone();
-    wire.pubkey = keys.public_key().to_string();
-    let id = wire.computed_event_id().unwrap();
-    wire.id = id.to_hex();
-    wire.sig = SECP256K1
-        .sign_schnorr_no_aux_rand(
-            &Message::from_digest(*id.as_bytes()),
-            &Keypair::from_secret_key(SECP256K1, keys.secret_key()),
-        )
-        .to_string();
-    let raw = serde_json::to_string(&wire).unwrap();
-    SignedEvent::from_wire_verified_id(wire, raw).unwrap()
 }
 
 #[tokio::test]
