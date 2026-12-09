@@ -1,4 +1,4 @@
-use std::{sync::atomic::Ordering, time::Duration};
+use std::{net::SocketAddr, sync::atomic::Ordering, time::Duration};
 
 use radroots_blossom::{BlobDescriptor, BlobUrl, MediaType, Sha256};
 use radroots_sdk::transport::{
@@ -7,10 +7,11 @@ use radroots_sdk::transport::{
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream},
+    sync::oneshot,
 };
 
 use super::{media_test_support::*, operation_test_support::*, test_support::*, *};
-use crate::runtime::product_surface::Phase1MediaStage;
+use crate::runtime::product_surface::{Phase1MediaStage, Phase1NativeUploadJob};
 
 #[tokio::test]
 async fn foreground_upload_preserves_frozen_parent_and_verifies_exact_bytes_after_reopen() {
@@ -23,7 +24,8 @@ async fn foreground_upload_preserves_frozen_parent_and_verifies_exact_bytes_afte
             "ws://127.0.0.1:19999",
         )
         .await;
-        let (origin, server) = foreground_server().await;
+        let server = UploadProbe::start().await;
+        let origin = server.origin();
         configure(&runtime, &origin).await;
         let request = request();
         prepare(&runtime, &request, true).await;
@@ -32,7 +34,7 @@ async fn foreground_upload_preserves_frozen_parent_and_verifies_exact_bytes_afte
             .submission_upload_media(upload(&request, 1))
             .await
             .unwrap();
-        assert_eq!(server.await.unwrap(), ["PUT", "GET"]);
+        assert_eq!(server.finish().await, ["PUT", "GET"]);
         assert_eq!(ready.media()[0].stage(), Phase1MediaStage::Verified);
         assert_eq!(ready.captured(), original.captured());
         assert_eq!(
@@ -46,20 +48,11 @@ async fn foreground_upload_preserves_frozen_parent_and_verifies_exact_bytes_afte
         runtime.shutdown().await.unwrap();
         drop(runtime);
         if sqlite {
-            let config = BlossomConfig::from_profile(
-                BlossomProfile::new(
-                    BlossomHostKind::Simulator,
-                    BlossomEndpointAuthority::LoopbackDevelopment,
-                    &origin,
-                    std::iter::empty::<&str>(),
-                )
-                .unwrap(),
-            );
             let reopened = runtime_with_blossom(
                 Some(root.path()),
                 signer.clone(),
                 "ws://127.0.0.1:19999",
-                config,
+                loopback_blossom(&origin),
             )
             .await;
             assert_eq!(
@@ -191,62 +184,134 @@ async fn offline_foreground_preserves_parent_without_hidden_replacement_or_publi
     runtime.shutdown().await.unwrap();
 }
 
-async fn foreground_server() -> (String, tokio::task::JoinHandle<Vec<String>>) {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let origin = format!("http://{}", listener.local_addr().unwrap());
-    let (photo, bytes) = photo();
-    let sha = Sha256::digest(&bytes);
-    let descriptor = BlobDescriptor::new(
-        BlobUrl::parse(&format!("{origin}/{sha}.png")).unwrap(),
-        sha,
-        photo.byte_size,
-        MediaType::parse("image/png").unwrap(),
-        NOW / 1000,
+pub(super) struct UploadProbe {
+    address: SocketAddr,
+    done: oneshot::Sender<()>,
+    task: tokio::task::JoinHandle<Vec<&'static str>>,
+}
+
+pub(super) fn loopback_blossom(origin: &str) -> BlossomConfig {
+    BlossomConfig::from_profile(
+        BlossomProfile::new(
+            BlossomHostKind::Simulator,
+            BlossomEndpointAuthority::LoopbackDevelopment,
+            origin,
+            std::iter::empty::<&str>(),
+        )
+        .unwrap(),
     )
-    .unwrap();
-    let task = tokio::spawn(async move {
-        tokio::time::timeout(Duration::from_secs(10), async move {
+}
+
+impl UploadProbe {
+    pub(super) async fn start() -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let (photo, bytes) = photo();
+        let sha = Sha256::digest(&bytes);
+        let get = format!("GET /{sha}.png ");
+        let descriptor = BlobDescriptor::new(
+            BlobUrl::parse(&format!("http://{address}/{sha}.png")).unwrap(),
+            sha,
+            photo.byte_size,
+            MediaType::parse("image/png").unwrap(),
+            NOW / 1000,
+        )
+        .unwrap();
+        let descriptor = serde_json::to_vec(&descriptor).unwrap();
+        let (done, mut close) = oneshot::channel();
+        let task = tokio::spawn(async move {
             let mut methods = Vec::new();
-            for method in ["PUT", "GET"] {
-                let (mut stream, _) = listener.accept().await.unwrap();
-                let header = read_header(&mut stream).await;
-                assert!(header.starts_with(&format!("{method} /")));
-                if method == "PUT" {
-                    assert!(
-                        header
-                            .to_ascii_lowercase()
-                            .contains("authorization: nostr ")
-                    );
-                    let length = header
-                        .lines()
-                        .find_map(|line| {
-                            line.to_ascii_lowercase()
-                                .strip_prefix("content-length:")
-                                .map(|value| value.trim().parse::<usize>().unwrap())
-                        })
-                        .unwrap();
-                    assert_eq!(length, bytes.len());
-                    let mut uploaded = vec![0; length];
-                    stream.read_exact(&mut uploaded).await.unwrap();
-                    assert_eq!(uploaded, bytes.as_ref());
-                    respond(
-                        &mut stream,
-                        "application/json",
-                        &serde_json::to_vec(&descriptor).unwrap(),
-                    )
-                    .await;
-                } else {
-                    assert!(header.starts_with(&format!("GET /{sha}.png ")));
-                    respond(&mut stream, "image/png", &bytes).await;
-                }
-                methods.push(method.to_owned());
+            loop {
+                let (mut stream, _) = tokio::select! {
+                    biased;
+                    connection = listener.accept() => connection.unwrap(),
+                    _ = &mut close => break,
+                };
+                let method = tokio::time::timeout(Duration::from_secs(10), async {
+                    let header = read_header(&mut stream).await;
+                    if header.starts_with("PUT /upload ") {
+                        read_exact_upload(&mut stream, &header, &bytes).await;
+                        respond(&mut stream, "application/json", &descriptor).await;
+                        "PUT"
+                    } else {
+                        assert!(header.starts_with(&get));
+                        respond(&mut stream, "image/png", &bytes).await;
+                        "GET"
+                    }
+                })
+                .await
+                .expect("bounded loopback media request");
+                methods.push(method);
             }
             methods
+        });
+        Self {
+            address,
+            done,
+            task,
+        }
+    }
+
+    pub(super) fn origin(&self) -> String {
+        format!("http://{}", self.address)
+    }
+
+    /// The harness plays the native sender once. Recovery uses the observed
+    /// response bytes and the real Rust canonical retrieval path.
+    pub(super) async fn send_native(&self, job: &Phase1NativeUploadJob) -> Vec<u8> {
+        assert_eq!(job.upload_url(), format!("{}/upload", self.origin()));
+        let (_, bytes) = photo();
+        let mut stream = TcpStream::connect(self.address).await.unwrap();
+        let request = format!(
+            "PUT /upload HTTP/1.1\r\nHost: {}\r\nAuthorization: {}\r\nContent-Type: image/png\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            self.address,
+            job.authorization_header(),
+            bytes.len()
+        );
+        tokio::time::timeout(Duration::from_secs(10), async {
+            stream.write_all(request.as_bytes()).await.unwrap();
+            stream.write_all(&bytes).await.unwrap();
+            let header = read_header(&mut stream).await;
+            assert!(header.starts_with("HTTP/1.1 200 OK\r\n"));
+            assert!(header.contains("\r\nContent-Type: application/json\r\n"));
+            let length = content_length(&header);
+            assert!((1..16_384).contains(&length));
+            let mut body = vec![0; length];
+            stream.read_exact(&mut body).await.unwrap();
+            body
         })
         .await
+        .expect("bounded response from loopback upload fixture")
+    }
+
+    pub(super) async fn finish(self) -> Vec<&'static str> {
+        self.done.send(()).unwrap();
+        self.task.await.unwrap()
+    }
+}
+
+fn content_length(header: &str) -> usize {
+    header
+        .lines()
+        .find_map(|line| {
+            line.to_ascii_lowercase()
+                .strip_prefix("content-length:")
+                .map(|value| value.trim().parse().unwrap())
+        })
         .unwrap()
-    });
-    (origin, task)
+}
+
+async fn read_exact_upload(stream: &mut TcpStream, header: &str, bytes: &[u8]) {
+    assert!(
+        header
+            .to_ascii_lowercase()
+            .contains("authorization: nostr ")
+    );
+    let length = content_length(header);
+    assert_eq!(length, bytes.len());
+    let mut uploaded = vec![0; length];
+    stream.read_exact(&mut uploaded).await.unwrap();
+    assert_eq!(uploaded, bytes);
 }
 
 async fn read_header(stream: &mut TcpStream) -> String {

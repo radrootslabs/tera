@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
@@ -18,6 +19,7 @@ from scripts.fixture_tool_dispatch import (
     CompilerCommand,
     FixtureDispatchError,
     FixtureToolDispatcher,
+    selector_command,
 )
 from scripts.fixture_test_policy import limit
 
@@ -320,3 +322,53 @@ class FixtureToolDispatchTests(unittest.TestCase):
                     ],
                     name,
                 )
+
+    def test_selector_preserves_the_output_error_after_delayed_exit(self) -> None:
+        argv = [sys.executable, "-c", "print('1234567', end='')"]
+        command = CompilerCommand(
+            argv, self.root, budget="selector_command", maximum_stdout=6
+        )
+        probe = os.killpg
+
+        def deny_signal(pgid: int, number: int) -> None:
+            if number and pgid == command.process.pid:
+                raise PermissionError(errno.EPERM, os.strerror(errno.EPERM))
+            probe(pgid, number)
+
+        with (
+            patch(
+                "scripts.fixture_tool_dispatch.CompilerCommand", return_value=command
+            ),
+            patch("scripts.fixture_tool_dispatch.os.killpg", side_effect=deny_signal),
+            patch.object(command, "exited", return_value=False),
+            self.assertRaisesRegex(ValueError, "byte bound"),
+        ):
+            selector_command(argv, maximum_stdout=6)
+        self.assert_settled(command.record)
+        self.assertEqual(command.record["exit"], 0)
+        self.assertEqual(
+            command.record["signal_errors"],
+            [
+                {"signal": number, "errno": errno.EPERM}
+                for number in (signal.SIGTERM, signal.SIGKILL)
+            ],
+        )
+
+    def test_selector_preserves_cleanup_error_after_overflow(self) -> None:
+        argv = [sys.executable, "-c", "print('1234567', end='')"]
+        command = CompilerCommand(
+            argv, self.root, budget="selector_command", maximum_stdout=6
+        )
+        with (
+            patch(
+                "scripts.fixture_tool_dispatch.CompilerCommand", return_value=command
+            ),
+            patch.object(command, "group_present", return_value=True),
+            self.assertRaisesRegex(FixtureDispatchError, "cleanup incomplete"),
+        ):
+            selector_command(argv, maximum_stdout=6)
+        self.assertTrue(command.record["wait_reaped"])
+        self.assertFalse(command.record["group_absent"])
+        self.assertEqual(command.record["output_excess"], "stdout")
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(command.process.pid, 0)

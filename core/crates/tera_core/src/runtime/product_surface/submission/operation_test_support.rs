@@ -11,8 +11,15 @@ use radroots_sdk::{
     transport::{RelayAccess, RelayEndpoint, RelayProfile, RelayProfileKind, RelayUrlPolicy},
 };
 use radroots_signing::{Signer, signer::BoxFuture};
-use tokio::{net::TcpListener, sync::Notify};
-use tokio_tungstenite::{accept_async, tungstenite::Message};
+use tokio::{
+    net::{TcpListener, TcpStream},
+    sync::{Notify, oneshot},
+    task::{JoinHandle, JoinSet},
+};
+use tokio_tungstenite::{
+    accept_async,
+    tungstenite::{Error as WsError, Message, error::ProtocolError},
+};
 
 use super::{SubmissionReservationRequest, test_support::*};
 use crate::{
@@ -208,6 +215,89 @@ pub(super) async fn relay() -> (String, tokio::task::JoinHandle<serde_json::Valu
         .expect("bounded loopback relay")
     });
     (url, task)
+}
+
+/// Keeps the wire observer alive across every runtime using the same relay.
+pub(super) struct RelayEventProbe {
+    pub(super) url: String,
+    done: oneshot::Sender<()>,
+    task: JoinHandle<Vec<String>>,
+}
+
+impl RelayEventProbe {
+    pub(super) async fn start() -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("ws://{}", listener.local_addr().unwrap());
+        let (done, mut close) = oneshot::channel();
+        let task = tokio::spawn(async move {
+            let mut clients = JoinSet::new();
+            let mut events = Vec::new();
+            loop {
+                tokio::select! {
+                    biased;
+                    joined = clients.join_next(), if !clients.is_empty() => {
+                        events.extend(joined.unwrap().unwrap());
+                    }
+                    connection = listener.accept() => {
+                        let (stream, _) = connection.unwrap();
+                        assert!(clients.len() < 8, "unexpected concurrent relay clients");
+                        clients.spawn(acknowledge_events(stream));
+                    }
+                    _ = &mut close => break,
+                }
+            }
+            // The runtimes are already shut down. Drain each accepted socket
+            // so a late event buffered before closure still counts.
+            while let Some(joined) = clients.join_next().await {
+                events.extend(joined.unwrap());
+            }
+            events
+        });
+        Self { url, done, task }
+    }
+
+    pub(super) async fn finish(self) -> Vec<String> {
+        self.done.send(()).unwrap();
+        tokio::time::timeout(Duration::from_secs(10), self.task)
+            .await
+            .expect("relay sockets close after both runtimes shut down")
+            .unwrap()
+    }
+}
+
+async fn acknowledge_events(stream: TcpStream) -> Vec<String> {
+    let mut socket = accept_async(stream).await.unwrap();
+    let mut events = Vec::new();
+    while let Some(message) = socket.next().await {
+        let message = match message {
+            Ok(message) => message,
+            Err(
+                WsError::ConnectionClosed
+                | WsError::Protocol(ProtocolError::ResetWithoutClosingHandshake),
+            ) => break,
+            Err(error) => panic!("unexpected fixture relay read error: {error}"),
+        };
+        let Message::Text(text) = message else {
+            continue;
+        };
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        if value[0] != "EVENT" {
+            continue;
+        }
+        let event = &value[1];
+        assert_ne!(
+            event["kind"], 24242,
+            "HTTP authority must never reach a relay"
+        );
+        let id = event["id"].as_str().unwrap();
+        events.push(id.to_owned());
+        let response = serde_json::json!(["OK", id, true, ""]);
+        socket
+            .send(Message::Text(response.to_string().into()))
+            .await
+            .unwrap();
+    }
+    events
 }
 
 pub(super) fn assert_redacted(status: &super::SubmissionOperationStatus) {

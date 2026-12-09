@@ -118,12 +118,12 @@ class CompilerCommand:
             os.killpg(self.process.pid, number)
         except ProcessLookupError:
             return
-        except PermissionError:
+        except PermissionError as error:
+            # A group can stop accepting signals before waitid reports exit.
+            # Cleanup still requires a reaped leader and an absent group.
             self.record.setdefault("signal_errors", []).append(
-                {"signal": number, "errno": 1}
+                {"signal": number, "errno": error.errno}
             )
-            if not self.exited():
-                raise
             return
         self.record["signals"].append({"signal": number, "at_ns": time.time_ns()})
 
@@ -211,7 +211,10 @@ def selector_command(argv, *, maximum_stdout=1024 * 1024, timeout=None):
     try:
         result = capture.execute()
     except FixtureDispatchError as error:
-        if capture.record.get("output_excess") == "stdout":
+        if (
+            capture.record.get("output_excess") == "stdout"
+            and "cleanup_error" not in capture.record
+        ):
             raise ValueError("command JSON output exceeds its byte bound") from error
         raise
     if result.returncode:
