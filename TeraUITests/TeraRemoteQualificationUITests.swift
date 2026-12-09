@@ -146,14 +146,14 @@ final class TeraRemoteQualificationUITests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(app.tabBars.firstMatch.buttons.count, 2)
-    XCTAssertGreaterThan(app.staticTexts["Nothing here yet"].frame.height, 36)
-    XCTAssertGreaterThan(
-      app.staticTexts["Pull to refresh or add the first update to this local network."].frame
-        .height,
-      44
-    )
-    app.tabBars.buttons["Today"].tap()
+    let tabs = app.tabBars.firstMatch
+    XCTAssertEqual(tabs.buttons.count, 2)
+    tabs.buttons["Today"].tap()
+    let emptyTitle = app.staticTexts["Nothing here yet"]
+    let emptyDescription =
+      app.staticTexts["Pull to refresh or add the first update to this local network."]
+    XCTAssertTrue(emptyTitle.waitForExistence(timeout: 10) && emptyTitle.frame.height > 36)
+    XCTAssertTrue(emptyDescription.waitForExistence(timeout: 10) && emptyDescription.frame.height > 44)
     try performLocalSocialAccessibilityAudit(app)
 
     for type in ["Update", "Photo update", "Ask", "Event", "Food availability"] {

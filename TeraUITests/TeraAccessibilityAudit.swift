@@ -121,9 +121,8 @@ enum TeraAccessibilityNavigation {
     var previousViewport: [String] = []
     var stationaryDrags = 0
     for _ in 0 ..< 28 {
-      let position = scrollPosition(app)
       let frame = element.exists ? String(describing: element.frame) : "not instantiated"
-      XCTContext.runActivity(named: "Accessibility scroll: position \(position ?? "unknown"), target \(frame)") { _ in }
+      XCTContext.runActivity(named: "Accessibility scroll target \(frame)") { _ in }
       if isVisible(element, app: app, requiresHit: requiresHit) {
         return
       }
@@ -184,17 +183,6 @@ enum TeraAccessibilityNavigation {
     frame.width > 0 && frame.height > 0
       && frame.minY >= top - top.ulp * 8
       && frame.maxY <= bottom + bottom.ulp * 8
-  }
-
-  private static func scrollPosition(_ app: XCUIApplication) -> String? {
-    // Text editors have their own scrollbars. Progress belongs to the outer
-    // form, whose visible scrollbar is farther right than those nested editors.
-    let bars = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", "Vertical scroll bar"))
-      .allElementsBoundByIndex.filter { $0.frame.height > 0 && $0.frame.intersects(app.frame) }
-    let outer = bars.max { lhs, rhs in
-      lhs.frame.maxX == rhs.frame.maxX ? lhs.frame.height < rhs.frame.height : lhs.frame.maxX < rhs.frame.maxX
-    }
-    return outer?.value as? String
   }
 
   private static func visibleContent(_ app: XCUIApplication) -> [String] {
