@@ -7705,6 +7705,10 @@
           "count": 1
         },
         {
+          "path": "scripts/cargo-deny.toml",
+          "count": 1
+        },
+        {
           "path": "scripts/ffi_source.py",
           "count": 1
         },

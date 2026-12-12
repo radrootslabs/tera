@@ -143,7 +143,7 @@ impl TeraRuntime {
         SubmissionRepository { store }
             .reserve(
                 request,
-                u64::try_from(chrono::Utc::now().timestamp_millis()).ok(),
+                u64::try_from(crate::runtime::info::current_unix_millis()).ok(),
             )
             .await
     }

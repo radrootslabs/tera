@@ -227,7 +227,7 @@ impl TeraRuntime {
 }
 
 fn now_unix_ms() -> Result<u64, ComposerStorageError> {
-    u64::try_from(chrono::Utc::now().timestamp_millis())
+    u64::try_from(crate::runtime::info::current_unix_millis())
         .ok()
         .filter(|time| *time > 0)
         .ok_or(ComposerStorageError::InvalidTimestamp)

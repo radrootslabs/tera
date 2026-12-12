@@ -1,9 +1,10 @@
 use super::*;
 
 fn instant(value: &str) -> u64 {
-    chrono::DateTime::parse_from_rfc3339(value)
+    value
+        .parse::<jiff::Timestamp>()
         .unwrap()
-        .timestamp()
+        .as_second()
         .try_into()
         .unwrap()
 }

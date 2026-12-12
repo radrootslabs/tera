@@ -60,7 +60,6 @@ radroots_transport = { workspace = true, default-features = false, features = [
   "std",
 ] }
 radroots_transport_nostr = { workspace = true }
-chrono = { workspace = true }
 jiff = { workspace = true }
 jiff_tzdb = { workspace = true }
 hex = { workspace = true }

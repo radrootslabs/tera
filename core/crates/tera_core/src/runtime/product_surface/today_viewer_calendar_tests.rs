@@ -5,9 +5,10 @@ use radroots_event::calendar::{AuthoredCalendarDateEvent, CalendarDate};
 use radroots_event_codec::encode::calendar::calendar_date_event_build_tags;
 
 fn instant(value: &str) -> u64 {
-    chrono::DateTime::parse_from_rfc3339(value)
+    value
+        .parse::<jiff::Timestamp>()
         .unwrap()
-        .timestamp()
+        .as_second()
         .try_into()
         .unwrap()
 }

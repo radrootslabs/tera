@@ -1,5 +1,5 @@
 use super::TeraRuntime;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Serialize;
 
 pub use crate::build_info::{RuntimeBuildInfo, app_build_info};
@@ -21,12 +21,11 @@ pub struct RuntimeInfo {
 }
 
 pub fn gather_runtime_info(runtime: &TeraRuntime) -> RuntimeInfo {
-    let now_ms = Utc::now().timestamp_millis();
     RuntimeInfo {
         app: AppInfo {
             build: app_build_info(),
             started_unix_ms: runtime.started_unix_ms,
-            uptime_millis: now_ms - runtime.started_unix_ms,
+            uptime_millis: runtime.uptime_millis(),
             shutting_down: runtime
                 .shutting_down
                 .load(std::sync::atomic::Ordering::SeqCst),
@@ -45,8 +44,27 @@ pub fn gather_runtime_info(runtime: &TeraRuntime) -> RuntimeInfo {
     }
 }
 
+pub(super) fn current_unix_millis() -> i64 {
+    unix_millis(Timestamp::now())
+}
+
+fn unix_millis(timestamp: Timestamp) -> i64 {
+    // Preserve flooring before the Unix epoch. Jiff returns whole milliseconds.
+    timestamp.as_millisecond() - i64::from(timestamp.as_nanosecond() % 1_000_000 < 0)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn unix_millis_floors_negative_submilliseconds() {
+        for (seconds, nanos, expected) in
+            [(0, -1, -1), (0, 0, 0), (0, 999_999, 0), (-1, -1, -1_001)]
+        {
+            let timestamp = super::Timestamp::new(seconds, nanos).expect("valid timestamp");
+            assert_eq!(super::unix_millis(timestamp), expected);
+        }
+    }
+
     #[test]
     fn build_info_uses_sdk_identity_without_lower_runtime_metadata() {
         let runtime = super::TeraRuntime::test_memory().expect("runtime");

@@ -48,12 +48,10 @@
       "chacha20 v0.9.1|std,zeroize (*)",
       "chacha20poly1305 v0.10.1|alloc,getrandom,rand_core,std",
       "chacha20poly1305 v0.10.1|alloc,getrandom,rand_core,std (*)",
-      "chrono v0.4.45|alloc,clock,default,iana-time-zone,js-sys,now,oldtime,std,wasm-bindgen,wasmbind,winapi,windows-link",
       "cipher v0.4.4|alloc,block-padding,std,zeroize",
       "cipher v0.4.4|alloc,block-padding,std,zeroize (*)",
       "cmov v0.5.4|",
       "const-oid v0.10.2|",
-      "core-foundation-sys v0.8.7|default,link",
       "cpubits v0.1.1|",
       "cpufeatures v0.2.17|",
       "cpufeatures v0.2.17| (*)",
@@ -146,7 +144,6 @@
       "hyper-rustls v0.27.9|http1,ring,tls12,webpki-roots,webpki-tokio",
       "hyper-util v0.1.20|client,client-legacy,client-proxy,default,http1,tokio",
       "hyper-util v0.1.20|client,client-legacy,client-proxy,default,http1,tokio (*)",
-      "iana-time-zone v0.1.65|fallback",
       "icu_collections v2.2.0|",
       "icu_collections v2.2.0| (*)",
       "icu_locale_core v2.2.0|zerovec",
@@ -288,8 +285,8 @@
       "serde_core v1.0.229|alloc,result,std",
       "serde_derive v1.0.229 (proc-macro)|default",
       "serde_derive v1.0.229 (proc-macro)|default (*)",
-      "serde_json v1.0.151|alloc,default,raw_value,std",
-      "serde_json v1.0.151|alloc,default,raw_value,std (*)",
+      "serde_json v1.0.157|alloc,default,raw_value,std",
+      "serde_json v1.0.157|alloc,default,raw_value,std (*)",
       "serde_spanned v1.1.2|alloc,serde,std",
       "serde_urlencoded v0.7.1|",
       "sha1 v0.10.7|default,std",
@@ -437,7 +434,7 @@
         "generator_profile_overrides": {
           "CARGO_PROFILE_DEV_DEBUG": "line-tables-only"
         },
-        "path_sha256": "988058189587ddc5bc7c418464cf6e32313c35ca8ac1e8eed989d81af9bcd4e6"
+        "path_sha256": "76eb32d8be583f0c1ff0e80f71320cd3e42c8b0f98c2f48218f32d36e2fc1871"
       },
       "inspection_limits": {
         "maximum_inspection_seconds": 120,
@@ -546,11 +543,11 @@
     },
     "target": "aarch64-apple-ios-sim"
   },
-  "cargo_lock_sha256": "a5c532b7283606df444939c9fa7705c9035c13f96f46413a6f2a4b5d08fe2bc5",
+  "cargo_lock_sha256": "24e821cb6a2787963beec0986d7149db6cbe21f973ae6a16f3ce22a9abf68554",
   "disposition": "local_staged_source_only",
   "foundation": {
     "architecture": "radroots.crates.release.v2",
-    "lockfile_sha256": "a5c532b7283606df444939c9fa7705c9035c13f96f46413a6f2a4b5d08fe2bc5",
+    "lockfile_sha256": "24e821cb6a2787963beec0986d7149db6cbe21f973ae6a16f3ce22a9abf68554",
     "repository": "https://github.com/radrootslabs/lib",
     "revision": "9f6137b16d519f3fa5d3acbf40b6e4e79e4280a1",
     "schema": "radroots.lib.source-lock.v1",
@@ -618,7 +615,7 @@
       "serde_core v1.0.229|alloc,result,std",
       "serde_derive v1.0.229 (proc-macro)|default",
       "serde_derive v1.0.229 (proc-macro)|default (*)",
-      "serde_json v1.0.151|default,std,unbounded_depth",
+      "serde_json v1.0.157|default,std,unbounded_depth",
       "serde_spanned v1.1.2|alloc,serde,std",
       "siphasher v1.0.4|default,std",
       "smawk v0.3.3|",
@@ -675,7 +672,7 @@
         "generator_profile_overrides": {
           "CARGO_PROFILE_DEV_DEBUG": "line-tables-only"
         },
-        "path_sha256": "988058189587ddc5bc7c418464cf6e32313c35ca8ac1e8eed989d81af9bcd4e6"
+        "path_sha256": "76eb32d8be583f0c1ff0e80f71320cd3e42c8b0f98c2f48218f32d36e2fc1871"
       },
       "inspection_limits": {
         "maximum_inspection_seconds": 120,
@@ -790,16 +787,16 @@
   "source": {
     "files": {
       "Cargo.lock": {
-        "bytes": 108707,
-        "git_blob": "63397b50d13862fd73746e9c30af296f3641bfb9",
+        "bytes": 106076,
+        "git_blob": "2603286055653dd2a98fda49db6eb2ebd0c36ef4",
         "mode": "100644",
-        "sha256": "a5c532b7283606df444939c9fa7705c9035c13f96f46413a6f2a4b5d08fe2bc5"
+        "sha256": "24e821cb6a2787963beec0986d7149db6cbe21f973ae6a16f3ce22a9abf68554"
       },
       "Cargo.toml": {
-        "bytes": 5046,
-        "git_blob": "70b6cd40f7b048f9e26701b3991b4be2d4bb9847",
+        "bytes": 5023,
+        "git_blob": "07953cf4b672db0600d3b7bfd0939105bd441851",
         "mode": "100644",
-        "sha256": "fae91edb90eb2ee26c25d16f91c5209a8832ba55d28c2e10378c1b8dbbb1d5af"
+        "sha256": "694a2c6cb2bfcb29a78e31513881ceb5a255a3d4eb4c43c4869d9b5cba83b1d2"
       },
       "Makefile": {
         "bytes": 4182,
@@ -844,10 +841,10 @@
         "sha256": "c98aba61e5fe30371adb386c8db2b4e87c83a9b2e25cacea13bc3e7948027033"
       },
       "core/crates/tera_core/Cargo.toml": {
-        "bytes": 2498,
-        "git_blob": "4242b0b5c79ec058026ac7d584ca70bf5f1554df",
+        "bytes": 2468,
+        "git_blob": "c86229f7298ef89d1b5d08497a3f80ee0ee5f682",
         "mode": "100644",
-        "sha256": "66fec574306c895b42fa45f499cc32b57ce92ec2ffdb89f81a7cf229e377d198"
+        "sha256": "692c8952cc0f7360e81318db6029a4ab6acb8d474bca0056b29d5a5ae6265c28"
       },
       "core/crates/tera_core/build.rs": {
         "bytes": 2056,
@@ -940,10 +937,10 @@
         "sha256": "5b282000740ed07d8929e2482d4b8401dfa1da915a456dafa87ecc7dec9557a8"
       },
       "core/crates/tera_core/src/runtime/info.rs": {
-        "bytes": 1736,
-        "git_blob": "da2bd42c8d731b7ecf05087721fb39000d949dd1",
+        "bytes": 2347,
+        "git_blob": "5d3ee6fc47ff6b30f3e8511691aaa8d305414e4a",
         "mode": "100644",
-        "sha256": "1b0e54b4ba895b5d4f849c28abb09fb9fd4d9e8caf2a968403c310ab6da6a7cc"
+        "sha256": "cc6b4f30f7d179fdaa3009d98cdd78d87329bc0a505e4581672b2fa96e4432e4"
       },
       "core/crates/tera_core/src/runtime/invalidation.rs": {
         "bytes": 8882,
@@ -994,10 +991,10 @@
         "sha256": "00229721cd2224f4b481c20bfd75144ea7755232eb03f81eb6fc8b556683872a"
       },
       "core/crates/tera_core/src/runtime/mod.rs": {
-        "bytes": 9790,
-        "git_blob": "a20211f9c069c2dddaa6d2c698ad71c36b16bce3",
+        "bytes": 9778,
+        "git_blob": "27605cf0c25cc691eabb9884176a7c640d548058",
         "mode": "100644",
-        "sha256": "39dd633af75fde93d1d8e816b3440cb1ecea2cdbbf26e23379d1e9ec37bca947"
+        "sha256": "7924c2134b9f6c0fac285354087366f8ccdf505ba33b2d1e982d0c2e8abc9798"
       },
       "core/crates/tera_core/src/runtime/mutation_admission.rs": {
         "bytes": 2327,
@@ -1072,10 +1069,10 @@
         "sha256": "d0701c2d7bce7af3c3d330c9e260cbcfa188c6578e63526c8cf9cb4b11214d13"
       },
       "core/crates/tera_core/src/runtime/product_surface/composer/repository.rs": {
-        "bytes": 8083,
-        "git_blob": "1670b2ab7d8dced24fb77ace06914b9ae13affab",
+        "bytes": 8089,
+        "git_blob": "e3b9e3203026e530cdf1d187e9bd51cddac16328",
         "mode": "100644",
-        "sha256": "e0655510f5a92d81cc864a59c1ebcca01ff25190ae7a38294c6a7c8ed156a4aa"
+        "sha256": "be0bebf32e571f05581a609cf227b661a0e9c7eda4fce465f1d4975392905370"
       },
       "core/crates/tera_core/src/runtime/product_surface/composer/repository_fault_reopen_tests.rs": {
         "bytes": 4543,
@@ -1528,10 +1525,10 @@
         "sha256": "d162fa6fff2a039641b8f8e2de399ddd8cc5773c1b9edd28e83cc3985a10b3e1"
       },
       "core/crates/tera_core/src/runtime/product_surface/ranking.rs": {
-        "bytes": 9781,
-        "git_blob": "7f80393291a6889e27a7505e5d9d11ce9c6c75ea",
+        "bytes": 9815,
+        "git_blob": "462af1847d0f70976e65a0a86a6b00ab73baaeb9",
         "mode": "100644",
-        "sha256": "7b45e6c24302509856f7d4ea8e9e9a02a157e002ca099882e5288e855e89f5f7"
+        "sha256": "d7691e6acabc689d3a65b89156988415e42bb038678ca6c46c3647e44eae24c1"
       },
       "core/crates/tera_core/src/runtime/product_surface/recovery_completion.rs": {
         "bytes": 2059,
@@ -1912,10 +1909,10 @@
         "sha256": "e72fb509c94f6aed056f775efe448286b16ce70ea7b437cf6b7abf775ab9a59e"
       },
       "core/crates/tera_core/src/runtime/product_surface/submission/repository.rs": {
-        "bytes": 5025,
-        "git_blob": "241e89c3b5eec7e520a7844f6e5a80b44a58d655",
+        "bytes": 5031,
+        "git_blob": "1bd40047f252c488640cf6bc451f48dff6a9104c",
         "mode": "100644",
-        "sha256": "2531409bba3e04ade67c1b411bf26d96f14cc6b241229dd2ab468f14edc4fc1d"
+        "sha256": "bd008c4439a96bcd56dd70324d1cb75ca10d05f8be2cdc0be4c2c68a1b72f455"
       },
       "core/crates/tera_core/src/runtime/product_surface/submission/repository_tests.rs": {
         "bytes": 8041,
@@ -2410,10 +2407,10 @@
         "sha256": "3a3b7b2eeea8529e5ad8fa4cc49bc00fec5c66a1c6a446d1495aff4e0f7c0b90"
       },
       "core/crates/tera_core/src/runtime/product_surface/today_viewer_calendar_tests.rs": {
-        "bytes": 6717,
-        "git_blob": "d342338d044ee243adf30ad8f219369da59fe686",
+        "bytes": 6715,
+        "git_blob": "600f13d1a18de74269ba8c979d7622b9f70333b0",
         "mode": "100644",
-        "sha256": "4b22bf45cfd3524a1eb66924a7c48fb66f4709e9c1b29b0b7b7cb11969ac00ce"
+        "sha256": "93ea76fa130e4269c61dde99aa1e4e59a76be488e8c58f50d987648321c6cd50"
       },
       "core/crates/tera_core/src/runtime/product_surface/today_visibility_tests.rs": {
         "bytes": 13401,
@@ -2428,10 +2425,10 @@
         "sha256": "7959dd919fe03cc8b993bbbd768a5c28df1479862fda102ae051d4ab9d94c96e"
       },
       "core/crates/tera_core/src/runtime/product_surface/viewer_calendar_tests.rs": {
-        "bytes": 2609,
-        "git_blob": "dd0418e589dc6b97a3cf0263ab2bc0d78765c817",
+        "bytes": 2607,
+        "git_blob": "a4b114c75e3610d0bdb2d8cb7cc3918ab0007eb7",
         "mode": "100644",
-        "sha256": "4d81214953d0031ddaca2acb44cb9d4efc399c4de290494dc22ea8de2b4e84b9"
+        "sha256": "2b4daef38e61ecb4cf776f01fbb138d656c2c74383d3b5bdc8a79c84935c29ee"
       },
       "core/crates/tera_core/src/runtime/restore.rs": {
         "bytes": 957,
@@ -3269,9 +3266,9 @@
       },
       "radroots.lib.source-lock.v1.toml": {
         "bytes": 482,
-        "git_blob": "e937e683ed986ad05783f95c8112eca8b78ef639",
+        "git_blob": "e58fb370bcb50e664591369fbeb53662485dee67",
         "mode": "100644",
-        "sha256": "3e1495f7f861245e55e55e23129ad42a036f2763ce4c6dac9e8d5d2cb4691574"
+        "sha256": "17b190aae7ce3e2a774784d61334f97c28ac62b07d2c2c4d490a5295cb7447a0"
       },
       "rust-toolchain.toml": {
         "bytes": 79,
@@ -3302,6 +3299,12 @@
         "git_blob": "028db1cc7900eac390f78349ded8ab9184b12c6d",
         "mode": "100644",
         "sha256": "9f8009346ac7dcde2678a49c4a506770fa0264b4fcb8677deace675016bd5098"
+      },
+      "scripts/cargo-deny.toml": {
+        "bytes": 870,
+        "git_blob": "12913a4b2a9662e56ba0539d1e848a8e226c1502",
+        "mode": "100644",
+        "sha256": "d9678aa2fb139e5c88b6112625817e29d342127822aa0cef75e413ee55ccc598"
       },
       "scripts/ffi-artifacts.sh": {
         "bytes": 210,
@@ -3814,13 +3817,13 @@
         "sha256": "0164f2b369fdcf734f73bd1df2a2f5b2e05b7bbd94c2d3ae75869fff6d876140"
       },
       "test-fixtures/legacy-identifiers.v1.json": {
-        "bytes": 209640,
-        "git_blob": "27e8e7fdc94fe8744a9ea0ccac765174444ca154",
+        "bytes": 209727,
+        "git_blob": "f89dedc6804f55e31709be4f97ad198e0184a5d0",
         "mode": "100644",
-        "sha256": "5030e696408958ccb4ed84a11e71647d043f570759b5a00df6c82147998bc8f5"
+        "sha256": "bb902c205c455231e8b2544d9a1e1e0208543e638ac4772b5c67e494789cfd54"
       }
     },
     "policy": "staged_inputs",
-    "tree": "e6e4f3c70ed5090a778654354b43772b94f1d979"
+    "tree": "9b7e81491f41154ac4b87a589446d578818b8996"
   }
 }

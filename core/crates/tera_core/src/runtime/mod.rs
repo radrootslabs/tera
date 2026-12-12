@@ -15,7 +15,6 @@ pub mod store;
 mod today_projection;
 pub mod visibility;
 
-use chrono::Utc;
 use radroots_identity::PublicKey;
 use radroots_sdk::{Client, ClientBuilder};
 #[cfg(feature = "mobile-social")]
@@ -27,7 +26,7 @@ use std::sync::{
 
 use self::{
     app_info::AppInfoPlatform,
-    info::{RuntimeInfo, gather_runtime_info},
+    info::{RuntimeInfo, current_unix_millis, gather_runtime_info},
 };
 use crate::TeraAppError;
 
@@ -94,7 +93,7 @@ impl TeraRuntime {
 
         Ok(Self {
             client,
-            started_unix_ms: Utc::now().timestamp_millis(),
+            started_unix_ms: current_unix_millis(),
             shutting_down: AtomicBool::new(false),
             lifecycle: lifecycle::RuntimeLifecycle::default(),
             platform_app: RwLock::new(None),
@@ -170,7 +169,7 @@ impl TeraRuntime {
     }
 
     pub fn uptime_millis(&self) -> i64 {
-        Utc::now().timestamp_millis() - self.started_unix_ms
+        current_unix_millis() - self.started_unix_ms
     }
 
     /// Returns the canonical public identity that scopes durable storage.

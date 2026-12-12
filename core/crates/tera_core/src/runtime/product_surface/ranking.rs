@@ -132,13 +132,16 @@ fn time_relevance_rank(input: &TodayRankInput) -> Result<u8, RankError> {
                 return Ok(4);
             }
             let parse = |date: &CalendarDate| {
-                chrono::NaiveDate::parse_from_str(date.as_str(), "%Y-%m-%d")
+                date.as_str()
+                    .parse::<jiff::civil::Date>()
                     .map_err(|_| RankError::InvalidDateContext)
             };
-            let distance = parse(event.start())?
-                .signed_duration_since(parse(as_of_date)?)
-                .num_days();
-            Ok(if distance <= 7 { 3 } else { 2 })
+            let distance = parse(event.start())?.duration_since(parse(as_of_date)?);
+            Ok(if distance.as_secs() / (24 * 60 * 60) <= 7 {
+                3
+            } else {
+                2
+            })
         }
         (TodayCardType::Event, TimeRelevance::TimeBased { start, end }) => {
             if end.is_some_and(|end| end <= *start) {

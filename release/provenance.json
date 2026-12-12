@@ -2,10 +2,10 @@
   "artifacts": {
     "app_api_sha256": "020924097c0d7efc33128cb8fd3d3b2026d95f57c44da71880e585aff80f070b",
     "ffi_api_sha256": "ebf3a8ac204361fd7a7c99f30437c1a966739bcddee1ed497f2583d4e08d42e5",
-    "ffi_provenance_sha256": "3cad6d2db997d6142a04213043746697a830aee6a4a7e7dece811462fb764087",
+    "ffi_provenance_sha256": "505effe1cfa4feadcd723f0217299b22f3280f660cabcaa78ddc07fa9447b8ae",
     "info_plist_sha256": "b55010dd73b34bf5ad910a888be0ea1ae45f2a5c14329fa6a57059a317bdbd42",
     "privacy_manifest_sha256": "0f2103257ba596fbcaeb1d6a4dffe3ae021e84c010178852c6bf500a8cfb0f19",
-    "sbom_sha256": "be6e29e37af7d66d520c84907d55cdbdc9d4849e90f1ac1d04063506cc6fd5df",
+    "sbom_sha256": "a9a54053d46b05f5ae29392f93a53c4de4d3013ea59db3eee93f7a33489c74ec",
     "xcode_project_sha256": "503d78dc2acf8a803541980751492e31a65f8762487aaaf9bb4bbcf9c171e7e3"
   },
   "disposition": "unsigned",
@@ -1349,12 +1349,12 @@
       "policy": "staged_inputs",
       "tree": "783225c63c7a4eb688df0d4298ba164d9ce420cb"
     },
-    "cargo_lock_sha256": "a5c532b7283606df444939c9fa7705c9035c13f96f46413a6f2a4b5d08fe2bc5",
-    "consumer_source_lock_sha256": "3e1495f7f861245e55e55e23129ad42a036f2763ce4c6dac9e8d5d2cb4691574",
+    "cargo_lock_sha256": "24e821cb6a2787963beec0986d7149db6cbe21f973ae6a16f3ce22a9abf68554",
+    "consumer_source_lock_sha256": "17b190aae7ce3e2a774784d61334f97c28ac62b07d2c2c4d490a5295cb7447a0",
     "lib_revision": "9f6137b16d519f3fa5d3acbf40b6e4e79e4280a1",
     "source_date_epoch": 1787871027,
     "swift_package_lock_sha256": "69acdbd4f1ff3a5a4dd5829cbf1cd13d24bddfa94b7715e7c383ef577da998a3",
-    "tera_ffi_source_tree": "e6e4f3c70ed5090a778654354b43772b94f1d979",
+    "tera_ffi_source_tree": "9b7e81491f41154ac4b87a589446d578818b8996",
     "xcode_package_lock_sha256": "cfdbe6483d1e93990ae13f52298135dfba29786686d736067618142853e84b9f"
   },
   "version": "0.1.0-alpha"
